@@ -9,6 +9,6 @@ Each step is done only when its check is true. A screen that does not change the
 5. **Faceplates bound to the contract.** First version done: contracts read contract point ids, writes are refused, and the preview is data from the simulator. Still to do: a browser preview, and Perspective view generation once a sandbox can check it. Check: a preview is still labeled as not a gateway render.
    - Done alongside: validation severities, site files with parameter precedence and approved overrides, site compare, instance generation, deterministic simulation, and checksum packages with `verify`.
 6. **Native export checked in a sandbox.** Import the export into Ignition 8.3.6 and compare behavior. Check: steps that did not run on a gateway stay marked blocked. Packages already mark every gateway step `blocked`.
-7. **Central and Edge.** Only after step 6, and only against an approved API contract.
+7. **Central and Edge.** Only after step 6, and only against an approved API contract. Ready ahead of that: the read-only adapter interface with a labeled mock, the versioned cache with recovery and conflict handling, and read-only deployment plans with drift checks. A live adapter waits for the API contract. Apply waits for step 6.
 
 The counts in a sample "1,248 assets, 93% reuse" story are an illustration. This repository has not measured them.

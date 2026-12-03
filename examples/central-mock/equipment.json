@@ -1,0 +1,29 @@
+[
+  {
+    "id": "SYN-01/UPS_A1",
+    "resourceType": "equipment",
+    "version": "3",
+    "schemaVersion": "1.0",
+    "approvalStatus": "approved",
+    "dependencies": ["electrical.ups.base@1.0.0"],
+    "payload": {"siteId": "SYN-01", "equipmentId": "UPS_A1", "definitionId": "electrical.ups.base", "note": "Synthetic mock record."}
+  },
+  {
+    "id": "SYN-01/UPS_A2",
+    "resourceType": "equipment",
+    "version": "5",
+    "schemaVersion": "1.0",
+    "approvalStatus": "approved",
+    "dependencies": ["electrical.ups.base@1.0.0"],
+    "payload": {"siteId": "SYN-01", "equipmentId": "UPS_A2", "definitionId": "electrical.ups.base", "note": "Synthetic mock record."}
+  },
+  {
+    "id": "SYN-01/UPS_A3",
+    "resourceType": "equipment",
+    "version": "1",
+    "schemaVersion": "1.0",
+    "approvalStatus": "draft",
+    "dependencies": ["electrical.ups.base@1.0.0"],
+    "payload": {"siteId": "SYN-01", "equipmentId": "UPS_A3", "definitionId": "electrical.ups.base", "note": "Synthetic mock record."}
+  }
+]

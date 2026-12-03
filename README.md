@@ -62,8 +62,24 @@ python -m dcstudio.cli package verify work\pkg
 
 **Packages** hold `udts.json`, `tags.json`, `site.json`, `validation.json`, and `manifest.json`. The package id is a SHA-256 over the resource hashes, so the same input gives the same id. `verify` reports modified, missing, and unlisted files. A blocking issue or a secret-looking value refuses the build, and the message names the key and line, never the value. A synthetic site is never production ready. Install steps import definitions before instances with collision policy `Abort`. Every gateway step is marked `blocked`.
 
+## Central, cache, and deployment plans
+
+```text
+python -m dcstudio.cli central pull equipment --mock examples\central-mock --cache work\cache [--full] [--policy take-remote]
+python -m dcstudio.cli cache status work\cache
+python -m dcstudio.cli cache restore work\cache
+python -m dcstudio.cli plan create work\pkg --current-udts gw-udts.json --current-tags gw-tags.json --out work\plan.json
+python -m dcstudio.cli plan check work\plan.json --current-udts gw-udts.json --current-tags gw-tags.json --approval approval.json
+```
+
+**Central** has a read-only adapter interface and a mock that serves synthetic fixtures. Every record from the mock says `mock: true`. There is no live adapter: no Central API contract has been supplied. Pulls page through results, retry timeouts and rate limits with backoff, stop on expired credentials, reject records that fail the schema check, and keep an audit list. Write-back raises an error in every adapter.
+
+**The cache** is `cache.json` in a folder. A sync writes a temp file and swaps it in, so an interrupted sync leaves the last good file, and the next open reports the recovery. Each sync keeps the previous file as a snapshot (the newest three), and `restore` puts the newest back. Records carry source system, version, schema version, checksum, sync time, expiry, approval, and dependencies. `status` flags stale, checksum-mismatch, local-change, conflict, removed-upstream, and mock records. An approved local change is never overwritten by `keep-local`. If upstream moved, both versions are kept and the record is a conflict. A full refresh marks records missing upstream and does not delete them.
+
+**Plans** compare a package with a tag export taken from the target gateway by hand. The tool does not connect to a gateway. Each type and instance is `create`, `update`, `preserve`, `remove_proposed`, `conflict`, or `blocked`, with a risk level. Creates and updates are `unverified` until a sandbox import is recorded. Nothing is removed automatically. An instance whose type would change is a conflict. A package that fails `verify` or is not production ready blocks the plan. The plan id covers the plan and a checksum of the gateway export. `plan check` refuses a plan that was edited, an approval for a different plan, and drift in the gateway export. There is no apply step.
+
 ## What this slice does not do
 
-No gateway import has been run. A document round-trip is not Ignition behavior. No Perspective view is generated. There is no Central client, cache, or topology editor yet.
+No gateway import has been run. A document round-trip is not Ignition behavior. No Perspective view is generated. There is no live Central adapter, no Edge capability check against a real gateway, no topology editor, and no apply or rollback command.
 
 The example block `07-MES-04-01` is a generator cache with a UPS, a battery cabinet, and a string, and no points. The test reads it when the file is on disk. It is not a production UDT.

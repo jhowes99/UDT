@@ -11,6 +11,11 @@
     dcstudio faceplate faceplate.ups.standard --udts udts.json --type UPS/UPS_Standard
     dcstudio package build  site.json --udts udts.json --out folder
     dcstudio package verify folder
+    dcstudio central pull equipment --mock examples\\central-mock --cache work\\cache [--full]
+    dcstudio cache status  work\\cache
+    dcstudio cache restore work\\cache
+    dcstudio plan create package-folder --current-udts gw-udts.json --current-tags gw-tags.json --out plan.json
+    dcstudio plan check  plan.json --current-udts gw-udts.json --current-tags gw-tags.json [--approval approval.json]
 """
 
 from __future__ import annotations
@@ -21,12 +26,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from dcstudio.cache import Cache
+from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
 from dcstudio.faceplate import check_faceplate, load_faceplates, preview
 from dcstudio.ignition import effective_node, export_node, index_types, inheritance_cycles, load_document, members_of, missing_type_refs
 from dcstudio.instances import instance_document
 from dcstudio.match import match_type
 from dcstudio.package import PackageRefused, build_package, verify_package
+from dcstudio.plan import check_plan, create_plan
 from dcstudio.simulate import load_scenario, run_scenario
 from dcstudio.sites import SitePlan, compare_sites, load_site, resolve_site
 from dcstudio.validation import Issue, blocks_production, summary, validate_types
@@ -122,15 +130,74 @@ def main(argv: list[str] | None = None) -> int:
     verify_cmd = package_sub.add_parser("verify")
     verify_cmd.add_argument("folder", type=Path)
 
+    central_cmd = sub.add_parser("central", help="Read from Central. Only the mock adapter exists.")
+    central_sub = central_cmd.add_subparsers(dest="central_command", required=True)
+    pull_cmd = central_sub.add_parser("pull")
+    pull_cmd.add_argument("resource_type")
+    pull_cmd.add_argument("--mock", type=Path, required=True, help="Folder of synthetic fixture files.")
+    pull_cmd.add_argument("--cache", type=Path, required=True)
+    pull_cmd.add_argument("--full", action="store_true")
+    pull_cmd.add_argument("--policy", choices=["keep-local", "take-remote"], default="keep-local")
+
+    cache_cmd = sub.add_parser("cache", help="Inspect or restore the local cache.")
+    cache_sub = cache_cmd.add_subparsers(dest="cache_command", required=True)
+    for name in ("status", "restore"):
+        cmd = cache_sub.add_parser(name)
+        cmd.add_argument("folder", type=Path)
+
+    plan_cmd = sub.add_parser("plan", help="Read-only deployment plan against a gateway export.")
+    plan_sub = plan_cmd.add_subparsers(dest="plan_command", required=True)
+    create_cmd = plan_sub.add_parser("create")
+    create_cmd.add_argument("package", type=Path)
+    create_cmd.add_argument("--out", type=Path, required=True)
+    create_cmd.add_argument("--created-at", default="")
+    plan_check_cmd = plan_sub.add_parser("check")
+    plan_check_cmd.add_argument("plan", type=Path)
+    plan_check_cmd.add_argument("--approval", type=Path)
+    for cmd in (create_cmd, plan_check_cmd):
+        cmd.add_argument("--current-udts", type=Path, required=True)
+        cmd.add_argument("--current-tags", type=Path, required=True)
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
+    except CentralError as exc:
+        print(f"error: Central: {exc}", file=sys.stderr)
+        return 2
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "central":
+        adapter = MockCentralAdapter(args.mock)
+        result = pull(adapter, args.resource_type)
+        report = Cache(args.cache).sync(result.records, adapter.source_system, full=args.full, policy=args.policy)
+        _print({"capabilities": adapter.capabilities(), "sync": report, "rejected": result.rejected, "audit": result.audit})
+        return 1 if result.rejected or report["conflicts"] else 0
+
+    if args.command == "cache":
+        cache = Cache(args.folder)
+        if args.cache_command == "restore":
+            print(f"Restored {cache.restore_last_good()}.")
+            return 0
+        status = cache.status()
+        _print(status)
+        return 0 if status["integrityOk"] else 1
+
+    if args.command == "plan":
+        if args.plan_command == "create":
+            plan = create_plan(args.package, args.current_udts, args.current_tags, args.created_at)
+            args.out.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            _print(plan)
+            return 1 if plan["blockedReasons"] else 0
+        plan = json.loads(args.plan.read_text(encoding="utf-8"))
+        approval = json.loads(args.approval.read_text(encoding="utf-8")) if args.approval else None
+        result = check_plan(plan, args.current_udts, args.current_tags, approval)
+        _print(result)
+        return 0 if result["approvable"] else 1
+
     if args.command == "package" and args.package_command == "verify":
         result = verify_package(args.folder)
         _print(result)
