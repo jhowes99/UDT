@@ -1,0 +1,9 @@
+[project]
+name = "dcstudio"
+version = "0.1.0"
+description = "Data Center Engineering Studio. Ignition is an output target. The equipment contract is the model."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

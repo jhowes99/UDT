@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "id": "electrical.ups.base",
+  "version": "1.0.0",
+  "name": "UPS Base",
+  "family": "electrical",
+  "equipmentType": "ups",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "opcServer": {
+      "type": "string",
+      "required": true,
+      "value": "Ignition OPC UA Server"
+    },
+    "opcDevice": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "points": [
+    {
+      "id": "input_voltage",
+      "name": "InputVoltage",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": true
+    },
+    {
+      "id": "load_percent",
+      "name": "LoadPercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": true
+    }
+  ],
+  "approvedMappings": [
+    {
+      "pointId": "input_voltage",
+      "opcItemPath": "ns=1;s=InputVoltage",
+      "verified": true
+    },
+    {
+      "pointId": "load_percent",
+      "opcItemPath": "ns=1;s=LoadPercent",
+      "verified": true
+    }
+  ],
+  "approvedExtensionNames": ["Faceplate Priority"]
+}

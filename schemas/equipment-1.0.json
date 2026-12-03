@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/dcstudio/equipment-1.0.json",
+  "title": "Equipment definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "name",
+    "family",
+    "equipmentType",
+    "approvalStatus",
+    "parameters",
+    "points"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "name": { "type": "string" },
+    "family": { "type": "string" },
+    "equipmentType": { "type": "string" },
+    "parentId": { "type": ["string", "null"] },
+    "approvalStatus": { "enum": ["draft", "approved", "retired"] },
+    "parameters": { "type": "object" },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "dataType", "unit", "access", "required", "mappingRequired"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "dataType": { "type": "string" },
+          "unit": { "type": "string" },
+          "access": { "enum": ["read", "write", "readWrite"] },
+          "required": { "type": "boolean" },
+          "mappingRequired": { "type": "boolean" }
+        }
+      }
+    },
+    "approvedMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pointId", "opcItemPath", "verified"],
+        "properties": {
+          "pointId": { "type": "string" },
+          "opcItemPath": { "type": "string" },
+          "verified": { "type": "boolean" }
+        }
+      }
+    },
+    "approvedExtensionNames": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
