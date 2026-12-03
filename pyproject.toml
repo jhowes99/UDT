@@ -5,5 +5,8 @@ description = "Data Center Engineering Studio. Ignition is an output target. The
 requires-python = ">=3.12"
 readme = "README.md"
 
+[project.scripts]
+dcstudio = "dcstudio.cli:main"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

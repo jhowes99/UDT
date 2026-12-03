@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "siteId": "SYN-01",
+  "name": "Synthetic demonstration site",
+  "synthetic": true,
+  "version": "0.1.0",
+  "target": "standard",
+  "tagProvider": "default",
+  "libraryVersions": {
+    "electrical.ups.base": "1.0.0"
+  },
+  "defaults": {
+    "opcServer": "Ignition OPC UA Server"
+  },
+  "equipment": [
+    {
+      "id": "UPS_A1",
+      "definitionId": "electrical.ups.base",
+      "udtType": "UPS/UPS_Standard",
+      "folder": "Electrical/UPS",
+      "parameters": {"opcDevice": "SYN_UPS_A1"}
+    },
+    {
+      "id": "UPS_A2",
+      "definitionId": "electrical.ups.base",
+      "udtType": "UPS/UPS_Standard",
+      "folder": "Electrical/UPS",
+      "parameters": {"opcDevice": "SYN_UPS_A2"},
+      "overrides": [
+        {
+          "member": "LoadPercent",
+          "property": "engHigh",
+          "original": 100,
+          "value": 110,
+          "reason": "Synthetic example of an approved instance override.",
+          "scope": "instance",
+          "approvalStatus": "approved",
+          "approvedBy": "SYNTHETIC-CR-0001",
+          "effectiveVersion": "0.1.0"
+        }
+      ]
+    }
+  ]
+}

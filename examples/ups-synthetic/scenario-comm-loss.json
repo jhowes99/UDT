@@ -1,0 +1,25 @@
+{
+  "scenarioId": "ups-comm-loss-and-stale",
+  "synthetic": true,
+  "equipmentId": "UPS_A1",
+  "definitionId": "electrical.ups.base",
+  "initial": {"input_voltage": 480.0, "load_percent": 42.0},
+  "steps": [
+    {"event": "set", "point": "load_percent", "value": 55.0},
+    {"event": "comm_loss"},
+    {"event": "set", "point": "load_percent", "value": 60.0},
+    {"event": "restore"},
+    {"event": "stale", "point": "input_voltage"},
+    {"event": "set", "point": "input_voltage", "value": 478.5},
+    {"event": "unavailable"}
+  ],
+  "expect": [
+    {"step": 1, "state": "normal", "point": "load_percent", "value": 55.0, "quality": "Good"},
+    {"step": 2, "state": "communication_failure", "point": "input_voltage", "quality": "Bad_NotConnected"},
+    {"step": 3, "point": "load_percent", "value": 55.0, "quality": "Bad_NotConnected"},
+    {"step": 4, "state": "normal", "point": "load_percent", "quality": "Good"},
+    {"step": 5, "state": "stale", "point": "input_voltage", "quality": "Bad_Stale"},
+    {"step": 6, "state": "normal", "point": "input_voltage", "value": 478.5, "quality": "Good"},
+    {"step": 7, "state": "unavailable"}
+  ]
+}

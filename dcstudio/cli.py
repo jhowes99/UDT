@@ -1,7 +1,16 @@
-"""Command line for the first engineering slice.
+"""Command line for the engineering studio. Nothing here contacts a gateway.
 
-    python -m dcstudio.cli types path\\to\\udts.json
-    python -m dcstudio.cli match path\\to\\udts.json
+    dcstudio types    path\\to\\udts.json
+    dcstudio match    path\\to\\udts.json
+    dcstudio export   path\\to\\udts.json --out file.json
+    dcstudio validate path\\to\\udts.json [--target edge]
+    dcstudio site check   site.json --udts udts.json
+    dcstudio site compare a.json b.json --udts udts.json
+    dcstudio instances site.json --udts udts.json --out tags.json
+    dcstudio simulate  scenario.json [--faceplate]
+    dcstudio faceplate faceplate.ups.standard --udts udts.json --type UPS/UPS_Standard
+    dcstudio package build  site.json --udts udts.json --out folder
+    dcstudio package verify folder
 """
 
 from __future__ import annotations
@@ -10,51 +19,160 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
-from dcstudio.equipment import load_library
+from dcstudio.equipment import EquipmentDefinition, load_library
+from dcstudio.faceplate import check_faceplate, load_faceplates, preview
 from dcstudio.ignition import effective_node, export_node, index_types, inheritance_cycles, load_document, members_of, missing_type_refs
+from dcstudio.instances import instance_document
 from dcstudio.match import match_type
+from dcstudio.package import PackageRefused, build_package, verify_package
+from dcstudio.simulate import load_scenario, run_scenario
+from dcstudio.sites import SitePlan, compare_sites, load_site, resolve_site
+from dcstudio.validation import Issue, blocks_production, summary, validate_types
+
+ROOT = Path(__file__).resolve().parents[1]
+LIBRARY = ROOT / "library" / "equipment"
+FACEPLATES = ROOT / "library" / "faceplates"
 
 
-LIBRARY = Path(__file__).resolve().parents[1] / "library" / "equipment"
+def _print(payload: Any) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def _issues(issues: list[Issue]) -> dict[str, Any]:
+    return {"summary": summary(issues), "issues": [issue.as_dict() for issue in issues]}
+
+
+def _definition(definitions: list[EquipmentDefinition], definition_id: str) -> EquipmentDefinition:
+    for item in definitions:
+        if item.id == definition_id:
+            return item
+    raise ValueError(f"Equipment definition {definition_id!r} is not in the library.")
+
+
+def _faceplate_issues(plan: SitePlan, types: dict, definitions: list[EquipmentDefinition], faceplates: dict) -> list[Issue]:
+    issues: list[Issue] = []
+    checked: set[tuple[str, str]] = set()
+    by_id = {item.id: item for item in definitions}
+    for item in plan.equipment:
+        definition = by_id[item.definition_id]
+        if not definition.faceplate_ref or (definition.id, item.type_id) in checked:
+            continue
+        checked.add((definition.id, item.type_id))
+        contract = faceplates.get(definition.faceplate_ref)
+        if contract is None:
+            issues.append(Issue("error", "faceplate-missing", f"{definition.id} names faceplate {definition.faceplate_ref}, which is not in the library.", item.id))
+            continue
+        issues.extend(check_faceplate(contract, definition, effective_node(types, item.type_id)))
+    return issues
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="dcstudio", description="Inspect Ignition UDT JSON and match it to the equipment library.")
+    parser = argparse.ArgumentParser(prog="dcstudio", description="Engineering studio for Ignition UDTs. No gateway is contacted.")
+    parser.add_argument("--library", type=Path, default=LIBRARY)
+    parser.add_argument("--faceplates", type=Path, default=FACEPLATES)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    types_cmd = sub.add_parser("types", help="List UDT type ids, parents, and member counts.")
-    types_cmd.add_argument("path", type=Path)
+    for name, text in (("types", "List UDT type ids, parents, and member counts."), ("match", "Classify each UDT against the library.")):
+        cmd = sub.add_parser(name, help=text)
+        cmd.add_argument("path", type=Path)
 
-    match_cmd = sub.add_parser("match", help="Classify each UDT against the approved library.")
-    match_cmd.add_argument("path", type=Path)
-    match_cmd.add_argument("--library", type=Path, default=LIBRARY)
-
-    export_cmd = sub.add_parser("export", help="Write the document back out. This does not contact a gateway.")
+    export_cmd = sub.add_parser("export", help="Write the document back out.")
     export_cmd.add_argument("path", type=Path)
     export_cmd.add_argument("--out", type=Path, required=True)
 
+    validate_cmd = sub.add_parser("validate", help="Validate a UDT type document.")
+    validate_cmd.add_argument("path", type=Path)
+    validate_cmd.add_argument("--target", choices=["standard", "edge"], default="standard")
+
+    site_cmd = sub.add_parser("site", help="Check or compare site files.")
+    site_sub = site_cmd.add_subparsers(dest="site_command", required=True)
+    check_cmd = site_sub.add_parser("check")
+    check_cmd.add_argument("site", type=Path)
+    check_cmd.add_argument("--udts", type=Path, required=True)
+    compare_cmd = site_sub.add_parser("compare")
+    compare_cmd.add_argument("left", type=Path)
+    compare_cmd.add_argument("right", type=Path)
+    compare_cmd.add_argument("--udts", type=Path, required=True)
+
+    instances_cmd = sub.add_parser("instances", help="Write UDT instance tag JSON for a site.")
+    instances_cmd.add_argument("site", type=Path)
+    instances_cmd.add_argument("--udts", type=Path, required=True)
+    instances_cmd.add_argument("--out", type=Path, required=True)
+
+    simulate_cmd = sub.add_parser("simulate", help="Run a deterministic scenario.")
+    simulate_cmd.add_argument("scenario", type=Path)
+    simulate_cmd.add_argument("--faceplate", action="store_true", help="Add a faceplate data preview for each step.")
+
+    faceplate_cmd = sub.add_parser("faceplate", help="Check a faceplate contract against a definition and UDT.")
+    faceplate_cmd.add_argument("faceplate_id")
+    faceplate_cmd.add_argument("--udts", type=Path, required=True)
+    faceplate_cmd.add_argument("--type", dest="type_id", required=True)
+    faceplate_cmd.add_argument("--definition")
+
+    package_cmd = sub.add_parser("package", help="Build or verify a deployment package.")
+    package_sub = package_cmd.add_subparsers(dest="package_command", required=True)
+    build_cmd = package_sub.add_parser("build")
+    build_cmd.add_argument("site", type=Path)
+    build_cmd.add_argument("--udts", type=Path, required=True)
+    build_cmd.add_argument("--out", type=Path, required=True)
+    build_cmd.add_argument("--created-at", default="")
+    build_cmd.add_argument("--source-revision", default="")
+    verify_cmd = package_sub.add_parser("verify")
+    verify_cmd.add_argument("folder", type=Path)
+
     args = parser.parse_args(argv)
     try:
-        document = load_document(args.path)
-        types = index_types(document)
+        return _run(args)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    cycles = inheritance_cycles(types)
-    missing = missing_type_refs(document, types)
+
+def _run(args: argparse.Namespace) -> int:
+    if args.command == "package" and args.package_command == "verify":
+        result = verify_package(args.folder)
+        _print(result)
+        return 0 if result["ok"] else 1
+
+    if args.command == "simulate":
+        definitions = load_library(args.library)
+        scenario = load_scenario(args.scenario)
+        definition = _definition(definitions, str(scenario.get("definitionId")))
+        result = run_scenario(scenario, definition)
+        if args.faceplate and definition.faceplate_ref:
+            contract = load_faceplates(args.faceplates).get(definition.faceplate_ref)
+            if contract is not None:
+                result["faceplatePreview"] = [preview(contract, definition, snapshot) for snapshot in result["trace"]]
+        _print(result)
+        return 0 if result["passed"] else 1
+
+    if args.command == "site" and args.site_command == "compare":
+        document = load_document(args.udts)
+        types = index_types(document)
+        definitions = load_library(args.library)
+        left = resolve_site(load_site(args.left), document, types, definitions)
+        right = resolve_site(load_site(args.right), document, types, definitions)
+        _print(compare_sites(left, right))
+        return 0
+
+    source = args.udts if hasattr(args, "udts") else args.path
+    document = load_document(source)
+    types = index_types(document)
+
     if args.command == "types":
+        cycles = inheritance_cycles(types)
         for type_id, node in types.items():
-            parent = node.type_id or "(root)"
-            print(f"{type_id}\tparent={parent}\tmembers={len(members_of(node))}")
+            print(f"{type_id}\tparent={node.type_id or '(root)'}\tmembers={len(members_of(node))}")
         for cycle in cycles:
             print(f"blocking: inheritance cycle {cycle}", file=sys.stderr)
-        for ref in missing:
+        for ref in missing_type_refs(document, types):
             print(f"warning: missing type reference {ref}", file=sys.stderr)
         return 1 if cycles else 0
 
     if args.command == "export":
+        cycles = inheritance_cycles(types)
         if cycles:
             print("error: inheritance cycle blocks export: " + "; ".join(cycles), file=sys.stderr)
             return 1
@@ -62,24 +180,72 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote {args.out}. Gateway import has not been run.")
         return 0
 
+    if args.command == "validate":
+        issues = validate_types(document, types, args.target)
+        _print({"source": str(args.path), "target": args.target, **_issues(issues), "productionReady": not blocks_production(issues)})
+        return 1 if blocks_production(issues) else 0
+
     definitions = load_library(args.library)
-    report = []
-    blocked = False
-    for type_id, node in types.items():
-        result = match_type(type_id, effective_node(types, type_id), definitions)
-        report.append(result.as_dict())
-        if not result.production_export_allowed:
-            blocked = True
-    payload = {
-        "source": str(args.path),
-        "inheritanceCycles": cycles,
-        "missingTypeReferences": missing,
-        "results": report,
-        "productionExportAllowed": not blocked and not cycles,
-        "gatewayVerified": False,
-    }
-    print(json.dumps(payload, indent=2))
-    return 1 if cycles or blocked else 0
+
+    if args.command == "match":
+        cycles = inheritance_cycles(types)
+        report = [match_type(type_id, effective_node(types, type_id), definitions).as_dict() for type_id in types]
+        blocked = any(not item["productionExportAllowed"] for item in report)
+        _print(
+            {
+                "source": str(args.path),
+                "inheritanceCycles": cycles,
+                "missingTypeReferences": missing_type_refs(document, types),
+                "results": report,
+                "productionExportAllowed": not blocked and not cycles,
+                "gatewayVerified": False,
+            }
+        )
+        return 1 if cycles or blocked else 0
+
+    if args.command == "faceplate":
+        contract = load_faceplates(args.faceplates).get(args.faceplate_id)
+        if contract is None:
+            raise ValueError(f"Faceplate {args.faceplate_id!r} is not in {args.faceplates}.")
+        if args.type_id not in types:
+            raise ValueError(f"UDT type {args.type_id!r} is not in {args.udts}.")
+        definition_id = args.definition or next((d.id for d in definitions if d.faceplate_ref == contract.id), None)
+        if definition_id is None:
+            raise ValueError("No definition names this faceplate. Pass --definition.")
+        issues = check_faceplate(contract, _definition(definitions, definition_id), effective_node(types, args.type_id))
+        _print({"faceplateId": contract.id, "definitionId": definition_id, "udtType": args.type_id, **_issues(issues)})
+        return 1 if blocks_production(issues) else 0
+
+    site = load_site(args.site)
+    plan = resolve_site(site, document, types, definitions)
+    faceplate_issues = _faceplate_issues(plan, types, definitions, load_faceplates(args.faceplates))
+    issues = [*plan.issues, *faceplate_issues]
+
+    if args.command == "site":
+        _print(
+            {
+                "siteId": plan.site_id,
+                "synthetic": plan.synthetic,
+                "target": plan.target,
+                "equipment": [item.as_dict() for item in plan.equipment],
+                **_issues(issues),
+                "productionReady": not blocks_production(issues) and not plan.synthetic,
+            }
+        )
+        return 1 if blocks_production(issues) else 0
+
+    if args.command == "instances":
+        args.out.write_text(json.dumps(instance_document(plan), indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {args.out}. Gateway import has not been run. Issues: {summary(issues)}.")
+        return 1 if blocks_production(issues) else 0
+
+    try:
+        manifest = build_package(args.out, plan, site, document, types, faceplate_issues, args.created_at, args.source_revision)
+    except PackageRefused as refused:
+        _print({"refused": True, **_issues(refused.issues)})
+        return 1
+    _print(manifest)
+    return 0 if manifest["productionReady"] else 1
 
 
 if __name__ == "__main__":

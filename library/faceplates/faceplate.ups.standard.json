@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.ups.standard",
+  "version": "0.1.0",
+  "equipmentType": "ups",
+  "approvalStatus": "draft",
+  "pathParameter": "udtPath",
+  "reads": ["input_voltage", "load_percent"],
+  "writes": []
+}
