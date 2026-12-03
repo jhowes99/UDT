@@ -21,8 +21,22 @@ python -m unittest discover -s tests
 
 `export` writes the tag document back out. It does not call a gateway.
 
+## Editor
+
+```text
+python -m dcstudio.server path\to\udts.json
+```
+
+Open http://127.0.0.1:8420/. The server listens on this machine only.
+
+Left: UDT types grouped by folder. Center: members of the selected type, with data type, source, OPC item path, expression or value, and unit. The parent can be changed there. Right: parameters, the equipment match for the current state of the type, and validation. Bottom: the native JSON for the type, and a log.
+
+Every edit changes the same tag tree the CLI exports. The match and the JSON preview are recalculated after each edit. A parent change that would create an inheritance loop is refused and logged. Undo and redo cover the last 100 edits.
+
+**Save working copy** writes `work\<source name>.edited.json`. The source export is never overwritten. The next start loads the working copy if it exists. Use `--save` for another path.
+
 ## What this slice does not do
 
-No gateway import has been run. A document round-trip is not Ignition behavior. There is no faceplate, no Central client, and no visual editor yet. Those wait until import and matching stay green.
+No gateway import has been run. A document round-trip is not Ignition behavior. There is no faceplate, no Central client, and no topology editor yet.
 
 The example block `07-MES-04-01` is a generator cache with a UPS, a battery cabinet, and a string, and no points. The test reads it when the file is on disk. It is not a production UDT.

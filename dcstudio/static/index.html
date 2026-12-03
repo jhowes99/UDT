@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UDT Studio</title>
+<style>
+  :root { --line: #d0d5dd; --muted: #5b6472; --bg: #f6f7f9; --bad: #b42318; --warn: #b54708; --ok: #067647; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #101828; background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto 1fr 220px; }
+  header { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0 12px 0 0; }
+  .env { padding: 2px 8px; border-radius: 4px; background: #eef4ff; color: #1849a9; font-weight: 600; }
+  .muted { color: var(--muted); }
+  button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #1849a9; color: #fff; border-color: #1849a9; }
+  main { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) minmax(240px, 340px); min-height: 0; }
+  #dirty { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  @media (max-width: 1000px) {
+    body { height: auto; display: block; }
+    main { grid-template-columns: 1fr; }
+    section { border-right: 0; border-bottom: 1px solid var(--line); max-height: 60vh; }
+    footer { grid-template-columns: 1fr; height: auto; }
+    footer > div { max-height: 40vh; }
+  }
+  section { overflow: auto; border-right: 1px solid var(--line); background: #fff; }
+  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 10px 12px 6px; position: sticky; top: 0; background: #fff; }
+  .tree button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 4px 12px 4px 26px; background: none; }
+  .tree .folder { padding: 8px 12px 2px; color: var(--muted); font-size: 12px; }
+  #members-table { min-width: 820px; }
+  .tree button.active { background: #eef4ff; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #eaecf0; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); background: #f9fafb; position: sticky; top: 30px; }
+  td input, td select { width: 100%; font: inherit; border: 1px solid transparent; background: transparent; padding: 2px 4px; }
+  td input:focus, td select:focus { border-color: #84adff; background: #fff; outline: none; }
+  .pad { padding: 8px 12px; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+  .row input, .row select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; }
+  .tag.block { background: #fef3f2; color: var(--bad); }
+  .tag.ok { background: #ecfdf3; color: var(--ok); }
+  .tag.warn { background: #fffaeb; color: var(--warn); }
+  ul.reasons { margin: 4px 0 0 18px; padding: 0; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); min-height: 0; background: #fff; }
+  footer > div { overflow: auto; border-right: 1px solid var(--line); }
+  pre { margin: 0; padding: 8px 12px; font: 12px/1.35 Consolas, monospace; white-space: pre; }
+  #log div { padding: 2px 12px; }
+  #log .error { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>UDT Studio</h1>
+  <span class="env">Local</span>
+  <span id="dirty" class="muted"></span>
+  <button id="undo">Undo</button>
+  <button id="redo">Redo</button>
+  <button id="save" class="primary">Save working copy</button>
+</header>
+<main>
+  <section>
+    <h2>UDT types</h2>
+    <div class="tree" id="tree"></div>
+  </section>
+  <section>
+    <h2 id="title">Members</h2>
+    <div class="pad" id="inherit"></div>
+    <table id="members-table">
+      <thead><tr><th>Path</th><th>Data type</th><th>Source</th><th>OPC item path</th><th>Expression / value</th><th>Unit</th><th></th></tr></thead>
+      <tbody id="members"></tbody>
+    </table>
+    <div class="pad">
+      <div class="row">
+        <input id="newFolder" placeholder="Folder (optional)">
+        <input id="newName" placeholder="New member name">
+        <select id="newType"></select>
+        <select id="newSource"></select>
+        <button id="addMember">Add member</button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Parameters</h2>
+    <div class="pad">
+      <table><tbody id="params"></tbody></table>
+      <div class="row">
+        <input id="paramKey" placeholder="Parameter">
+        <input id="paramValue" placeholder="Default value">
+        <button id="addParam">Set</button>
+      </div>
+    </div>
+    <h2>Equipment match</h2>
+    <div class="pad" id="match"></div>
+    <h2>Validation</h2>
+    <div class="pad" id="validation"></div>
+  </section>
+</main>
+<footer>
+  <div><h2 class="pad" style="margin:0;font-size:12px">Native JSON for this type</h2><pre id="native"></pre></div>
+  <div><h2 class="pad" style="margin:0;font-size:12px">Log</h2><div id="log"></div></div>
+</footer>
+<script>
+const DATA_TYPES = ["Boolean","Int1","Int2","Int4","Int8","Float4","Float8","String","DateTime","DataSet","Document"];
+const SOURCES = ["memory","opc","expr","reference","derived","db"];
+let summary = null;
+let selected = null;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null) node[k] = v;
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+function log(message, error = false) {
+  $("log").prepend(el("div", { className: error ? "error" : "", textContent: new Date().toLocaleTimeString() + "  " + message }));
+}
+async function call(method, url, body) {
+  const response = await fetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+async function edit(change, note) {
+  try {
+    summary = await call("POST", "/api/v1/udts/edit", change);
+    log(note);
+    await render();
+  } catch (error) {
+    log(error.message, true);
+    await render();
+  }
+}
+function options(values, current) {
+  const list = values.includes(current) || !current ? values : [current, ...values];
+  return list.map(v => el("option", { value: v, textContent: v, selected: v === current }));
+}
+
+async function load() {
+  summary = await call("GET", "/api/v1/workspace");
+  if (!selected && summary.types.length) selected = summary.types[0].id;
+  await render();
+  log("Loaded " + summary.loadedFrom + ". No gateway is contacted.");
+}
+
+async function render() {
+  $("undo").disabled = !summary.canUndo;
+  $("redo").disabled = !summary.canRedo;
+  $("dirty").textContent = summary.dirty ? "Unsaved edits" : "Saved: " + summary.loadedFrom;
+
+  const treeItems = [];
+  let lastFolder = null;
+  for (const t of summary.types) {
+    const folder = t.id.split("/").slice(0, -1).join("/");
+    if (folder !== lastFolder) {
+      treeItems.push(el("div", { className: "folder", textContent: folder || "(root)" }));
+      lastFolder = folder;
+    }
+    treeItems.push(el("button", {
+      className: t.id === selected ? "active" : "",
+      textContent: t.id.split("/").pop() + "  (" + t.memberCount + ")",
+      title: t.id + (t.parent ? "\ninherits " + t.parent : ""),
+      onclick: async () => { selected = t.id; await render(); },
+    }));
+  }
+  $("tree").replaceChildren(...treeItems);
+
+  const v = [];
+  for (const c of summary.inheritanceCycles) v.push(el("div", {}, el("span", { className: "tag block", textContent: "Blocking" }), " Inheritance cycle " + c));
+  for (const m of summary.missingTypeReferences) v.push(el("div", {}, el("span", { className: "tag warn", textContent: "Warning" }), " Missing type " + m));
+  v.push(el("div", { className: "muted", textContent: "Gateway import has not been run. A clean check here is not Ignition behavior." }));
+  $("validation").replaceChildren(...v);
+
+  if (!selected) return;
+  let detail;
+  try {
+    detail = await call("GET", "/api/v1/udts/detail?id=" + encodeURIComponent(selected));
+  } catch (error) {
+    log(error.message, true);
+    return;
+  }
+  $("title").textContent = "Members of " + detail.id;
+
+  const parentSelect = el("select", {
+    onchange: e => edit({ op: "setParent", typeId: detail.id, parent: e.target.value }, "Parent of " + detail.id + " set to " + (e.target.value || "none")),
+  }, el("option", { value: "", textContent: "(no parent)" }), ...summary.types.filter(t => t.id !== detail.id).map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === detail.parent })));
+  $("inherit").replaceChildren(
+    el("div", { className: "row" }, el("strong", { textContent: "Inherits from" }), parentSelect),
+    el("div", { className: "muted", textContent: detail.ancestors.length ? "Chain: " + [detail.id, ...detail.ancestors].join(" → ") : "Root definition" }),
+    el("div", { className: "muted", textContent: detail.children.length ? "Used as parent by: " + detail.children.join(", ") : "" }),
+  );
+
+  $("members").replaceChildren(...detail.members.map(m => {
+    const atomic = m.tagType === "AtomicTag";
+    const field = (name, value, placeholder) => el("input", {
+      value: value ?? "",
+      placeholder: placeholder || "",
+      disabled: !atomic,
+      onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: name, value: e.target.value }, m.path + " " + name + " changed"),
+    });
+    const valueField = m.valueSource === "expr" ? field("expression", m.expression, "expression") : field("value", typeof m.value === "object" && m.value !== null ? JSON.stringify(m.value) : m.value, "value");
+    return el("tr", {},
+      el("td", {}, el("input", {
+        value: m.path.split("/").pop(),
+        title: m.path,
+        onchange: e => edit({ op: "renameMember", typeId: detail.id, path: m.path, name: e.target.value }, m.path + " renamed to " + e.target.value),
+      }), el("div", { className: "muted", textContent: m.path.includes("/") ? m.path : (atomic ? "" : "UDT instance of " + m.typeId) })),
+      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "dataType", value: e.target.value }, m.path + " data type changed") }, ...options(DATA_TYPES, m.dataType)) : ""),
+      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " source changed") }, ...options(SOURCES, m.valueSource)) : m.valueSource),
+      el("td", {}, field("opcItemPath", m.opcItemPath, m.valueSource === "opc" ? "unresolved" : "")),
+      el("td", {}, valueField),
+      el("td", {}, field("engUnit", m.engUnit, "")),
+      el("td", {}, el("button", { textContent: "Remove", onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + " removed") })),
+    );
+  }));
+
+  $("params").replaceChildren(...Object.entries(detail.parameters).map(([key, p]) => el("tr", {},
+    el("td", { textContent: key }),
+    el("td", {}, el("input", {
+      value: p && p.value !== undefined ? p.value : "",
+      placeholder: "no default",
+      onchange: e => edit({ op: "setParameter", typeId: detail.id, key, dataType: (p && p.dataType) || "String", value: e.target.value }, "Parameter " + key + " changed"),
+    })),
+    el("td", {}, el("button", { textContent: "Remove", onclick: () => edit({ op: "removeParameter", typeId: detail.id, key }, "Parameter " + key + " removed") })),
+  )));
+
+  if (detail.match) {
+    const allowed = detail.match.productionExportAllowed;
+    $("match").replaceChildren(
+      el("div", {}, el("span", { className: "tag " + (allowed ? "ok" : "block"), textContent: allowed ? "Production export allowed" : "Production export blocked" })),
+      el("div", { className: "row" }, el("strong", { textContent: detail.match.classification.replaceAll("_", " ") })),
+      el("div", { className: "muted", textContent: "Compared with " + (detail.match.definitionId || "no definition") }),
+      el("ul", { className: "reasons" }, ...detail.match.reasons.map(r => el("li", { textContent: r }))),
+    );
+  } else {
+    $("match").replaceChildren(el("div", { className: "muted", textContent: "No equipment library loaded." }));
+  }
+
+  $("native").textContent = JSON.stringify(detail.native, null, 2);
+}
+
+$("newType").append(...options(DATA_TYPES, "Float4"));
+$("newSource").append(...options(SOURCES, "memory"));
+$("addMember").onclick = () => edit({
+  op: "addMember", typeId: selected, folder: $("newFolder").value, name: $("newName").value,
+  dataType: $("newType").value, valueSource: $("newSource").value,
+}, "Added " + $("newName").value);
+$("addParam").onclick = () => edit({ op: "setParameter", typeId: selected, key: $("paramKey").value, dataType: "String", value: $("paramValue").value }, "Parameter " + $("paramKey").value + " set");
+$("undo").onclick = async () => { try { summary = await call("POST", "/api/v1/undo", {}); log("Undo"); await render(); } catch (e) { log(e.message, true); } };
+$("redo").onclick = async () => { try { summary = await call("POST", "/api/v1/redo", {}); log("Redo"); await render(); } catch (e) { log(e.message, true); } };
+$("save").onclick = async () => { try { summary = await call("POST", "/api/v1/save", {}); log("Saved to " + summary.savePath); await render(); } catch (e) { log(e.message, true); } };
+load().catch(error => log(error.message, true));
+</script>
+</body>
+</html>
