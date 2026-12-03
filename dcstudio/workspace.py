@@ -14,6 +14,7 @@ from typing import Any
 from dcstudio.equipment import EquipmentDefinition
 from dcstudio.ignition import (
     IgnitionNode,
+    effective_node,
     export_node,
     index_types,
     inheritance_cycles,
@@ -47,6 +48,16 @@ DATA_TYPES = {
     "DateTime",
     "DataSet",
     "Document",
+    "Int1Array",
+    "Int2Array",
+    "Int4Array",
+    "Int8Array",
+    "Float4Array",
+    "Float8Array",
+    "BooleanArray",
+    "StringArray",
+    "DateTimeArray",
+    "ByteArray",
 }
 VALUE_SOURCES = {"memory", "opc", "expr", "reference", "derived", "db"}
 MAX_UNDO = 100
@@ -100,12 +111,15 @@ class Workspace:
             seen.add(current)
             current = types[current].type_id
         children = [other for other, item in types.items() if item.type_id == type_id]
-        match = match_type(type_id, node, self.definitions).as_dict() if self.definitions else None
+        match = match_type(type_id, effective_node(types, type_id), self.definitions).as_dict() if self.definitions else None
+        inherited = len(members_of(effective_node(types, type_id))) - len(members_of(node))
         return {
             "id": type_id,
             "parent": node.type_id or None,
             "ancestors": chain,
             "children": children,
+            "inheritedMemberCount": max(inherited, 0),
+            "effectiveParameters": parameter_keys(effective_node(types, type_id)),
             "parameters": parameter_keys(node),
             "members": [
                 {

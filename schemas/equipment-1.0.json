@@ -24,6 +24,7 @@
     "equipmentType": { "type": "string" },
     "parentId": { "type": ["string", "null"] },
     "approvalStatus": { "enum": ["draft", "approved", "retired"] },
+    "faceplateRef": { "type": ["string", "null"] },
     "parameters": { "type": "object" },
     "points": {
       "type": "array",
@@ -51,7 +52,8 @@
         "properties": {
           "pointId": { "type": "string" },
           "opcItemPath": { "type": "string" },
-          "verified": { "type": "boolean" }
+          "verified": { "type": "boolean" },
+          "provenance": { "type": "string" }
         }
       }
     },

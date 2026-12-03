@@ -27,6 +27,7 @@ class ApprovedMapping:
     point_id: str
     opc_item_path: str
     verified: bool
+    provenance: str = ""
 
 
 @dataclass
@@ -43,6 +44,13 @@ class EquipmentDefinition:
     approved_mappings: list[ApprovedMapping] = field(default_factory=list)
     approved_extension_names: list[str] = field(default_factory=list)
     parent_id: str | None = None
+    faceplate_ref: str | None = None
+
+    def required_parameters(self) -> list[str]:
+        return [key for key, spec in self.parameters.items() if isinstance(spec, dict) and spec.get("required")]
+
+    def point(self, point_id: str) -> PointContract | None:
+        return next((point for point in self.points if point.id == point_id), None)
 
     def point_by_name(self, name: str) -> PointContract | None:
         matches = [point for point in self.points if point.name == name]
@@ -99,6 +107,7 @@ def definition_from_dict(value: dict[str, Any], source: str = "definition") -> E
             point_id=str(item["pointId"]),
             opc_item_path=str(item["opcItemPath"]),
             verified=bool(item.get("verified", False)),
+            provenance=str(item.get("provenance", "")),
         )
         for item in value.get("approvedMappings", [])
     ]
@@ -119,6 +128,7 @@ def definition_from_dict(value: dict[str, Any], source: str = "definition") -> E
         approved_mappings=mappings,
         approved_extension_names=[str(name) for name in value.get("approvedExtensionNames", [])],
         parent_id=str(value["parentId"]) if value.get("parentId") else None,
+        faceplate_ref=str(value["faceplateRef"]) if value.get("faceplateRef") else None,
     )
 
 

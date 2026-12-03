@@ -7,6 +7,7 @@
   "equipmentType": "ups",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.ups.standard",
   "parameters": {
     "opcServer": {
       "type": "string",
@@ -41,13 +42,15 @@
   "approvedMappings": [
     {
       "pointId": "input_voltage",
-      "opcItemPath": "ns=1;s=InputVoltage",
-      "verified": true
+      "opcItemPath": "ns=1;s=[{opcDevice}]InputVoltage",
+      "verified": false,
+      "provenance": "Synthetic example. Not taken from a manufacturer register map."
     },
     {
       "pointId": "load_percent",
-      "opcItemPath": "ns=1;s=LoadPercent",
-      "verified": true
+      "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
+      "verified": false,
+      "provenance": "Synthetic example. Not taken from a manufacturer register map."
     }
   ],
   "approvedExtensionNames": ["Faceplate Priority"]

@@ -8,6 +8,7 @@ round-trip here preserves the document. It does not prove gateway behavior.
 
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +26,10 @@ class IgnitionNode:
     def type_id(self) -> str:
         value = self.props.get("typeId") or ""
         return str(value)
+
+
+DEFAULT_DATA_TYPE = "Int4"
+DEFAULT_VALUE_SOURCE = "memory"
 
 
 @dataclass
@@ -157,6 +162,9 @@ def members_of(node: IgnitionNode) -> list[Member]:
 
     Members inside a nested UdtInstance are not flattened into the parent.
     Their configuration lives on the referenced type.
+
+    An Ignition export leaves out properties that are still at their default,
+    so a missing dataType is Int4 and a missing valueSource is memory.
     """
 
     found: list[Member] = []
@@ -169,8 +177,8 @@ def members_of(node: IgnitionNode) -> list[Member]:
                     Member(
                         path=path,
                         tag_type=child.tag_type,
-                        data_type=_text(child.props.get("dataType")),
-                        value_source=_text(child.props.get("valueSource")),
+                        data_type=_text(child.props.get("dataType", DEFAULT_DATA_TYPE)),
+                        value_source=_text(child.props.get("valueSource", DEFAULT_VALUE_SOURCE)),
                         opc_item_path=_text(child.props.get("opcItemPath")),
                         props=dict(child.props),
                     )
@@ -202,6 +210,96 @@ def parameter_keys(node: IgnitionNode) -> dict[str, Any]:
 
 def iter_type_ids(types: dict[str, IgnitionNode]) -> Iterator[str]:
     return iter(types)
+
+
+def ancestors(types: dict[str, IgnitionNode], type_id: str) -> list[str]:
+    """Parent chain nearest first. Stops at a missing parent or a loop."""
+
+    chain: list[str] = []
+    seen = {type_id}
+    current = types[type_id].type_id if type_id in types else ""
+    while current and current in types and current not in seen:
+        chain.append(current)
+        seen.add(current)
+        current = types[current].type_id
+    return chain
+
+
+def effective_node(types: dict[str, IgnitionNode], type_id: str) -> IgnitionNode:
+    """The type as an instance sees it: inherited members and parameters merged.
+
+    A member on the child replaces the same-named property on the parent.
+    Folders merge by name.
+    """
+
+    chain = [type_id, *ancestors(types, type_id)]
+    merged = copy.deepcopy(types[chain[-1]])
+    for current in reversed(chain[:-1]):
+        merged = _merge(merged, types[current])
+    merged.name = types[type_id].name
+    merged.props["typeId"] = types[type_id].props.get("typeId", "")
+    return merged
+
+
+def needed_types(types: dict[str, IgnitionNode], type_ids: list[str]) -> list[str]:
+    """Types a package must carry for these ids: parents and nested instance types."""
+
+    found: list[str] = []
+    pending = list(type_ids)
+    while pending:
+        current = pending.pop(0)
+        if current in found or current not in types:
+            continue
+        found.append(current)
+        pending.extend(ancestors(types, current))
+        for member in members_of(types[current]):
+            nested = member.props.get("typeId") if member.tag_type == "UdtInstance" else None
+            if nested:
+                pending.append(str(nested))
+    return [type_id for type_id in types if type_id in found]
+
+
+def filter_document(root: IgnitionNode, keep: set[str]) -> IgnitionNode:
+    """Copy of the type document holding only the listed type ids and their folders."""
+
+    def walk(node: IgnitionNode, folders: list[str], is_root: bool) -> IgnitionNode | None:
+        if node.tag_type == "UdtType":
+            type_id = "/".join([*folders, node.name])
+            return copy.deepcopy(node) if type_id in keep else None
+        if node.tag_type != "Folder":
+            return None
+        next_folders = folders if (is_root and node.name == "_types_") or (is_root and not node.name) else [*folders, node.name]
+        children = [kept for child in node.children if (kept := walk(child, next_folders, False)) is not None]
+        if not children and not is_root:
+            return None
+        return IgnitionNode(name=node.name, tag_type=node.tag_type, props=dict(node.props), children=children)
+
+    result = walk(root, [], True)
+    return result if result is not None else IgnitionNode(name=root.name, tag_type="Folder")
+
+
+def _merge(parent: IgnitionNode, child: IgnitionNode) -> IgnitionNode:
+    merged = IgnitionNode(name=child.name, tag_type=child.tag_type, props=dict(parent.props), children=[])
+    for key, value in child.props.items():
+        if key == "parameters" and isinstance(value, dict):
+            params = dict(parent.props.get("parameters") or {})
+            for name, spec in value.items():
+                base = params.get(name)
+                params[name] = {**base, **spec} if isinstance(base, dict) and isinstance(spec, dict) else spec
+            merged.props["parameters"] = params
+        else:
+            merged.props[key] = value
+    by_name = {item.name: item for item in parent.children}
+    order = [item.name for item in parent.children]
+    for item in child.children:
+        if item.name in by_name and by_name[item.name].tag_type == item.tag_type:
+            by_name[item.name] = _merge(by_name[item.name], item)
+        else:
+            if item.name not in by_name:
+                order.append(item.name)
+            by_name[item.name] = copy.deepcopy(item)
+    merged.children = [copy.deepcopy(by_name[name]) for name in order]
+    return merged
 
 
 def _text(value: Any) -> str | None:

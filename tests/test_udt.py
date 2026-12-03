@@ -8,6 +8,7 @@ from dcstudio.ignition import (
     index_types,
     inheritance_cycles,
     load_document,
+    members_of,
     missing_type_refs,
     parse_node,
     semantic_equal,
@@ -53,14 +54,14 @@ def udt(name, type_id="", parameters=None, tags=None, **extra):
                 "tagType": "AtomicTag",
                 "dataType": "Float4",
                 "valueSource": "opc",
-                "opcItemPath": "ns=1;s=InputVoltage",
+                "opcItemPath": "ns=1;s=[{opcDevice}]InputVoltage",
             },
             {
                 "name": "LoadPercent",
                 "tagType": "AtomicTag",
                 "dataType": "Float4",
                 "valueSource": "opc",
-                "opcItemPath": "ns=1;s=LoadPercent",
+                "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
             },
         ],
     }
@@ -140,6 +141,9 @@ class MatchTest(unittest.TestCase):
     def setUp(self):
         self.definitions = load_library(LIBRARY)
         raw = json.loads((LIBRARY / "electrical.ups.base.json").read_text(encoding="utf-8"))
+        for mapping in raw["approvedMappings"]:
+            mapping["verified"] = True
+        self.verified_draft = [definition_from_dict(raw, source="verified copy")]
         raw["approvalStatus"] = "approved"
         self.approved = [definition_from_dict(raw, source="approved copy")]
 
@@ -147,8 +151,26 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(self.definitions[0].id, "electrical.ups.base")
         self.assertEqual(self.definitions[0].approval_status, "draft")
 
-    def test_exact_structure_stays_draft_blocked(self):
+    def test_unverified_library_mapping_is_not_exact(self):
         result = match_type("UPS/UPS_Standard", parse_node(udt("UPS_Standard")), self.definitions)
+        self.assertEqual(result.classification, MAPPING)
+        self.assertFalse(result.production_export_allowed)
+
+    def test_missing_data_type_means_int4(self):
+        node = parse_node(
+            udt(
+                "UPS_Standard",
+                tags=[
+                    {"name": "InputVoltage", "tagType": "AtomicTag", "valueSource": "opc",
+                     "opcItemPath": "ns=1;s=[{opcDevice}]InputVoltage"},
+                ],
+            )
+        )
+        self.assertEqual(members_of(node)[0].data_type, "Int4")
+        self.assertEqual(members_of(parse_node(udt("X", tags=[{"name": "M", "tagType": "AtomicTag"}])))[0].value_source, "memory")
+
+    def test_exact_structure_stays_draft_blocked(self):
+        result = match_type("UPS/UPS_Standard", parse_node(udt("UPS_Standard")), self.verified_draft)
         self.assertEqual(result.classification, EXACT)
         self.assertFalse(result.production_export_allowed)
         self.assertTrue(any("draft" in reason for reason in result.reasons))
@@ -196,7 +218,7 @@ class MatchTest(unittest.TestCase):
                         "tagType": "AtomicTag",
                         "dataType": "Float4",
                         "valueSource": "opc",
-                        "opcItemPath": "ns=1;s=LoadPercent",
+                        "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
                     },
                 ],
             )
@@ -217,7 +239,7 @@ class MatchTest(unittest.TestCase):
                         "tagType": "AtomicTag",
                         "dataType": "Float4",
                         "valueSource": "opc",
-                        "opcItemPath": "ns=1;s=LoadPercent",
+                        "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
                     },
                 ],
             )
@@ -262,13 +284,13 @@ class MatchTest(unittest.TestCase):
                         "name": "InputVoltage",
                         "tagType": "AtomicTag",
                         "dataType": "Int4",
-                        "opcItemPath": "ns=1;s=InputVoltage",
+                        "opcItemPath": "ns=1;s=[{opcDevice}]InputVoltage",
                     },
                     {
                         "name": "LoadPercent",
                         "tagType": "AtomicTag",
                         "dataType": "Float4",
-                        "opcItemPath": "ns=1;s=LoadPercent",
+                        "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
                     },
                 ],
             )

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from dcstudio.equipment import load_library
-from dcstudio.ignition import export_node, index_types, inheritance_cycles, load_document, members_of, missing_type_refs
+from dcstudio.ignition import effective_node, export_node, index_types, inheritance_cycles, load_document, members_of, missing_type_refs
 from dcstudio.match import match_type
 
 
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     report = []
     blocked = False
     for type_id, node in types.items():
-        result = match_type(type_id, node, definitions)
+        result = match_type(type_id, effective_node(types, type_id), definitions)
         report.append(result.as_dict())
         if not result.production_export_allowed:
             blocked = True
