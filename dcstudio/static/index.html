@@ -283,7 +283,7 @@ async function render() {
     el("div", { className: "muted", textContent: detail.ancestors.length
       ? "Chain: " + [detail.id, ...detail.ancestors].join(" → ") + ". " + detail.inheritedMemberCount + " inherited members not shown."
       : "Root definition." }),
-    detail.children.length ? el("div", { className: "muted", textContent: "Parent of: " + detail.children.join(", ") }) : null,
+    ...(detail.children.length ? [el("div", { className: "muted", textContent: "Parent of: " + detail.children.join(", ") })] : []),
   );
 
   const byMember = {};
