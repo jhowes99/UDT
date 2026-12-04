@@ -1,0 +1,19 @@
+# Optional. Install once with:  pip install pre-commit; pre-commit install
+# Then every git commit first checks JSON files, secrets, and runs the tests.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=5000"]
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: unit-tests
+        name: unit tests
+        entry: python -m unittest discover -s tests
+        language: system
+        pass_filenames: false
+        types: [python]

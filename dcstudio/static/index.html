@@ -858,6 +858,7 @@ async function fixReadOnly(paths) {
 
 async function load() {
   summary = await call("GET", "/api/v1/workspace");
+  if (summary.sandboxUrl) $("pullUrl").value = $("chUrl").value = summary.sandboxUrl;
   if (!selected && summary.types.length) selected = summary.types[0].id;
   await render();
   await renderLibrary();

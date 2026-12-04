@@ -1,0 +1,32 @@
+# The whole UDT Studio environment: one command starts everything.
+#
+#   docker compose up -d --build          studio + sandbox gateway
+#   docker compose --profile sim up -d    ...plus the Modbus simulator
+#
+# Every port is published on 127.0.0.1 only, so nothing is reachable from
+# other machines. The project name matches sandbox/docker-compose.yml, so an
+# existing sandbox (its data and API key) is reused, not replaced.
+name: dcstudio-sandbox
+
+include:
+  - sandbox/docker-compose.yml
+
+services:
+  studio:
+    build: .
+    image: dcstudio-studio
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-8420}:8420"
+    volumes:
+      # The repository itself: code, library, and work/ (your saves, builds,
+      # imports, and the simulator's register file) stay on your PC.
+      - .:/app
+    environment:
+      DCSTUDIO_SANDBOX_URL: http://gateway:8088
+      DCSTUDIO_SANDBOX_PUBLIC_URL: http://127.0.0.1:18088
+      GIT_AUTHOR_NAME: ${GIT_NAME:-UDT Studio}
+      GIT_AUTHOR_EMAIL: ${GIT_EMAIL:-studio@localhost}
+      GIT_COMMITTER_NAME: ${GIT_NAME:-UDT Studio}
+      GIT_COMMITTER_EMAIL: ${GIT_EMAIL:-studio@localhost}
+    command: ["python", "-m", "dcstudio.server", "${STUDIO_SOURCE:-library/udts/datacenter-all.json}", "--save", "${STUDIO_SAVE:-work/datacenter-all.edited.json}"]
+    restart: unless-stopped

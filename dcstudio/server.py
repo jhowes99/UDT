@@ -15,6 +15,7 @@ import base64
 import binascii
 import copy
 import json
+import os
 import socket
 import threading
 from datetime import datetime
@@ -41,7 +42,7 @@ from dcstudio.backup import BackupError, read_backup_types
 from dcstudio.bulk import BulkError, plan_instances, read_table, sandbox_check, template_for
 from dcstudio.build import verify_and_build
 from dcstudio.equipment import load_library
-from dcstudio.gateway import GatewayError, SandboxGateway
+from dcstudio.gateway import IN_CONTAINER, LOOPBACK, GatewayError, SandboxGateway
 from dcstudio.workspace import EditError, Workspace
 
 
@@ -54,7 +55,8 @@ OEM_SOURCES = ROOT / "library" / "oem" / "ups.sources.json"
 MAX_BODY = 1_000_000
 MAX_UPLOAD = 40_000_000
 MAX_BACKUP_UPLOAD = 700_000_000
-SANDBOX_URL = "http://127.0.0.1:18088"
+SANDBOX_URL = os.environ.get("DCSTUDIO_SANDBOX_URL", "http://127.0.0.1:18088")
+SANDBOX_PUBLIC_URL = os.environ.get("DCSTUDIO_SANDBOX_PUBLIC_URL", SANDBOX_URL)
 SANDBOX_TOKEN = ROOT / "sandbox" / "secrets" / "gateway-api-token"
 BUILDS = ROOT / "work" / "builds"
 UDT_SOURCES = [
@@ -141,7 +143,7 @@ def make_handler(
             with lock:
                 try:
                     if url.path == "/api/v1/workspace":
-                        self._json(workspace.summary())
+                        self._json({**workspace.summary(), "sandboxUrl": SANDBOX_URL})
                     elif url.path == "/api/v1/udts/detail":
                         type_id = parse_qs(url.query).get("id", [""])[0]
                         self._json(workspace.type_detail(type_id))
@@ -243,6 +245,8 @@ def make_handler(
                 except ValueError as exc:
                     self._error(HTTPStatus.BAD_REQUEST, str(exc))
                     return
+                if report["sandbox"].get("previewUrl"):
+                    report["sandbox"]["previewUrl"] = report["sandbox"]["previewUrl"].replace(SANDBOX_URL, SANDBOX_PUBLIC_URL)
                 report["data"] = base64.b64encode(Path(report["zip"]).read_bytes()).decode("ascii")
                 self._json(report)
                 return
@@ -560,14 +564,17 @@ def build_server(
     autosave: float = 0,
     gateway_for: Callable[[str], SandboxGateway] = sandbox_gateway,
     builds_dir: Path = BUILDS,
+    host: str = "127.0.0.1",
 ) -> tuple[ThreadingHTTPServer, Workspace]:
+    if host not in LOOPBACK and not IN_CONTAINER:
+        raise ValueError("The studio listens on this PC only. Another address is allowed only inside its Docker container, which publishes the port on 127.0.0.1.")
     save_path = save or (ROOT / "work" / f"{source.stem}.edited.json")
     if save_path.resolve() == source.resolve():
         raise ValueError("The editor does not overwrite the source export. Choose another --save path.")
     workspace = Workspace(source, save_path, load_library(library, recursive=True), load_standards(STANDARDS))
     lock = threading.Lock()
     handler = make_handler(workspace, sources, imports_dir or ROOT / "work" / "imports", extractor, lock, gateway_for, builds_dir, library)
-    server = EditorServer(("127.0.0.1", port), handler)
+    server = EditorServer((host, port), handler)
     if autosave > 0:
         start_autosave(workspace, lock, autosave)
     return server, workspace
@@ -578,10 +585,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("source", type=Path, nargs="?", default=ROOT / "library" / "udts" / "datacenter-all.json")
     parser.add_argument("--save", type=Path)
     parser.add_argument("--port", type=int, default=8420)
+    parser.add_argument("--host", default=os.environ.get("DCSTUDIO_HOST", "127.0.0.1"), help="Only inside the Docker container may this be anything but 127.0.0.1.")
     parser.add_argument("--autosave", type=float, default=120, help="Seconds between automatic saves of unsaved edits. 0 turns it off.")
     args = parser.parse_args(argv)
-    server, workspace = build_server(args.source, args.save, args.port, autosave=args.autosave)
-    print(f"UDT editor on http://127.0.0.1:{server.server_address[1]}/")
+    server, workspace = build_server(args.source, args.save, args.port, autosave=args.autosave, host=args.host)
+    print(f"UDT editor on http://127.0.0.1:{server.server_address[1]}/" + (" (inside Docker; open it from this PC)" if IN_CONTAINER else ""))
     print(f"Loaded {workspace.loaded_from}. Saves go to {workspace.save_path}.")
     print("Only Verify & build and Pull contact a gateway, and only one on this PC.")
     if args.autosave > 0:

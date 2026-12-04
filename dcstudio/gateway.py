@@ -18,6 +18,15 @@ from dcstudio.package import MANIFEST, verify_package
 
 FORMAT = "dcstudio-sandbox-verification/1"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+# Inside the Docker setup the studio reaches the sandbox by its compose service
+# name. Only a container may use it: on a PC a short name like this could
+# resolve through company DNS to some other machine.
+COMPOSE_SANDBOX = "gateway"
+IN_CONTAINER = Path("/.dockerenv").exists()
+
+
+def allowed_host(host: str | None, in_container: bool = IN_CONTAINER) -> bool:
+    return host in LOOPBACK or (in_container and host == COMPOSE_SANDBOX)
 TYPES_FOLDER = "_types_"
 NOTE = "Sandbox verification only. It does not approve the package, and it does not make it production-ready."
 
@@ -29,7 +38,7 @@ class GatewayError(Exception):
 class SandboxGateway:
     def __init__(self, url: str, token: str, timeout: float = 30, opener: Callable[..., Any] = urllib.request.urlopen):
         host = urlsplit(url).hostname
-        if host not in LOOPBACK:
+        if not allowed_host(host):
             raise GatewayError(f"Refusing {url}. The sandbox client only talks to a gateway on this machine.")
         self.url = url.rstrip("/")
         self._token = token

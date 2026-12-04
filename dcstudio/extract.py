@@ -1,7 +1,8 @@
 """Pull candidate points out of manuals, register maps, scans, and screenshots.
 
 Text comes from the dcstudio-ocr Docker image (see ocr/README.md), run with no
-network, so documents never leave this machine. The parser only reports what
+network, so documents never leave this machine. In the Docker setup the studio
+image has the same OCR script built in, named by DCSTUDIO_OCR_COMMAND. The parser only reports what
 is written on the page. It does not convert register numbers or fill in
 addresses, and every point it returns is unverified until an engineer checks
 it against the manufacturer's map.
@@ -11,7 +12,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
 from typing import Any, Callable
@@ -106,7 +109,8 @@ def read_document(data: bytes, image: str = IMAGE, runner: Runner = subprocess.r
         raise ExtractError("The document is empty.")
     if len(data) > MAX_DOCUMENT:
         raise ExtractError(f"The document is larger than {MAX_DOCUMENT // 1_000_000} MB.")
-    command = ["docker", "run", "--rm", "-i", "--network", "none", "--memory", "1g", image]
+    local = os.environ.get("DCSTUDIO_OCR_COMMAND", "").strip()
+    command = shlex.split(local) if local else ["docker", "run", "--rm", "-i", "--network", "none", "--memory", "1g", image]
     try:
         done = runner(command, input=data, capture_output=True, timeout=TIMEOUT)
     except FileNotFoundError as exc:

@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests (no gateway, no Docker)
+        run: python -m unittest discover -s tests -v
+      - name: Library builds the same as committed
+        run: |
+          python tools/build_udt_library.py
+          git diff --exit-code -- library/udts
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Studio image builds
+        run: docker build -t dcstudio-studio .
+      - name: Compose file is valid
+        run: |
+          mkdir -p sandbox/secrets && echo ci > sandbox/secrets/gateway-admin-password
+          docker compose --profile sim config --quiet

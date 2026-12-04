@@ -7,6 +7,7 @@ import time
 import unittest
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 from dcstudio import extract
 from dcstudio.ignition import index_types, load_document, members_of, needed_types
@@ -181,7 +182,8 @@ class ExtractTests(unittest.TestCase):
             seen["command"] = command
             return subprocess.CompletedProcess(command, 0, json.dumps({"kind": "image", "pages": [{"page": 1, "method": "ocr", "text": "HRF100"}]}).encode(), b"")
 
-        report = extract.extract(b"\x89PNG", "shot.png", runner=runner)
+        with mock.patch.dict("os.environ", {"DCSTUDIO_OCR_COMMAND": ""}):
+            report = extract.extract(b"\x89PNG", "shot.png", runner=runner)
         self.assertIn("--network", seen["command"])
         self.assertEqual(seen["command"][seen["command"].index("--network") + 1], "none")
         self.assertEqual(report["points"][0]["address"], "HRF100")
