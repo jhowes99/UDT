@@ -1,94 +1,538 @@
-# UDT
+# UDT Studio
 
-Working files for the Data Center Engineering Studio. The deployment scripts in `ignition-datacenter-automation` stay as they are. This folder is where UDT import, equipment matching, and later the studio are built.
+**Build, check, and share Ignition UDTs for data center equipment, on your own PC, without guessing.**
 
-The full directive is in [UDT.md](UDT.md). Build order is in [ROADMAP.md](ROADMAP.md).
+UDT Studio is a web page that runs on your computer. You use it to make the Ignition data types (UDTs) for UPSs, PDUs, chillers, CRAHs, and the rest of a data center. Before anything leaves your PC, the studio checks every UDT against the Ignition rules, imports it into a private test copy of Ignition (the **sandbox**), and shows you whether Ignition accepted it.
 
-## What works in this slice
+![UDT Studio main window](docs/images/studio-main.png)
 
-From this folder:
+> **Who this is for.** Ignition developers and controls engineers. You do not need to know Python or Docker to use it. If you want to change the code, read [docs/DEVELOPER.md](docs/DEVELOPER.md) after this page.
 
-```text
-python -m dcstudio.cli types path\to\udts.json
-python -m dcstudio.cli match path\to\udts.json
-python -m dcstudio.cli export path\to\udts.json --out out.json
-python -m unittest discover -s tests
+---
+
+## Contents
+
+1. [The 30-second picture](#1-the-30-second-picture)
+2. [Start it in 5 minutes](#2-start-it-in-5-minutes)
+3. [One-time step: the sandbox API key](#3-one-time-step-the-sandbox-api-key)
+4. [Using the studio, screen by screen](#4-using-the-studio-screen-by-screen)
+5. [The sandbox is your most up-to-date gateway](#5-the-sandbox-is-your-most-up-to-date-gateway)
+6. [The daily routine](#6-the-daily-routine)
+7. [Docker, explained from zero](#7-docker-explained-from-zero)
+8. [How to share this with your team](#8-how-to-share-this-with-your-team)
+9. [Safety rules built into the studio](#9-safety-rules-built-into-the-studio)
+10. [Troubleshooting](#10-troubleshooting)
+11. [Where everything lives](#11-where-everything-lives)
+12. [Glossary](#12-glossary)
+
+---
+
+## 1. The 30-second picture
+
+Three things run on your PC, all inside Docker:
+
+| Piece | What it is | Where you see it |
+|---|---|---|
+| **Studio** | The editor web page. Reads, edits, checks, and saves UDTs. | http://127.0.0.1:8420 |
+| **Sandbox gateway** | A real Ignition 8.3.6 gateway in trial mode. The studio imports UDTs here to prove Ignition accepts them. | http://127.0.0.1:18088 |
+| **Modbus simulator** | A pretend Modbus device that returns labeled demonstration values, so you can see addresses read **Good** without real hardware. | Only the sandbox can reach it |
+
+```mermaid
+flowchart LR
+    you([You, in a browser]) -->|127.0.0.1:8420| studio[UDT Studio]
+    studio -->|imports and reads back UDTs| sandbox[(Sandbox<br/>Ignition 8.3.6)]
+    sandbox -->|Modbus TCP| sim[Modbus simulator<br/>DEMONSTRATION values]
+    studio <-->|saves, commits| repo[(This folder<br/>git repository)]
+    repo <-->|git push / pull<br/>when you choose| gh[(Private GitHub)]
+    you -.->|127.0.0.1:18088<br/>gateway web page, Designer| sandbox
 ```
 
-`types` lists each UDT, its parent `typeId`, and how many members it has. An inheritance cycle is a failure.
+Everything listens on **127.0.0.1 only**. Nobody else on the network can open your studio or your sandbox.
 
-`match` compares each UDT with `library/equipment`. The display name is not evidence. A UDT that only shares the word "UPS" with the library is `insufficient_information`. An `opcItemPath` with no verified mapping stays unresolved. Production export is allowed only for an exact match against a definition whose `approvalStatus` is `approved`. The shipped UPS contract is `draft`, so production export stays blocked.
+---
 
-`export` writes the tag document back out. It does not call a gateway.
+## 2. Start it in 5 minutes
 
-## Editor
+### What you need, once
 
-```text
-python -m dcstudio.server path\to\udts.json
+| Install | Why | Where |
+|---|---|---|
+| **Docker Desktop** | Runs the studio, the sandbox, and the simulator | https://www.docker.com/products/docker-desktop/ |
+| **Git** | Gets the code and shares changes | https://git-scm.com/download/win |
+
+After installing Docker Desktop, open it once and wait until the bottom-left corner says **Engine running**.
+
+### Start
+
+Open **PowerShell** in this folder (in File Explorer: click the address bar, type `powershell`, press Enter) and run:
+
+```powershell
+.\start.ps1
 ```
 
-Open http://127.0.0.1:8420/. The server listens on this machine only.
+If Windows says scripts are disabled, run this once and try again:
 
-Left: UDT types grouped by folder. Center: members of the selected type, with data type, source, OPC item path, expression or value, and unit. The parent can be changed there. Right: parameters, the equipment match for the current state of the type, and validation. Bottom: the native JSON for the type, and a log.
-
-Every edit changes the same tag tree the CLI exports. The match and the JSON preview are recalculated after each edit. A parent change that would create an inheritance loop is refused and logged. Undo and redo cover the last 100 edits.
-
-**Save working copy** writes `work\<source name>.edited.json`. The source export is never overwritten. The next start loads the working copy if it exists. Use `--save` for another path.
-
-## Sites, instances, simulation, faceplates, packages
-
-A worked example lives in `examples/ups-synthetic`. Everything in it is marked synthetic.
-
-```text
-python -m dcstudio.cli validate examples\ups-synthetic\udts.json [--target edge]
-python -m dcstudio.cli site check examples\ups-synthetic\site.json --udts examples\ups-synthetic\udts.json
-python -m dcstudio.cli site compare a.json b.json --udts examples\ups-synthetic\udts.json
-python -m dcstudio.cli instances examples\ups-synthetic\site.json --udts examples\ups-synthetic\udts.json --out tags.json
-python -m dcstudio.cli simulate examples\ups-synthetic\scenario-comm-loss.json --faceplate
-python -m dcstudio.cli faceplate faceplate.ups.standard --udts examples\ups-synthetic\udts.json --type UPS/UPS_Standard
-python -m dcstudio.cli package build examples\ups-synthetic\site.json --udts examples\ups-synthetic\udts.json --out work\pkg
-python -m dcstudio.cli package verify work\pkg
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-**Validation** reports `info`, `warning`, `error`, or `blocking`. An error or a blocking issue stops production-ready export. Checks include inheritance loops, missing types, unknown data types and value sources, parameter references the type chain does not declare (built-in parameters such as `{InstanceName}` are allowed), history or alarms on types that do not support them, query tags on an Edge target, and members anyone can write to. Ignition allows writes from `Public` by default, so a writable member must be `readOnly` or name a security level in `writePermissions`.
+What `start.ps1` does, in order:
 
-**Site files** pin library versions and list equipment. Parameter values come from four layers, lowest first: the UDT default, the equipment definition default, the site default, and the instance value. Each resolved value records which layer set it. An instance cannot add a parameter the UDT does not declare. Member changes are overrides. An override applies only if it is approved, names its reason, approver, scope, and effective version, and its `original` still equals the UDT's current value. Two overrides on the same member property are a conflict, and neither applies. Each piece of equipment is matched against its definition. Anything short of an exact match to an approved definition is an error.
+1. Checks Docker is running, and tells you if it is not.
+2. Makes your private settings file `.env` from `.env.example` (first run only).
+3. Makes a random admin password for the sandbox in `sandbox\secrets\` (first run only).
+4. Builds and starts everything. **The first run downloads Ignition and takes a few minutes.** Later starts take seconds.
+5. Waits until the sandbox says `RUNNING`.
+6. Opens the studio in your browser.
 
-**Instances** become `UdtInstance` nodes in their folders. Parameters are written only when a layer above the UDT set them, and overrides carry only the changed property.
+### Stop
 
-**Simulation** runs a scenario file step by step: `set`, `comm_loss`, `restore`, `stale`, `unavailable`, `available`, `hold`. Point quality uses Ignition's names (`Good`, `Bad_NotConnected`, `Bad_Stale`). The equipment state is `unavailable`, `communication_failure`, `stale`, or `normal`, in that priority. Each expectation in the file is checked and reported. The same file always gives the same trace. It is not an electrical study.
-
-**Faceplate contracts** in `library/faceplates` list the contract point ids a view reads. A faceplate that writes is refused. Each point must exist on the definition and the UDT. The preview is data, not a Perspective render. Perspective export stays blocked.
-
-**Packages** hold `udts.json`, `tags.json`, `site.json`, `validation.json`, and `manifest.json`. The package id is a SHA-256 over the resource hashes, so the same input gives the same id. `verify` reports modified, missing, and unlisted files. A blocking issue or a secret-looking value refuses the build, and the message names the key and line, never the value. A synthetic site is never production ready. Install steps import definitions before instances with collision policy `Abort`. Every gateway step is marked `blocked`.
-
-## Central, cache, and deployment plans
-
-```text
-python -m dcstudio.cli central pull equipment --mock examples\central-mock --cache work\cache [--full] [--policy take-remote]
-python -m dcstudio.cli cache status work\cache
-python -m dcstudio.cli cache restore work\cache
-python -m dcstudio.cli plan create work\pkg --current-udts gw-udts.json --current-tags gw-tags.json --out work\plan.json
-python -m dcstudio.cli plan check work\plan.json --current-udts gw-udts.json --current-tags gw-tags.json --approval approval.json
+```powershell
+.\start.ps1 -Stop
 ```
 
-**Central** has a read-only adapter interface and a mock that serves synthetic fixtures. Every record from the mock says `mock: true`. There is no live adapter: no Central API contract has been supplied. Pulls page through results, retry timeouts and rate limits with backoff, stop on expired credentials, reject records that fail the schema check, and keep an audit list. Write-back raises an error in every adapter.
+Your work, the sandbox, and its settings are all kept. `.\start.ps1` brings everything back.
 
-**The cache** is `cache.json` in a folder. A sync writes a temp file and swaps it in, so an interrupted sync leaves the last good file, and the next open reports the recovery. Each sync keeps the previous file as a snapshot (the newest three), and `restore` puts the newest back. Records carry source system, version, schema version, checksum, sync time, expiry, approval, and dependencies. `status` flags stale, checksum-mismatch, local-change, conflict, removed-upstream, and mock records. An approved local change is never overwritten by `keep-local`. If upstream moved, both versions are kept and the record is a conflict. A full refresh marks records missing upstream and does not delete them.
+> **Without Docker** (optional). The studio itself only needs Python 3.12: `python -m dcstudio.server`. Then the sandbox and simulator need `docker compose -f sandbox/docker-compose.yml up -d`, and reading PDFs needs `docker build -t dcstudio-ocr ocr`.
 
-**Plans** compare a package with a tag export taken from the target gateway by hand. Plans do not connect to a gateway. Each type and instance is `create`, `update`, `preserve`, `remove_proposed`, `conflict`, or `blocked`, with a risk level. Creates and updates are `unverified` until a sandbox import is recorded. Nothing is removed automatically. An instance whose type would change is a conflict. A package that fails `verify` or is not production ready blocks the plan. The plan id covers the plan and a checksum of the gateway export. `plan check` refuses a plan that was edited, an approval for a different plan, and drift in the gateway export. There is no apply step.
+---
 
-## Sandbox verification
+## 3. One-time step: the sandbox API key
 
-```text
-.\sandbox\Reset-SandboxTags.ps1
-python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
+The studio talks to the sandbox with an API key. Ignition 8.3 only lets a person create one in the gateway web page, so this step is manual. It takes about five minutes, once per PC. **Until you do it the studio still works**: you can edit, check, and export. Only the sandbox checks are skipped.
+
+1. Open http://127.0.0.1:18088 and sign in as `admin`. The password is in `sandbox\secrets\gateway-admin-password`.
+2. Go to **Platform > Security > API Keys > Create API Key**. Choose **Basic Token**. Untick **Require secure connections** (the sandbox is plain HTTP on your own PC).
+3. Copy the key it shows (it is shown **once**) into a new file: `sandbox\secrets\gateway-api-token`.
+4. Give the key permission to read and write tags. Follow step 2 of [sandbox/README.md](sandbox/README.md#api-key): it adds a `StudioApi` security level and grants it to the key.
+
+Check it worked: in the studio, open **Library & import > Pull UDTs from a gateway on this PC > Find providers**. You should see `default`.
+
+---
+
+## 4. Using the studio, screen by screen
+
+### The main window
+
+| Area | What it does |
+|---|---|
+| **Left: UDT definitions** | Every UDT, grouped by folder. **Imported types** are ones you brought in; **Data center library** is the built-in set of 74. Type in the filter box to find one. Up and Down arrows move through the list. |
+| **Middle: members** | The tags inside the selected UDT. Change name, data type, value source, address, units, and read-only right in the table. Inherited members show where they come from. Tick **Show inherited members** to see the whole UDT. |
+| **Right: Parameters** | The UDT's parameters (`{DeviceName}`, address parameters like `{Addr_Input_VoltageL1}`). |
+| **Right: Validation** | Problems with this UDT, each with **Why it matters** and **How to fix**. Only shown here, never as scary counters on the screen. |
+| **Right: Equipment match** | Whether this UDT matches an approved equipment definition. Only an exact match to an *approved* definition can be called production-ready. |
+| **Bottom: Native JSON** | The exact Ignition JSON for this UDT. **Copy** puts it on your clipboard. |
+| **Bottom: Log** | What just happened, in plain words. |
+
+Keys: **Ctrl+K** jump to any UDT or run any command, **Ctrl+S** save, **Ctrl+Z / Ctrl+Y** undo and redo, **Ctrl+Enter** verify and build.
+
+Your edits are saved automatically every two minutes to `work\datacenter-all.edited.json`. The file you started from is never overwritten.
+
+### The top bar
+
+| Button | What it does |
+|---|---|
+| **Go to** (Ctrl+K) | Search box for UDTs and every command. |
+| **Import files** | Bring in a UDT export (`.json`), a gateway backup (`.gwbk`), or a PDF/scan/screenshot of a register map. You can also drag files onto the page. |
+| **Undo / Redo** | The last 100 edits. |
+| **Changes** | What changed, member by member, compared with: the file you started from, your last save, the last commit, or **a gateway on this PC** (drift). Commit from here. |
+| **Save** | Save now. |
+| **Export** | Download Ignition JSON for **this UDT** or **everything**, or **Perspective faceplates** (a project zip). |
+| **Verify & build** | Runs every check, proves the UDTs in the sandbox, and writes files ready for the Designer. |
+
+### Buttons above the members table
+
+| Button | When you see it | What it does |
+|---|---|---|
+| **+ New child UDT** | Always | Makes a UDT that inherits everything from this one. Use it for one UDT per OEM model, for example `UPS_Modbus` > `UPS_Modbus_Eaton9PX`. |
+| **Make tags from a device list** | Always | Download a spreadsheet template, fill one row per device, upload it, and get Ignition tag JSON for every instance. It can also prove them in the sandbox. |
+| **Device addresses** | Protocol UDTs (`_Modbus`, `_SNMP`, `_BACnet`) | Fill each address from the manufacturer's document, record which document, and have a person sign it off. See below. |
+| **Prove addresses (simulator)** | `_Modbus` UDTs | Imports the UDT into the sandbox, points it at the simulator, and shows every address reading **Good** with the expected demonstration value. |
+| **Add standard alarms & history** | UDTs with a standard | Adds the alarms and tag history your site standard says this equipment should have (from `library/standards`). One undo removes it. |
+
+### Device addresses: where every address comes from
+
+Addresses are never guessed. Each one records the document it came from and the person who checked it.
+
+```mermaid
+flowchart LR
+    doc[Manufacturer document<br/>register map PDF, scan, or MIB] --> read{Read it}
+    read -->|PDF / scan / screenshot| ocr[OCR on this PC]
+    read -->|SNMP MIB file| mib[MIB reader]
+    ocr --> pick[You pick a value per point]
+    mib --> pick
+    pick --> save[Save values with their source<br/>file, SHA-256, page, line]
+    save --> sign[A named person signs off]
+    sign --> ok([Signed off])
+    save -.->|value changed later| changed([Changed: sign again])
 ```
 
-`sandbox verify` imports a package into the Docker gateway in `sandbox/` and reads it back. It only talks to `127.0.0.1`, `localhost`, or `::1`. It refuses a provider that already holds tags, because `Abort` skips existing tags one at a time and leftovers would hide failures. It imports `udts.json`, then `tags.json`, both with `Abort`, and fails on any import failure even though the gateway answers HTTP 200. Then it exports the provider and compares it with the package. Instance members the package does not override come back as bare name and type, and are not differences. A pass is labeled sandbox-only. It does not change the package, approve it, or make it production ready. See `sandbox/README.md` for setup and the API key.
+In the **Device addresses** window:
 
-## What this slice does not do
+- **Read a register map (PDF, scan, screenshot)** reads the document on your PC (nothing is uploaded) and lists every address it finds. Each row gets a pick list; nothing is filled in for you.
+- **Load MIB files (SNMP)** reads the vendor's MIB files and suggests an OID for each point, with the object name, units, and warnings, for example "table column: row 1 is a guess" or "this returns a number code, not true or false". Load the vendor's root MIB too if the main one imports it.
+- **Where do I get the map or MIB?** lists official download links for APC/Schneider, Eaton, Vertiv, ABB, Mitsubishi, Riello, Socomec, CyberPower, Delta, Huawei, and Toshiba (from `library/oem/ups.sources.json`). Links only; you download each file under the vendor's terms.
+- **Save values with their source**, then tick rows, type your name, tick the confirmation, and **Sign off ticked addresses**.
 
-The synthetic UPS package has been imported into an 8.3.6 sandbox and read back without differences. No real site package has been. Tag values, OPC connections, alarms, and history were not exercised. No Perspective view is generated. There is no live Central adapter, no Edge capability check against a real gateway, no topology editor, and no apply or rollback command.
+If a value changes after sign-off, the studio marks it **Changed** and it needs a new sign-off.
 
-The example block `07-MES-04-01` is a generator cache with a UPS, a battery cabinet, and a string, and no points. The test reads it when the file is on disk. It is not a production UDT.
+### Verify & build
+
+Runs five checks and writes a dated folder under `work\builds\`:
+
+| Check | Passes when |
+|---|---|
+| **Structure** | Every parent and nested UDT is present and nothing inherits in a loop. |
+| **Ignition 8.3 rules** | Data types, value sources, parameters, write access, history, and alarms are valid. |
+| **Device addresses** | Every address is filled in and signed off. |
+| **Equipment match** | Every UDT matches an approved equipment definition exactly. |
+| **Sandbox** | Ignition imported the UDTs and gave them back unchanged. |
+
+The result is one of three: **not ready**, **ready for test** (studio checks and sandbox pass), or **production ready** (everything passes, including signed-off addresses and approved equipment). The UDT file is in the build folder, ready for **Designer > Tag Browser > UDT Definitions > right-click > Import Tags**.
+
+### Perspective faceplates
+
+**Export > Perspective faceplates** makes one read-only view per equipment class (UPS, PDU, CRAH, and the rest) and downloads `StudioFaceplates.zip`. Each view takes one parameter, `tagPath`, the path of a UDT instance, and reads every member relative to it, so one UPS view works for every UPS, whatever the protocol. The same click imports the views into the sandbox, reads them back, and gives you a live preview link.
+
+![Live UPS faceplate in the sandbox](docs/images/faceplate-ups-live.png)
+
+*The UPS faceplate in the sandbox, reading the Modbus simulator. Every value is demonstration data.*
+
+To use them on a gateway: gateway web page > **Projects > Import**, pick the zip. The project is marked **inheritable**, so your real projects can inherit the faceplates instead of copying them.
+
+### Other tools
+
+| Where | Tool |
+|---|---|
+| **Library & import** (left, click to open) | Load another UDT file from the library, drop files, **Make an MQTT UDT from a Sparkplug birth message**, **Pull UDTs from a gateway on this PC**, and choose **Merge in** or **Replace all** for imports. |
+| **Right panel, bottom** | **Review & approve equipment definitions**: a person approves or revokes a definition with their name and reason. The studio never approves anything by itself. |
+| **Menu** (top-left ☰) | How it works, and links to Inductive Automation and vendor pages. |
+
+---
+
+## 5. The sandbox is your most up-to-date gateway
+
+Think of the sandbox as **the gateway that always has the newest version of your UDTs**. It is a real Ignition 8.3.6 gateway, it is yours alone, and nothing you do there can touch production.
+
+```mermaid
+flowchart TB
+    subgraph pc [Your PC]
+        studio[UDT Studio] -->|Verify & build<br/>Prove addresses<br/>Faceplates| sandbox[(Sandbox gateway<br/>newest UDTs, proven)]
+        sandbox -->|Pull UDTs / Changes: compare with gateway<br/>read only| studio
+        designer[Ignition Designer] <-->|edit UDTs by hand| sandbox
+        studio -->|Commit| repo[(git repository)]
+    end
+    repo <-->|push / pull| gh[(Private GitHub<br/>the team's shared copy)]
+    prod[(Production gateways)] -.->|backup .gwbk or tag export,<br/>taken by hand per your policy| studio
+```
+
+Why treat it as the up-to-date gateway:
+
+- **It runs the real thing.** If Ignition 8.3.6 accepts a UDT in the sandbox, it was Ignition that said yes, not a guess.
+- **You can build in it with the Designer.** Open the Designer Launcher, add the gateway `http://127.0.0.1:18088`, and sign in as `admin`. Anything you build there can be pulled into the studio.
+- **You can pull from it every day.** The studio reads the sandbox's UDTs (read only) and shows exactly what differs from your working copy, member by member.
+- **It holds proof.** Faceplates, the simulator device, and verified UDTs live there, so you can open them and look.
+
+### What "pull from the sandbox" does
+
+| Studio action | What it reads | What it changes |
+|---|---|---|
+| **Changes > Compare with: a gateway on this PC** | The sandbox's UDT definitions | Nothing. It only shows the differences (drift). |
+| **Pull UDTs from a gateway on this PC** with **Merge in** | The sandbox's UDT definitions | Adds UDTs you do not have. **It skips UDTs you already have, even if the sandbox version is newer.** |
+| **Pull UDTs** with **Replace all** | The sandbox's UDT definitions | Replaces your whole working copy with the sandbox's. One undo brings yours back. |
+
+The studio's own test folder on the sandbox (`_StudioVerify`) is ignored by both. A UDT that exists only on the sandbox is reported, never deleted.
+
+### Getting production's latest into the sandbox
+
+The studio only talks to gateways on your own PC; it refuses any other address. To bring in what a production gateway has today:
+
+1. On the production gateway, take a backup (`.gwbk`) or a tag export (`.json`), following your company's information-security policy.
+2. Drop the file onto the studio. From a backup it reads only the UDT definitions. The backup itself is not kept, because it holds secrets.
+3. **Verify & build** puts those UDTs into the sandbox, where they become your up-to-date baseline.
+
+### Is the daily pull automatic?
+
+**Not yet.** It is one click (or two), done by a person, by design: you look at the differences before you accept them. If you want it scheduled, ask for a "daily drift report" task; it would only ever read.
+
+---
+
+## 6. The daily routine
+
+About five minutes a day keeps everyone in step.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant You
+    participant Git as GitHub (private)
+    participant Studio
+    participant Sandbox
+    You->>Git: git pull (get the team's latest)
+    You->>Studio: .\start.ps1
+    You->>Studio: Changes > compare with a gateway on this PC
+    Studio->>Sandbox: read UDTs (read only)
+    Studio-->>You: what differs, member by member
+    alt the sandbox has newer work you want
+        You->>Studio: Pull UDTs > Replace all (or Merge in for new UDTs only)
+    end
+    You->>Studio: edit, fill addresses, sign off
+    You->>Studio: Verify & build
+    Studio->>Sandbox: import and read back
+    Studio-->>You: ready for test / production ready
+    You->>Studio: Changes > Commit (with a message)
+    You->>Git: git push (when your team agrees)
+```
+
+As commands:
+
+```powershell
+git pull                 # 1. the team's latest
+.\start.ps1              # 2. start everything
+# 3-8. in the studio: Changes > compare with gateway, pull if needed, edit, Verify & build, Commit
+git push                 # 9. share, when agreed
+```
+
+---
+
+## 7. Docker, explained from zero
+
+### What Docker is, in one paragraph
+
+Docker runs programs in **containers**: sealed boxes that bring everything the program needs (the right Python, Ignition, Tesseract) so it runs the same on every PC. An **image** is the recipe; a **container** is the running box; a **volume** is a storage drawer that survives when a box is thrown away. **Docker Compose** starts several containers together from one file, here `compose.yaml`.
+
+### The services
+
+```mermaid
+flowchart LR
+    subgraph host [Your PC]
+        browser([Browser])
+        folder[(This folder<br/>the repository)]
+    end
+    subgraph docker [Docker: project dcstudio-sandbox]
+        studio["studio<br/>image dcstudio-studio<br/>port 8420"]
+        gateway["gateway<br/>image inductiveautomation/ignition:8.3.6<br/>port 8088"]
+        sim["sim-modbus<br/>profile: sim<br/>port 502, internal only"]
+        vol[(volume gw-data)]
+    end
+    browser -->|127.0.0.1:8420| studio
+    browser -->|127.0.0.1:18088| gateway
+    studio -->|http://gateway:8088| gateway
+    gateway -->|sim-modbus:502| sim
+    studio <-->|mounted at /app| folder
+    gateway <--> vol
+    sim -.->|reads work/sim, read only| folder
+```
+
+| Service | What | Why | Port on your PC | Where its data lives |
+|---|---|---|---|---|
+| `studio` | The UDT Studio web page, with git and OCR built in | The editor | `127.0.0.1:8420` | This folder, mounted at `/app`. Saves go to `work\`. |
+| `gateway` | Ignition 8.3.6 Standard, trial mode | The sandbox | `127.0.0.1:18088` | Docker volume `dcstudio-sandbox_gw-data` |
+| `sim-modbus` | Read-only Modbus TCP server, demonstration values | Prove addresses without hardware | none (only the sandbox reaches it) | Reads `work\sim\modbus-registers.json` |
+
+### The files
+
+| File | What it is |
+|---|---|
+| `compose.yaml` | The whole environment. It includes `sandbox/docker-compose.yml` and adds the studio. |
+| `Dockerfile` | The studio image recipe: Python 3.12, git, Tesseract, Poppler. |
+| `sandbox/docker-compose.yml` | The sandbox gateway and the simulator. Can be used on its own. |
+| `sim/modbus/` | The simulator's code and image recipe. |
+| `ocr/` | The OCR image for running the studio without Docker. |
+| `.env.example` → `.env` | Your settings (below). `.env` is never committed. |
+| `start.ps1` | Starts and stops everything for you. |
+
+### Your settings: `.env`, line by line
+
+| Line | Meaning | Change it when |
+|---|---|---|
+| `STUDIO_PORT=8420` | The studio's address is `http://127.0.0.1:8420` | Something else already uses port 8420 |
+| `STUDIO_SOURCE=library/udts/datacenter-all.json` | The UDT file the studio opens | You want to start from another file |
+| `STUDIO_SAVE=work/datacenter-all.edited.json` | Where your edits are saved (never the same as the source) | You want a separate working copy |
+| `GIT_NAME=Your Name` | Name on commits made from **Changes** | Always, the first time |
+| `GIT_EMAIL=you@example.com` | Email on those commits | Always, the first time |
+
+After changing `.env`, run `.\start.ps1` again.
+
+### Every command you will need
+
+Run these in PowerShell in this folder.
+
+| I want to... | Command |
+|---|---|
+| Start everything | `.\start.ps1` |
+| Start without the simulator | `.\start.ps1 -NoSim` |
+| Stop everything (keeps data) | `.\start.ps1 -Stop` |
+| See what is running | `docker compose ps` |
+| Watch the studio's log | `docker compose logs -f studio` |
+| Watch the sandbox's log | `docker compose logs -f gateway` |
+| Restart the studio (after changing code) | `docker compose restart studio` |
+| Get the newest version | `git pull` then `.\start.ps1` |
+| Rebuild the studio image from scratch | `docker compose build --no-cache studio` then `.\start.ps1` |
+| Empty the sandbox's tags | `.\sandbox\Reset-SandboxTags.ps1` |
+| Restart the sandbox's 2-hour trial | See below |
+| Remove everything, **including the sandbox and its API key** | `docker compose --profile sim down -v` |
+| Also delete the images | `docker image rm dcstudio-studio dcstudio-sandbox-sim-modbus` |
+
+**The trial.** The sandbox runs Ignition's free trial, which stops device reads and scripts after 2 hours. Tags and UDTs stay. The studio restarts the trial for you whenever it proves addresses or faceplates. To restart it by hand, use the banner on the gateway web page, or:
+
+```powershell
+$t = Get-Content sandbox\secrets\gateway-api-token
+Invoke-RestMethod -Method Post http://127.0.0.1:18088/data/api/v1/trial -Headers @{ 'X-Ignition-API-Token' = $t } -ContentType 'application/json' -Body '{}'
+```
+
+Restarting the container does **not** reset the trial.
+
+### What survives what
+
+| Action | Your saves (`work\`) | Commits | Sandbox UDTs, projects, API key | Images |
+|---|---|---|---|---|
+| `.\start.ps1 -Stop` | kept | kept | kept | kept |
+| PC restart | kept | kept | kept | kept |
+| `docker compose down` | kept | kept | kept | kept |
+| `docker compose down -v` | kept | kept | **deleted** | kept |
+| Delete this folder | **deleted** | only what you pushed | kept | kept |
+
+---
+
+## 8. How to share this with your team
+
+Follow your company's information-security policy first: what may go on GitHub, and whether the repository must be private. This project keeps every secret out of git: `.env`, `sandbox/secrets/`, `work/`, and `*.gwbk` are all ignored.
+
+### Option A: a private GitHub repository (recommended)
+
+**You, once:**
+
+1. On GitHub, click **New repository**. Name it, for example `udt-studio`. Choose **Private**. Do **not** add a README (this folder has one).
+2. In PowerShell in this folder:
+   ```powershell
+   git remote add origin https://github.com/YOUR-ORG/udt-studio.git
+   git push -u origin main
+   ```
+3. On GitHub: **Settings > Collaborators** (or your organization's team settings) and invite your teammates.
+
+**Each teammate, once:**
+
+1. Install Docker Desktop and Git (see [section 2](#2-start-it-in-5-minutes)).
+2. Get the code:
+   ```powershell
+   git clone https://github.com/YOUR-ORG/udt-studio.git
+   cd udt-studio
+   .\start.ps1
+   ```
+3. Do the [one-time API key step](#3-one-time-step-the-sandbox-api-key) on their own sandbox.
+4. Put their name and email in `.env`.
+
+**Everyone, every day:** `git pull` before starting, commit from the studio's **Changes** window, `git push` when the team agrees. Every push runs the tests on GitHub (`.github/workflows/tests.yml`).
+
+```mermaid
+flowchart LR
+    you[Your PC<br/>studio + sandbox] -->|git push| gh[(Private GitHub)]
+    gh -->|git clone / pull| t1[Teammate PC<br/>own studio + own sandbox]
+    gh -->|git clone / pull| t2[Teammate PC<br/>own studio + own sandbox]
+    gh -->|every push| ci[Tests run on GitHub]
+```
+
+What is shared and what is not:
+
+| Shared through git | Stays on each PC |
+|---|---|
+| Code, the UDT library, standards, equipment definitions and approvals, address sign-offs, OEM source links, docs | `.env`, sandbox passwords and API keys, `work\` (saves, builds, imports), the sandbox gateway itself |
+
+Each person has **their own sandbox**. The team's single source of truth is the repository; each sandbox is that person's up-to-date proving ground.
+
+### Option B: a zip file
+
+For someone without GitHub access:
+
+```powershell
+git archive -o udt-studio.zip HEAD
+```
+
+This zips the last commit only, so secrets and `work\` are never included. They unzip it, install Docker Desktop, and run `.\start.ps1`.
+
+---
+
+## 9. Safety rules built into the studio
+
+These are enforced in code and covered by tests, not just written down.
+
+- **Nothing leaves your PC.** The studio and sandbox listen on 127.0.0.1 only. The studio refuses to contact any gateway that is not on this PC.
+- **No invented addresses.** Device addresses come from the manufacturer's document and record which one. OCR and MIB results are suggestions a person picks.
+- **A person signs.** Addresses need a named sign-off. Equipment definitions are approved only by a person, with a reason. The studio never approves anything.
+- **Production-ready is earned.** Only UDTs that pass every check, with signed addresses and an exact match to an approved definition, are called production-ready.
+- **Read-only by default.** Faceplates never write. Pull and drift only read. Nothing is deleted from a gateway automatically.
+- **No secrets in files you share.** From a backup (`.gwbk`) only the UDT definitions are kept, never the backup. Deployment packages made with the command line refuse secret-looking values. `.env` and `sandbox/secrets/` are never committed.
+- **Demonstration data is labeled.** Simulator values are marked DEMONSTRATION everywhere they appear.
+
+---
+
+## 10. Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| `Docker is not running` | Docker Desktop is closed or starting | Open Docker Desktop and wait for **Engine running**. |
+| `port is already allocated` / `Only one usage of each socket address` | Another program uses 8420 or 18088 | Change `STUDIO_PORT` in `.env`, or close the other program (another copy of the studio started with `python -m dcstudio.server`, for example). |
+| Sandbox checks say **skipped** / `No API token` | The one-time API key step is not done | [Section 3](#3-one-time-step-the-sandbox-api-key). |
+| `HTTP 403` from the sandbox | The key has no tag permission | Step 4 of section 3. |
+| Addresses read **Bad** in the simulator proof, or scripts stop | The 2-hour trial ran out | Run the proof again (it restarts the trial), or reset it by hand (section 7). |
+| `Sandbox not reachable` | The sandbox is still starting (1-2 minutes after start) | Wait, then `docker compose ps` should show `gateway` as `healthy`. |
+| The simulator proof says no device | The simulator is not running | `.\start.ps1` (without `-NoSim`). |
+| Faceplate preview shows blank values | No simulator instance yet | Run **Prove addresses (simulator)** on a `_Modbus` UDT first. |
+| `Pull UDTs` did not bring in a changed UDT | **Merge in** skips UDTs you already have | Use **Replace all**, or look at **Changes > compare with gateway** first. |
+| Reading a PDF finds no addresses | The page is not a register table, or the scan is poor | Try a clearer scan or the vendor's PDF with a text layer. Type the value and the document name by hand. |
+| `Refusing http://...` | The studio only talks to gateways on this PC | Take a backup or export on that gateway and drop the file onto the studio. |
+| Everything is weird | | `.\start.ps1 -Stop`, then `.\start.ps1`. Your work is kept. |
+
+---
+
+## 11. Where everything lives
+
+```text
+UDT/
+├─ README.md                  this page
+├─ start.ps1                  start / stop everything
+├─ compose.yaml               the whole Docker environment
+├─ Dockerfile                 the studio image
+├─ .env.example               settings template (copy to .env)
+├─ dcstudio/                  the studio's code (Python, standard library only)
+│  └─ static/index.html       the web page
+├─ library/
+│  ├─ udts/                   the 74 data center UDTs (generated by tools/build_udt_library.py)
+│  ├─ equipment/              equipment definitions and their approvals
+│  ├─ standards/              alarm and history standards per class
+│  ├─ oem/                    official UPS register map and MIB links
+│  └─ faceplates/             faceplate contracts
+├─ sandbox/                   the sandbox gateway (compose file, scripts, secrets/ ignored)
+├─ sim/modbus/                the Modbus simulator
+├─ ocr/                       OCR image for running without Docker
+├─ examples/                  synthetic examples (labeled)
+├─ tests/                     176 automated tests
+├─ docs/
+│  ├─ DEVELOPER.md            how the code works, layer by layer
+│  ├─ REFERENCES.md           links to Ignition and vendor documentation
+│  └─ REQUIREMENTS.md         the original requirements
+└─ work/                      your saves, builds, imports (never committed)
+```
+
+---
+
+## 12. Glossary
+
+| Word | Meaning |
+|---|---|
+| **UDT** | User Defined Type: an Ignition template for a kind of equipment, for example "UPS". |
+| **Instance** | One real device made from a UDT, for example "UPS-A1". |
+| **Child UDT** | A UDT that inherits everything from a parent and adds or changes a little. `UPS_Modbus` is a child of `UPS`. |
+| **Class** | The protocol-free UDT for a kind of equipment, for example `UPS`. Faceplates are made per class. |
+| **Address parameter** | A parameter that holds a device address: `Addr_` (Modbus), `Obj_` (BACnet), `Oid_` (SNMP). |
+| **Register map / MIB** | The manufacturer's list of addresses (Modbus) or OIDs (SNMP). |
+| **Sign-off** | A named person confirming an address matches its document. |
+| **Sandbox** | Your private Ignition gateway in Docker, for proving things. Never production. |
+| **Drift** | Differences between a gateway's UDTs and your working copy. |
+| **Faceplate** | A small Perspective screen for one device. |
+| **Sparkplug B** | An MQTT format; a device's "birth message" lists every value it sends. |
+
+---
+
+*Not affiliated with Inductive Automation. Ignition is a trademark of Inductive Automation. Vendor names belong to their owners. Simulator values are DEMONSTRATION data.*

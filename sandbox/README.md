@@ -8,7 +8,9 @@ A throwaway Ignition 8.3.6 Standard gateway in Docker for studio tests. It runs 
 
 ## First run
 
-Create the password file, then start the gateway:
+**Normally you do not need this section.** `.\start.ps1` in the repository root makes the password file and starts the sandbox, the studio, and the simulator together (see the root `compose.yaml`, which includes this file and keeps the project name `dcstudio-sandbox`, so the same container and volume are used either way).
+
+To run only the sandbox, create the password file, then start the gateway:
 
 ```powershell
 cd sandbox
@@ -40,8 +42,14 @@ python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
 
 `Install-PackageFiles.ps1 -PackageDir work\pkg` is the other route: it writes the files straight into the provider folders and restarts. It gives the same export. Both scripts refuse any container other than the sandbox's.
 
+## Simulator
+
+`docker compose -f sandbox\docker-compose.yml --profile sim up -d` adds `sim-modbus`, a read-only Modbus TCP device that serves DEMONSTRATION values from `work\sim\modbus-registers.json`. It has no host port; only the gateway reaches it, as `sim-modbus:502`. The studio's **Prove addresses (simulator)** writes that file and creates the gateway device `StudioVerifySim`.
+
 ## Wipe
 
 ```powershell
-docker compose -f sandbox\docker-compose.yml down -v
+docker compose -f sandbox\docker-compose.yml --profile sim down -v
 ```
+
+This deletes the gateway volume, including the API key. You will need to create a new key afterwards.

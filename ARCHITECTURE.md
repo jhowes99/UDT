@@ -1,36 +1,34 @@
 # Architecture
 
-## Now
+The full, layered description with diagrams is in [docs/DEVELOPER.md](docs/DEVELOPER.md). This page is the short version.
 
-Two trees:
+## Two trees
 
 | Tree | Role |
 |---|---|
 | `ignition-datacenter-automation` | PowerShell that checks a site manifest and can write JVM settings, a HiveMQ review file, hashed RBAC, and firewall rules. It does not build UDTs. |
-| `UDT` | Studio code. Imports Ignition tag JSON, keeps unknown properties, and matches UDT definitions to an equipment contract. |
+| `UDT` (this repository) | UDT Studio: imports, edits, checks, proves, and shares Ignition UDTs for data center equipment. |
 
-Ignition tag JSON is parsed into a tree (`name`, `tagType`, remaining properties, children). Export rebuilds that tree. Equality is structural, including properties this code does not interpret.
+## Shape
 
-A UDT type id is the folder path under `_types_` plus the type name. That matches ids already stored on `typeId`, such as `UPS/Base/UPS_Base`.
+```mermaid
+flowchart LR
+    ui[index.html] -->|JSON over HTTP, 127.0.0.1| server[server.py]
+    server --> ws[workspace.py<br/>one tag tree]
+    server --> checks[validation · standards · match · addresses]
+    server --> provers[build · sim · perspective · bulk · drift]
+    provers --> gw[gateway.py<br/>sandbox only]
+    gw --> sandbox[(Ignition 8.3.6 sandbox)]
+    sandbox --> sim[sim-modbus]
+    server --> repo[repo.py<br/>commit, never push]
+```
 
-The equipment contract in `library/equipment` is separate. Matching never treats the UDT name as proof. Classifications:
-
-1. `exact_match`
-2. `compatible_through_parameterization`
-3. `compatible_through_manufacturer_mapping`
-4. `compatible_through_approved_extension`
-5. `requires_new_inherited_definition`
-6. `requires_new_equipment_definition`
-7. `insufficient_information`
-
-`requires_new_equipment_definition` is reserved for a later rule that has a positive reason to open a new family. This slice uses `insufficient_information` when the required points are absent, because absence is not enough information to design a new standard.
-
-Production export is a flag on the match result. It is true only for an exact match to an approved definition. Nothing in this slice applies that export to a gateway.
-
-## Next, when the tests above stay green
-
-A visual editor that reads the same model the CLI uses. Then faceplate bindings to the contract. Then a sandbox gateway check. Central and Edge come after a document has survived that sandbox.
+- Ignition tag JSON is parsed into a tree (`name`, `tagType`, remaining properties, children). Export rebuilds that tree. Unknown properties are kept; equality is structural.
+- A UDT type id is the folder path under `_types_` plus the type name, which is what `typeId` stores.
+- The equipment contract in `library/equipment` is separate from Ignition JSON. Matching never treats the UDT name as proof. Classifications: `exact_match`, `compatible_through_parameterization`, `compatible_through_manufacturer_mapping`, `compatible_through_approved_extension`, `requires_new_inherited_definition`, `requires_new_equipment_definition`, `insufficient_information`.
+- Production-ready is a flag earned by passing every check, with signed-off addresses and an exact match to an approved definition. Nothing applies an export to a production gateway.
+- The sandbox proves what Ignition accepts: UDTs (import and read back), addresses (live reads from a simulator), and faceplates (project import, read back, live render).
 
 ## Not decided here
 
-Central's API, Edge edition limits, manufacturer register maps, and which Perspective views are approved. See the open list in the datacenter README and in [UDT.md](UDT.md).
+Central's API, Edge edition limits, and which Perspective views are approved for production. See [UDT.md](UDT.md) and [ROADMAP.md](ROADMAP.md).
