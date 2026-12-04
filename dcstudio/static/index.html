@@ -10,7 +10,7 @@
     --ok: #067647; --ok-bg: #ecfdf3; --mono: Consolas, "Cascadia Mono", monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) 210px; }
+  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) 180px; }
   header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
   header h1 { font-size: 15px; margin: 0 6px 0 0; white-space: nowrap; }
   .source { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
@@ -80,6 +80,30 @@
   .issue .msg { color: var(--muted); font-size: 12px; margin-top: 2px; }
   ul.reasons { margin: 4px 0 0 18px; padding: 0; }
 
+  /* Plain-language help */
+  details.guide { background: var(--panel); border-bottom: 1px solid var(--line); }
+  details.guide summary { padding: 6px 12px; cursor: pointer; font-weight: 600; color: var(--accent); }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 0 12px 10px; }
+  .step { border: 1px solid var(--soft); border-radius: 6px; padding: 8px 10px; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step code { font-family: var(--mono); font-size: 11px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 10px; color: var(--muted); font-size: 12px; }
+  th[title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .status { margin: 4px 12px 2px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--soft); }
+  .status.ready { background: var(--ok-bg); border-color: #abefc6; }
+  .status.notready { background: var(--warn-bg); border-color: #fedf89; }
+  .status ul { margin: 4px 0 0 18px; padding: 0; }
+  .issue .title { font-weight: 600; }
+  .issue .why { font-size: 12px; margin-top: 3px; }
+  .issue .why b { color: var(--muted); font-weight: 600; }
+  .issue .tech { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .issue .fix { margin-top: 4px; }
+  .issue.clickable { cursor: pointer; }
+  .issue.clickable:hover { background: var(--bg); }
+  tr.flash td { background: var(--accent-bg); }
+  .plain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  @media (max-width: 1100px) { .steps { grid-template-columns: 1fr 1fr; } }
+
   footer { display: grid; grid-template-columns: 3fr 2fr; border-top: 1px solid var(--line); min-height: 0; background: var(--panel); }
   footer > div { overflow: auto; border-right: 1px solid var(--line); min-width: 0; }
   footer .bar { display: flex; align-items: center; position: sticky; top: 0; background: var(--panel); }
@@ -109,6 +133,21 @@
   <button id="save" class="primary" title="Save working copy (Ctrl+S)">Save working copy<kbd>Ctrl+S</kbd></button>
 </header>
 <div class="note">Offline editor for a Designer tag export of <code>_types_</code>. It never talks to a gateway, and the source export is never overwritten. Gateway behavior is checked per package with <code>dcstudio sandbox verify</code>.</div>
+<details class="guide" id="guide" open>
+  <summary>How this works</summary>
+  <div class="steps">
+    <div class="step"><b>1. Pick a UDT definition</b>A UDT is a reusable template for one kind of equipment, such as a UPS. The list on the left is every template in the file.</div>
+    <div class="step"><b>2. Check its members</b>Members are the tags every copy of the template gets. Each row says what kind of value it holds and where the value comes from. Hover a column name for help.</div>
+    <div class="step"><b>3. Fix what is flagged</b>The Validation panel explains each problem, why it matters, and how to fix it. Click a problem to jump to its row.</div>
+    <div class="step"><b>4. Save, then test</b>Save writes a working copy. Then build a package and import it into the test gateway: <code>dcstudio package build</code> and <code>dcstudio sandbox verify</code>.</div>
+  </div>
+  <div class="legend">
+    <span><span class="pill error">error</span> must be fixed before production</span>
+    <span><span class="pill warning">warning</span> check it, it may be fine</span>
+    <span><span class="pill ok">ok</span> nothing found</span>
+    <span>A clean result here is the studio's check. Only the sandbox import proves what Ignition does.</span>
+  </div>
+</details>
 <main>
   <section>
     <h2>UDT Definitions</h2>
@@ -117,9 +156,20 @@
   </section>
   <section>
     <div class="path"><code id="tagPath"></code><span class="spacer"></span><button class="link" id="copyPath">Copy path</button><button class="link" id="copyJson">Copy JSON</button></div>
+    <div id="status"></div>
     <div class="pad" id="inherit"></div>
     <table id="members-table">
-      <thead><tr><th>Name</th><th>Data Type</th><th>Value Source</th><th>OPC Item Path</th><th>Value / Expression</th><th>Eng Unit</th><th title="readOnly">Read Only</th><th>Issues</th><th></th></tr></thead>
+      <thead><tr>
+        <th title="The member's name inside the UDT. It becomes part of every instance's tag path, for example UPS_A1/InputVoltage.">Name</th>
+        <th title="What kind of value the tag holds. Float4 and Float8 are decimal numbers, Int types are whole numbers, Boolean is on or off, String is text.">Data Type</th>
+        <th title="Where the value comes from. opc: read from a device. memory: stored in Ignition. expr: calculated from other tags. reference: copies another tag. derived: another tag with a conversion. db: a SQL query.">Value Source</th>
+        <th title="The device address for opc tags. Text in braces, such as {opcDevice}, is a parameter that each instance fills in.">OPC Item Path</th>
+        <th title="For memory tags, the starting value. For expr tags, the formula.">Value / Expression</th>
+        <th title="The unit shown on screens, such as V or %.">Eng Unit</th>
+        <th title="When ticked, nothing can write to this tag from a screen or script. Ignition allows writes from anyone by default.">Read Only</th>
+        <th title="Problems found on this member. Hover a badge for the short version. The Validation panel has the full explanation.">Issues</th>
+        <th></th>
+      </tr></thead>
       <tbody id="members"></tbody>
     </table>
     <div class="pad">
@@ -157,6 +207,72 @@
 const DATA_TYPES = ["Boolean","Int1","Int2","Int4","Int8","Float4","Float8","String","DateTime","DataSet","Document",
   "Int1Array","Int2Array","Int4Array","Int8Array","Float4Array","Float8Array","BooleanArray","StringArray","DateTimeArray","ByteArray"];
 const SOURCES = ["memory","opc","expr","reference","derived","db"];
+const SOURCE_LABELS = { memory: "memory (stored)", opc: "opc (device)", expr: "expr (calculated)", reference: "reference (another tag)", derived: "derived (converted tag)", db: "db (SQL query)" };
+const ISSUE_HELP = {
+  "write-open": {
+    title: "Anyone can change this value",
+    why: "Ignition lets any screen or script write to a tag unless told otherwise. A wrong button or script could change a reading that should only come from the device.",
+    fix: "Tick Read Only if nothing should write to it. If operators must write to it, set writePermissions to a security level in the Designer.",
+  },
+  "opc-path-missing": {
+    title: "Reads from a device but has no address",
+    why: "Without an OPC Item Path the tag never gets a value, and screens show bad quality.",
+    fix: "Enter the address from the manufacturer's approved point list. Do not guess an address.",
+  },
+  "undeclared-parameter": {
+    title: "Uses a {parameter} that is not defined",
+    why: "Ignition only replaces braces it knows about. The text stays as typed, so the address or formula is wrong on every instance.",
+    fix: "Add the parameter in the Parameters panel, or correct the spelling to match an existing one.",
+  },
+  "data-type": {
+    title: "Unknown data type",
+    why: "Ignition will not accept a data type it does not have, so the import fails for this member.",
+    fix: "Pick a data type from the list.",
+  },
+  "value-source": {
+    title: "Unknown value source",
+    why: "Ignition will not accept this value source, so the import fails for this member.",
+    fix: "Pick a value source from the list.",
+  },
+  "parameter-type": {
+    title: "Parameter has an unknown data type",
+    why: "Ignition will not accept the parameter, and anything that uses it breaks.",
+    fix: "Set the parameter's data type to one Ignition supports, such as String or Int4.",
+  },
+  "missing-type": {
+    title: "Points to a UDT that is not in this file",
+    why: "The parent or nested UDT has to be imported first, or this definition cannot be built.",
+    fix: "Export the missing UDT from the Designer along with this one, or change the Parent Data Type.",
+  },
+  "inheritance-cycle": {
+    title: "Definitions inherit from each other in a loop",
+    why: "A loop cannot be resolved, so none of the definitions in it can be used.",
+    fix: "Change the Parent Data Type on one of them to break the loop.",
+  },
+  "history-unsupported": {
+    title: "History cannot store this data type",
+    why: "Tag history only records simple values. This member's history settings would be ignored or rejected.",
+    fix: "Turn history off for this member, or change its data type.",
+  },
+  "alarm-unsupported": {
+    title: "DataSet tags cannot have alarms",
+    why: "Ignition does not evaluate alarms on DataSet tags, so the alarm never fires.",
+    fix: "Move the alarm to a numeric or Boolean member.",
+  },
+  "edge-unsupported": {
+    title: "Edge gateways cannot run query tags",
+    why: "Query tags need a database connection, and Ignition Edge has none.",
+    fix: "Use a different value source, or deploy this type to a Standard gateway.",
+  },
+};
+const MATCH_HELP = {
+  exact_match: "Matches the equipment definition point for point.",
+  compatible_through_parameterization: "Matches once each site fills in its parameters.",
+  compatible_through_manufacturer_mapping: "Has the right points, but their device addresses are not verified against a manufacturer point list yet.",
+  compatible_through_approved_extension: "Matches, plus extra points that are on the approved extras list.",
+  requires_new_inherited_definition: "Has extra points that are not approved. Make a new child definition instead of changing the approved one.",
+  insufficient_information: "Not enough to tell what equipment this is. A matching name does not count as evidence.",
+};
 const RANK = { blocking: 3, error: 2, warning: 1, info: 0 };
 const PROVIDER = "[default]_types_/";
 let summary = null;
@@ -215,9 +331,28 @@ async function command(path, note) {
 async function copy(text, what) {
   try { await navigator.clipboard.writeText(text); log("Copied " + what); } catch { log("Clipboard is not available here.", true); }
 }
-function options(values, current) {
+function options(values, current, labels = {}) {
   const list = values.includes(current) || !current ? values : [current, ...values];
-  return list.map(v => el("option", { value: v, textContent: v, selected: v === current }));
+  return list.map(v => el("option", { value: v, textContent: labels[v] || v, selected: v === current }));
+}
+function rowId(path) { return "member-" + encodeURIComponent(path); }
+function showRow(path) {
+  const row = document.getElementById(rowId(path));
+  if (!row) return;
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+  row.classList.add("flash");
+  setTimeout(() => row.classList.remove("flash"), 1500);
+}
+async function fixReadOnly(paths) {
+  for (const path of paths) {
+    try {
+      summary = await call("POST", "/api/v1/udts/edit", { op: "setMember", typeId: detail.id, path, field: "readOnly", value: true });
+      log(path + " set to Read Only");
+    } catch (error) {
+      log(error.message, true);
+    }
+  }
+  await render();
 }
 
 async function load() {
@@ -275,6 +410,22 @@ async function render() {
   }
   $("tagPath").textContent = PROVIDER + detail.id;
 
+  const bad = detail.issues.filter(i => RANK[i.severity] >= RANK.error).length;
+  const warn = detail.issues.filter(i => i.severity === "warning").length;
+  const reasons = [];
+  if (bad) reasons.push(bad + (bad === 1 ? " problem" : " problems") + " must be fixed. See Validation.");
+  if (detail.match && !detail.match.productionExportAllowed) {
+    reasons.push(detail.match.classification === "exact_match"
+      ? "The equipment definition it matches is not approved yet."
+      : "It is not an exact match to an approved equipment definition. See Equipment match.");
+  }
+  if (warn) reasons.push(warn + (warn === 1 ? " warning" : " warnings") + " to check.");
+  const ready = !bad && detail.match && detail.match.productionExportAllowed;
+  $("status").replaceChildren(el("div", { className: "status " + (ready ? "ready" : "notready") },
+    el("strong", { textContent: ready ? "Ready for production export." : "Not ready for production export yet." }),
+    ...(reasons.length ? [el("ul", {}, ...reasons.map(r => el("li", { textContent: r })))] : []),
+  ));
+
   const parentSelect = el("select", {
     onchange: e => edit({ op: "setParent", typeId: detail.id, parent: e.target.value }, "Parent of " + detail.id + " set to " + (e.target.value || "none")),
   }, el("option", { value: "", textContent: "(no parent)" }), ...summary.types.filter(t => t.id !== detail.id).map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === detail.parent })));
@@ -306,7 +457,7 @@ async function render() {
       ? field("expression", m.expression, "expression", true)
       : field("value", typeof m.value === "object" && m.value !== null ? JSON.stringify(m.value) : m.value, "value");
     const folder = m.path.includes("/") ? m.path.split("/").slice(0, -1).join("/") + "/" : "";
-    return el("tr", { className: issues.length ? worst : "" },
+    return el("tr", { className: issues.length ? worst : "", id: rowId(m.path) },
       el("td", {},
         el("input", {
           type: "text", value: m.path.split("/").pop(), title: m.path, spellcheck: false,
@@ -314,7 +465,7 @@ async function render() {
         }),
         folder || !atomic ? el("div", { className: "sub", textContent: folder + (atomic ? "" : "UDT instance of " + m.typeId) }) : null),
       el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "dataType", value: e.target.value }, m.path + " data type changed") }, ...options(DATA_TYPES, m.dataType)) : ""),
-      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " value source changed") }, ...options(SOURCES, m.valueSource)) : m.valueSource),
+      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " value source changed") }, ...options(SOURCES, m.valueSource, SOURCE_LABELS)) : m.valueSource),
       el("td", {}, field("opcItemPath", m.opcItemPath, m.valueSource === "opc" ? "not set" : "", true)),
       el("td", {}, valueField),
       el("td", {}, field("engUnit", m.engUnit, "")),
@@ -323,7 +474,7 @@ async function render() {
         title: m.writePermissions ? "writePermissions is set on this member" : "readOnly",
         onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "readOnly", value: e.target.checked }, m.path + " readOnly " + e.target.checked),
       }) : ""),
-      el("td", {}, el("div", { className: "issues" }, ...issues.map(i => pill(i.severity, i.code, i.message)))),
+      el("td", {}, el("div", { className: "issues" }, ...issues.map(i => pill(i.severity, (ISSUE_HELP[i.code] || {}).title || i.code, i.message)))),
       el("td", {}, el("button", { className: "link", textContent: "Remove", onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + " removed") })),
     );
   }));
@@ -345,11 +496,34 @@ async function render() {
   const v = [];
   for (const c of summary.inheritanceCycles) v.push(el("div", { className: "issue" }, el("div", { className: "head" }, pill("blocking", "blocking"), el("code", { textContent: "inheritance-cycle" })), el("div", { className: "msg", textContent: c })));
   const sorted = [...detail.issues].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
+  const writeOpen = sorted.filter(i => i.code === "write-open" && i.where !== detail.id).map(i => i.where.slice(detail.id.length + 1));
+  if (writeOpen.length > 1) {
+    v.push(el("div", { className: "row" }, el("button", {
+      textContent: "Make all " + writeOpen.length + " writable members Read Only",
+      title: "Ticks Read Only on each one. Each change can be undone.",
+      onclick: () => fixReadOnly(writeOpen),
+    })));
+  }
   for (const i of sorted) {
-    const where = i.where === detail.id ? "(type)" : i.where.slice(detail.id.length + 1);
-    v.push(el("div", { className: "issue" },
-      el("div", { className: "head" }, pill(i.severity, i.severity), el("code", { textContent: i.code }), el("span", { className: "muted", textContent: where })),
-      el("div", { className: "msg", textContent: i.message })));
+    const member = i.where === detail.id ? "" : i.where.slice(detail.id.length + 1);
+    const help = ISSUE_HELP[i.code];
+    v.push(el("div", {
+      className: "issue" + (member ? " clickable" : ""),
+      title: member ? "Click to show this member" : "",
+      onclick: member ? () => showRow(member) : undefined,
+    },
+      el("div", { className: "head" }, pill(i.severity, i.severity), el("span", { className: "title", textContent: help ? help.title : i.code })),
+      el("div", { className: "muted", textContent: member ? "Member: " + member : "The whole definition" }),
+      ...(help ? [
+        el("div", { className: "why" }, el("b", { textContent: "Why it matters: " }), help.why),
+        el("div", { className: "why" }, el("b", { textContent: "How to fix: " }), help.fix),
+      ] : []),
+      el("div", { className: "tech", textContent: i.code + ": " + i.message }),
+      ...(i.code === "write-open" && member ? [el("div", { className: "fix" }, el("button", {
+        textContent: "Make Read Only",
+        onclick: e => { e.stopPropagation(); fixReadOnly([member]); },
+      }))] : []),
+    ));
   }
   if (!sorted.length && !summary.inheritanceCycles.length) v.push(el("div", {}, pill("ok", "No issues on this type")));
   v.push(el("div", { className: "muted", style: "margin-top:6px", textContent: "Studio checks against the Ignition 8.3.6 Standard rules. Not a gateway result." }));
@@ -359,7 +533,9 @@ async function render() {
     const allowed = detail.match.productionExportAllowed;
     $("match").replaceChildren(
       el("div", { className: "row" }, pill(allowed ? "ok" : "error", allowed ? "Production export allowed" : "Production export blocked"), el("strong", { textContent: detail.match.classification.replaceAll("_", " ") })),
-      el("div", { className: "muted", textContent: "Compared with " + (detail.match.definitionId || "no definition") }),
+      el("div", { textContent: MATCH_HELP[detail.match.classification] || "" }),
+      el("div", { className: "plain", textContent: "Compared with the equipment definition " + (detail.match.definitionId || "(none)") + ". Production export needs an exact match to an approved definition, so a template is never shipped on a guess." }),
+      el("div", { className: "plain", style: "margin-top:6px", textContent: "Details:" }),
       el("ul", { className: "reasons" }, ...detail.match.reasons.map(r => el("li", { textContent: r }))),
     );
   } else {
@@ -370,7 +546,9 @@ async function render() {
 }
 
 $("newType").append(...options(DATA_TYPES, "Float4"));
-$("newSource").append(...options(SOURCES, "memory"));
+$("newSource").append(...options(SOURCES, "memory", SOURCE_LABELS));
+if (localStorage.getItem("dcstudio.guide") === "closed") $("guide").open = false;
+$("guide").addEventListener("toggle", () => localStorage.setItem("dcstudio.guide", $("guide").open ? "open" : "closed"));
 $("addMember").onclick = () => edit({
   op: "addMember", typeId: selected, folder: $("newFolder").value, name: $("newName").value,
   dataType: $("newType").value, valueSource: $("newSource").value,
