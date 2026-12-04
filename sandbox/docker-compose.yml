@@ -1,0 +1,28 @@
+# Ignition 8.3.6 sandbox for studio tests. Trial mode, no license.
+# Reachable from this machine only. Not for production data.
+name: dcstudio-sandbox
+
+services:
+  gateway:
+    image: inductiveautomation/ignition:8.3.6
+    ports:
+      - "127.0.0.1:18088:8088"
+    volumes:
+      - gw-data:/usr/local/bin/ignition/data
+    environment:
+      - ACCEPT_IGNITION_EULA=Y
+      - GATEWAY_ADMIN_USERNAME=admin
+      - GATEWAY_ADMIN_PASSWORD_FILE=/run/secrets/gateway-admin-password
+      - IGNITION_EDITION=standard
+    secrets:
+      - gateway-admin-password
+    command: >
+      -n dcstudio-sandbox
+      -m 2048
+
+secrets:
+  gateway-admin-password:
+    file: secrets/gateway-admin-password
+
+volumes:
+  gw-data:
