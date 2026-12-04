@@ -1,5 +1,7 @@
 # Agent instructions
 
+Start with [CLAUDE.md](CLAUDE.md): a one-page briefing on what this is, how the code fits, and what is already proven. The rules below still apply.
+
 This folder is the Data Center Engineering Studio. `ignition-datacenter-automation` is the deployment-script baseline. Do not change those scripts from this folder unless the task says to.
 
 ## Ground rules
@@ -23,4 +25,4 @@ python -m unittest discover -s tests
 
 ## Order of work
 
-Follow [ROADMAP.md](ROADMAP.md). Finish the current step's tests before starting the next step. The visual editor comes after import and matching are real.
+Follow [ROADMAP.md](ROADMAP.md). Finish the current step's tests before starting the next step.

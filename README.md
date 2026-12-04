@@ -6,12 +6,29 @@ UDT Studio is a web page that runs on your computer. You use it to make the Igni
 
 ![UDT Studio main window](docs/images/studio-main.png)
 
-> **Who this is for.** Ignition developers and controls engineers. You do not need to know Python or Docker to use it. If you want to change the code, read [docs/DEVELOPER.md](docs/DEVELOPER.md) after this page.
+> **Who this is for.** Ignition developers and controls engineers. You do not need to know Python or Docker to use it. If you want to change the code, read [docs/DEVELOPER.md](docs/DEVELOPER.md) after this page. The original build directive, and a short record of what is done, is [UDT Studio.md](UDT%20Studio.md).
+
+---
+
+## Where this copy stands
+
+Read this before the how-to. It is the state of this folder, not a wish list.
+
+**What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus only, against a simulator whose values are labeled DEMONSTRATION.
+
+**What has been shown on the sandbox.** All 74 library UDTs import into Ignition 8.3.6 and come back with no differences. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good. The UPS faceplate renders live against that simulator. 176 automated tests pass.
+
+**What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
+
+**What is not built.** A symbol library, a topology editor, a live SNMP or BACnet simulator, a live Central connection, and any command that applies or rolls back changes on a real gateway. The sandbox Ignition has a BACnet driver and no SNMP driver, so an SNMP address can be recorded from a MIB file and still cannot be read live here. Faceplates are proven in the sandbox. Putting them on a production gateway is a person's decision.
+
+**Where the commits are.** This folder's branch is `main`, and it tracks `https://github.com/jhowes99/UDT.git`. A commit, including one made from the **Changes** button, is saved on the branch that is checked out. Today that is `main`. A commit does not create a new branch, and the studio never pushes. The newest commits are on this PC only. GitHub still has the older copy, because a push was refused: the GitHub login is not allowed to update `.github/workflows/tests.yml`. Grant that login permission to update GitHub Actions workflows, then run `git push origin main`. Until that push succeeds, GitHub does not have this README and does not run these tests.
 
 ---
 
 ## Contents
 
+- [Where this copy stands](#where-this-copy-stands)
 1. [The 30-second picture](#1-the-30-second-picture)
 2. [Start it in 5 minutes](#2-start-it-in-5-minutes)
 3. [One-time step: the sandbox API key](#3-one-time-step-the-sandbox-api-key)
@@ -126,7 +143,7 @@ Check it worked: in the studio, open **Library & import > Pull UDTs from a gatew
 
 Keys: **Ctrl+K** jump to any UDT or run any command, **Ctrl+S** save, **Ctrl+Z / Ctrl+Y** undo and redo, **Ctrl+Enter** verify and build.
 
-Your edits are saved automatically every two minutes to `work\datacenter-all.edited.json`. The file you started from is never overwritten.
+Your edits are saved automatically every two minutes. A fresh start saves to `work\datacenter-all.edited.json`. If you already have a working copy, set `STUDIO_SAVE` in `.env` to that file. The file you started from is never overwritten.
 
 ### The top bar
 
@@ -135,7 +152,7 @@ Your edits are saved automatically every two minutes to `work\datacenter-all.edi
 | **Go to** (Ctrl+K) | Search box for UDTs and every command. |
 | **Import files** | Bring in a UDT export (`.json`), a gateway backup (`.gwbk`), or a PDF/scan/screenshot of a register map. You can also drag files onto the page. |
 | **Undo / Redo** | The last 100 edits. |
-| **Changes** | What changed, member by member, compared with: the file you started from, your last save, the last commit, or **a gateway on this PC** (drift). Commit from here. |
+| **Changes** | What changed, member by member, compared with: the file you started from, your last save, the last commit, or **a gateway on this PC** (drift). **Commit** writes a local git commit on the branch that is checked out. It does not push, and it does not switch branches. |
 | **Save** | Save now. |
 | **Export** | Download Ignition JSON for **this UDT** or **everything**, or **Perspective faceplates** (a project zip). |
 | **Verify & build** | Runs every check, proves the UDTs in the sandbox, and writes files ready for the Designer. |
@@ -147,7 +164,7 @@ Your edits are saved automatically every two minutes to `work\datacenter-all.edi
 | **+ New child UDT** | Always | Makes a UDT that inherits everything from this one. Use it for one UDT per OEM model, for example `UPS_Modbus` > `UPS_Modbus_Eaton9PX`. |
 | **Make tags from a device list** | Always | Download a spreadsheet template, fill one row per device, upload it, and get Ignition tag JSON for every instance. It can also prove them in the sandbox. |
 | **Device addresses** | Protocol UDTs (`_Modbus`, `_SNMP`, `_BACnet`) | Fill each address from the manufacturer's document, record which document, and have a person sign it off. See below. |
-| **Prove addresses (simulator)** | `_Modbus` UDTs | Imports the UDT into the sandbox, points it at the simulator, and shows every address reading **Good** with the expected demonstration value. |
+| **Prove addresses (simulator)** | `_Modbus` UDTs only | Imports the UDT into the sandbox, points it at the Modbus simulator, and shows every address reading **Good** with the expected demonstration value. SNMP and BACnet UDTs have no live proof in this sandbox. |
 | **Add standard alarms & history** | UDTs with a standard | Adds the alarms and tag history your site standard says this equipment should have (from `library/standards`). One undo removes it. |
 
 ### Device addresses: where every address comes from
@@ -401,29 +418,37 @@ Follow your company's information-security policy first: what may go on GitHub, 
 
 ### Option A: a private GitHub repository (recommended)
 
-**You, once:**
+**This folder already has a remote:** `https://github.com/jhowes99/UDT.git`. Do not add a second `origin`. Follow your company's information-security policy before you push, and keep the repository private if that policy says so.
 
-1. On GitHub, click **New repository**. Name it, for example `udt-studio`. Choose **Private**. Do **not** add a README (this folder has one).
+**You, to publish the commits that are waiting on this PC:**
+
+1. The push is refused with `refusing to allow an OAuth App to create or update workflow` until the GitHub login may update Actions files. Sign in again and allow the **workflow** permission. GitHub requires that permission because `.github/workflows/tests.yml` is in the new commits.
 2. In PowerShell in this folder:
    ```powershell
-   git remote add origin https://github.com/YOUR-ORG/udt-studio.git
-   git push -u origin main
+   git push origin main
    ```
-3. On GitHub: **Settings > Collaborators** (or your organization's team settings) and invite your teammates.
+3. On GitHub: **Settings > Collaborators** and invite your teammates.
+
+**Only if this remote is the wrong place,** create a new **private** repository on GitHub, leave it empty (do not add a README), then point this folder at it and push:
+
+```powershell
+git remote set-url origin https://github.com/YOUR-ORG/your-new-repo.git
+git push -u origin main
+```
 
 **Each teammate, once:**
 
 1. Install Docker Desktop and Git (see [section 2](#2-start-it-in-5-minutes)).
 2. Get the code:
    ```powershell
-   git clone https://github.com/YOUR-ORG/udt-studio.git
-   cd udt-studio
+   git clone https://github.com/jhowes99/UDT.git
+   cd UDT
    .\start.ps1
    ```
 3. Do the [one-time API key step](#3-one-time-step-the-sandbox-api-key) on their own sandbox.
 4. Put their name and email in `.env`.
 
-**Everyone, every day:** `git pull` before starting, commit from the studio's **Changes** window, `git push` when the team agrees. Every push runs the tests on GitHub (`.github/workflows/tests.yml`).
+**Everyone, every day:** `git pull` before starting, commit from the studio's **Changes** window (that commit stays local, on the current branch), and `git push` when the team agrees. After `.github/workflows/tests.yml` is on GitHub, every push runs the tests there.
 
 ```mermaid
 flowchart LR
@@ -482,6 +507,8 @@ These are enforced in code and covered by tests, not just written down.
 | `Pull UDTs` did not bring in a changed UDT | **Merge in** skips UDTs you already have | Use **Replace all**, or look at **Changes > compare with gateway** first. |
 | Reading a PDF finds no addresses | The page is not a register table, or the scan is poor | Try a clearer scan or the vendor's PDF with a text layer. Type the value and the document name by hand. |
 | `Refusing http://...` | The studio only talks to gateways on this PC | Take a backup or export on that gateway and drop the file onto the studio. |
+| `refusing to allow an OAuth App to create or update workflow` | The GitHub login cannot change Actions files | Allow the **workflow** permission for that login, then `git push origin main`. See [section 8](#8-how-to-share-this-with-your-team). |
+| A commit showed up on `main` | **Changes > Commit**, and a commit from this chat, write to the branch that is checked out. This folder is on `main`. | Check out another branch before you commit if the work should not be on `main`. A commit does not make a branch by itself. |
 | Everything is weird | | `.\start.ps1 -Stop`, then `.\start.ps1`. Your work is kept. |
 
 ---
@@ -491,6 +518,11 @@ These are enforced in code and covered by tests, not just written down.
 ```text
 UDT/
 ├─ README.md                  this page
+├─ UDT Studio.md              the original directive, with a status section at the top
+├─ CLAUDE.md                  one-page briefing for AI agents (Claude reads it automatically)
+├─ AGENTS.md                  rules every AI agent must follow
+├─ ARCHITECTURE.md            short picture of the code
+├─ ROADMAP.md                 what is done and what is next
 ├─ start.ps1                  start / stop everything
 ├─ compose.yaml               the whole Docker environment
 ├─ Dockerfile                 the studio image
