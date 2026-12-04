@@ -82,9 +82,6 @@
   #menu .steps, #menu .resources, #menu .legend { padding-left: 0; padding-right: 0; }
   header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
   header h1 { font-size: 15px; margin: 0 6px 0 0; white-space: nowrap; }
-  .source { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
-  #state { white-space: nowrap; }
-  #state.dirty { color: var(--warn); font-weight: 600; }
   .spacer { flex: 1; }
   .note { padding: 5px 12px; background: var(--accent-bg); color: var(--accent); border-bottom: 1px solid var(--line); font-size: 12px; }
   .note code { font-family: var(--mono); }
@@ -259,9 +256,7 @@
   body { background: var(--bg); }
   header { background: var(--nav); border-bottom: 3px solid var(--brand); color: var(--nav-text); }
   header h1 { color: #fff; letter-spacing: .02em; }
-  header .muted, #saved, #state { color: #b8c7d6; }
-  header #state.dirty { color: #ffc27a; }
-  header .source { background: var(--nav-2); border-color: var(--nav-line); color: var(--nav-text); }
+  header .muted, #saved { color: #b8c7d6; }
   header button, header .btn { background: var(--nav-2); border-color: var(--nav-line); color: var(--nav-text); }
   header button:hover:not(:disabled), header .btn:hover { background: #3b5671; border-color: #6a87a3; }
   header button.primary, header .btn.primary { background: var(--brand); border-color: #d99a12; color: #1b1b1b; font-weight: 600; }
@@ -325,8 +320,6 @@
 <header>
   <button id="menuBtn" class="menu" title="How it works, and data center resources" aria-label="Menu">&#9776;</button>
   <h1 class="brand"><img src="/logo.png" alt="" width="28" height="28">UDT Studio</h1>
-  <span class="source" id="source"></span>
-  <span id="state" class="muted"></span>
   <span id="totals"></span>
   <span id="saved"></span>
   <span class="spacer"></span>
@@ -1154,11 +1147,6 @@ $("exDownload").onclick = () => {
 };
 
 function renderHeader() {
-  const name = summary.loadedFrom.split(/[\\/]/).pop();
-  $("source").textContent = name;
-  $("source").title = "Loaded from " + summary.loadedFrom + "\nSource export " + summary.source + "\nSaves to " + summary.savePath;
-  $("state").textContent = summary.dirty ? "Unsaved edits" : (summary.loadedFrom === summary.source ? "Source export, no edits" : "Working copy, saved");
-  $("state").className = summary.dirty ? "dirty" : "muted";
   const savedAt = summary.savedAt ? new Date(summary.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
   const every = summary.autosaveSeconds ? "Auto-saves every " + Math.round(summary.autosaveSeconds / 60 * 10) / 10 + " min" : "Auto-save off";
   $("saved").textContent = summary.autosaveError ? "Auto-save failed" : (savedAt ? "Saved " + savedAt : every);
