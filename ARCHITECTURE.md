@@ -31,4 +31,4 @@ flowchart LR
 
 ## Not decided here
 
-Central's API, Edge edition limits, and which Perspective views are approved for production. See [UDT.md](UDT.md) and [ROADMAP.md](ROADMAP.md).
+Central's API, Edge edition limits, and which Perspective views are approved for production. See [UDT Studio.md](UDT%20Studio.md) and [ROADMAP.md](ROADMAP.md).

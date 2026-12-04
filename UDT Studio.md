@@ -1,7 +1,54 @@
 # DATA CENTER ENGINEERING STUDIO
 ## Master Architecture, Development and Implementation Directive
 
-Saved as the working copy for the Data Center Engineering Studio. The existing deployment scripts remain in `ignition-datacenter-automation`. This file is the directive for the studio. It is not a claim that the studio is already built.
+Saved as the working copy for the Data Center Engineering Studio. The existing deployment scripts remain in `ignition-datacenter-automation`. This file is the original directive for the studio. Sections 1 to 35 below are unchanged. What has actually been built against it is recorded in section 0.
+
+---
+
+# 0. Status, December 2026
+
+The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, proven against a real Ignition gateway in Docker. Start it with `.\start.ps1` and open http://127.0.0.1:8420. How to use it is in [README.md](README.md). How the code works is in [docs/DEVELOPER.md](docs/DEVELOPER.md). The build order and what remains is in [ROADMAP.md](ROADMAP.md).
+
+## Built and proven
+
+| Directive area | What exists | Proof |
+|---|---|---|
+| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 176 automated tests. All 74 library UDTs import into Ignition 8.3.6 and read back with 0 differences. |
+| Visual UDT Studio (section 11) | Three-panel editor: UDT tree, member grid, parameters, validation, equipment match, native JSON, log. Undo, redo, autosave, Ctrl+K. | Running at http://127.0.0.1:8420. |
+| Equipment matching (section 10) | Seven classifications with reasons. A matching name is never evidence. | Tests. Production-ready requires an exact match to an approved definition. |
+| Manufacturer mapping (section 10) | Addresses come from the manufacturer's document: OCR of a register map, or a MIB file for SNMP. Each records its source and needs a named sign-off. Official links for 11 UPS vendors. | Tests, including a parser check against the public RFC 1628 MIB. |
+| Validation (section 26) | Structure, Ignition 8.3 rules, addresses, equipment match, sandbox. Severities info, warning, error, blocking. | Verify & build, run on the whole library. |
+| Faceplates (section 12) | One read-only Perspective view per equipment class, generated from the UDT, with one `tagPath` parameter. | Imported into the sandbox, read back unchanged, and rendered live against the simulator. |
+| Simulation (section 15) | A read-only Modbus simulator with labeled DEMONSTRATION values, plus deterministic scenario files. | All 18 Modbus UDTs: 296 of 296 addresses read Good. |
+| Bulk instances (section 9) | A device spreadsheet becomes Ignition tag instances, checked in the sandbox. | Tests and a sandbox run. |
+| Standards | Alarm and history standards per equipment class, applied in one click. | Imported into the sandbox; the alarms survive. |
+| Approvals | A named person approves or revokes an equipment definition, with a reason. The software never approves. | Tests. |
+| Diff, drift, version control | Per-member comparison, drift against the sandbox (read only), and local git commits. Never pushes. | Tests. |
+| Sandbox (sections 25, 32) | A private Ignition 8.3.6 gateway. The studio only talks to a gateway on this PC. | `sandbox/` and the root `compose.yaml`. |
+| Packaging and sharing | One Docker command starts everything, loopback only. Tests run on GitHub on every push. | `start.ps1`, `.github/workflows/tests.yml`. |
+
+## Proven in the sandbox, not assumed
+
+- A `{parameter}` in `opcItemPath`, `sourceTagPath` or `opcServer` must be a parameter binding. Plain text stays literal and reads Bad quality.
+- An alarm setpoint from a parameter must be an expression binding.
+- An expired Ignition trial stops device reads and scripts. The studio restarts it. Restarting the container does not.
+- There is no tag-read API, so the simulator proof reads values back through a memory tag written by a tag event script.
+
+## Still open
+
+These parts of the directive are not built. Nothing pretends they are.
+
+- Symbol library and the topology editor (sections 13, 14).
+- SNMP and BACnet simulators. Only Modbus is proven live.
+- A live Central adapter and Edge deployment (sections 16, 17). The read-only interface, a labeled mock, the cache and read-only deployment plans exist.
+- Applying or rolling back a deployment to a real gateway (section 24). Planning exists; apply does not.
+- The PowerShell hardening in section 19. Those scripts live in `ignition-datacenter-automation` and were left as they are.
+- The React, FastAPI and database stack in section 5. The studio is one Python program using the standard library, which met the need without them.
+- No equipment definition is approved yet, and no manufacturer address is signed off yet, so nothing is called production-ready. Both require a person.
+
+## The rule that still governs
+
+A feature is done when it works against a real Ignition gateway and a person can use it, not when a screen exists. Sections 1 to 35 below remain the directive for everything still open.
 
 ### 1. Mission and objective
 
