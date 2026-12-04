@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.powermeter",
   "version": "1.0.0",
-  "name": "PowerMeter (power meter)",
+  "name": "Power meter",
+  "description": "Generic point list for a power meter. Protocol children: Modbus, BACnet, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "powermeter",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.powermeter",
   "parameters": {
     "DeviceName": {
       "type": "string",

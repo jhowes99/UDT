@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.mechanical.pump",
   "version": "1.0.0",
-  "name": "Pump (pump with VFD)",
+  "name": "Pump with VFD",
+  "description": "Generic point list for a pump with VFD. Protocol children: Modbus, BACnet, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "mechanical",
   "equipmentType": "pump",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.mechanical.pump",
   "parameters": {
     "DeviceName": {
       "type": "string",

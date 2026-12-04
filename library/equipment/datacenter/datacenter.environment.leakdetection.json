@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.environment.leakdetection",
   "version": "1.0.0",
-  "name": "LeakDetection (leak detection controller)",
+  "name": "Leak detection controller",
+  "description": "Generic point list for a leak detection controller. Protocol children: Modbus, BACnet, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "environment",
   "equipmentType": "leakdetection",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.environment.leakdetection",
   "parameters": {
     "DeviceName": {
       "type": "string",

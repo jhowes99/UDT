@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.crac",
+  "version": "1.0.0",
+  "equipmentType": "crac",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.uniton",
+    "status.alarm",
+    "status.compressorrunning",
+    "status.highheadpressure",
+    "air.supplytemperature",
+    "air.returntemperature",
+    "air.supplysetpoint",
+    "air.returnhumidity",
+    "fan.speedpercent",
+    "compressor.capacitypercent"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Cooling/CRAC and reads every member relative to tagPath. Draft until a person reviews it."
+}

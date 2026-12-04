@@ -43,14 +43,16 @@
                   "tagType": "AtomicTag",
                   "valueSource": "memory",
                   "dataType": "Boolean",
-                  "readOnly": true
+                  "readOnly": true,
+                  "documentation": "Comm OK. Placeholder. Each protocol child replaces this with a check that one live member has Good quality."
                 },
                 {
                   "name": "AlarmSummary",
                   "tagType": "AtomicTag",
                   "valueSource": "memory",
                   "dataType": "Boolean",
-                  "readOnly": true
+                  "readOnly": true,
+                  "documentation": "Alarm summary. Placeholder for a single device alarm bit. A site standard can alarm on it."
                 },
                 {
                   "name": "Info",
@@ -61,28 +63,32 @@
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, manufacturer. Manufacturer name, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "Model",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, model. Model name, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "SerialNumber",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, serial number. Serial number, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "Firmware",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, firmware. Firmware revision, when the device reports it. Not required for an equipment match."
                     }
                   ]
                 }
@@ -110,7 +116,8 @@
                       "valueSource": "memory",
                       "dataType": "Float4",
                       "readOnly": true,
-                      "engUnit": "°C"
+                      "engUnit": "°C",
+                      "documentation": "Temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                     },
                     {
                       "name": "Humidity",
@@ -118,7 +125,8 @@
                       "valueSource": "memory",
                       "dataType": "Float4",
                       "readOnly": true,
-                      "engUnit": "%"
+                      "engUnit": "%",
+                      "documentation": "Humidity. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                     },
                     {
                       "name": "DewPoint",
@@ -126,7 +134,8 @@
                       "valueSource": "expr",
                       "dataType": "Float4",
                       "expression": "243.12 * (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})) / (17.62 - (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})))",
-                      "engUnit": "°C"
+                      "engUnit": "°C",
+                      "documentation": "Dew point. Unit °C. Calculated from other members in this type."
                     }
                   ]
                 },
@@ -174,7 +183,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -326,7 +336,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -478,7 +489,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -614,7 +626,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -709,14 +722,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, leak detected. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CableFault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, cable fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -730,14 +745,16 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "m"
+                          "engUnit": "m",
+                          "documentation": "Leak, distance meters. Unit m. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Zone",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Leak, zone. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -795,7 +812,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -995,7 +1013,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1195,7 +1214,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1371,7 +1391,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1504,35 +1525,40 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Trouble",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, trouble. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Supervisory",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, supervisory. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "PreactionReleased",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, preaction released. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "AbortActive",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, abort active. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -1594,7 +1620,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1806,7 +1833,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1990,7 +2018,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",

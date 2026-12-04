@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.mechanical.chiller",
   "version": "1.0.0",
-  "name": "Chiller (chiller)",
+  "name": "Chiller",
+  "description": "Generic point list for a chiller. Protocol children: Modbus, BACnet, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "mechanical",
   "equipmentType": "chiller",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.mechanical.chiller",
   "parameters": {
     "DeviceName": {
       "type": "string",

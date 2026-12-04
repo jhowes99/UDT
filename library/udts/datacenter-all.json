@@ -43,14 +43,16 @@
                   "tagType": "AtomicTag",
                   "valueSource": "memory",
                   "dataType": "Boolean",
-                  "readOnly": true
+                  "readOnly": true,
+                  "documentation": "Comm OK. Placeholder. Each protocol child replaces this with a check that one live member has Good quality."
                 },
                 {
                   "name": "AlarmSummary",
                   "tagType": "AtomicTag",
                   "valueSource": "memory",
                   "dataType": "Boolean",
-                  "readOnly": true
+                  "readOnly": true,
+                  "documentation": "Alarm summary. Placeholder for a single device alarm bit. A site standard can alarm on it."
                 },
                 {
                   "name": "Info",
@@ -61,28 +63,32 @@
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, manufacturer. Manufacturer name, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "Model",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, model. Model name, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "SerialNumber",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, serial number. Serial number, when the device reports it. Not required for an equipment match."
                     },
                     {
                       "name": "Firmware",
                       "tagType": "AtomicTag",
                       "valueSource": "memory",
                       "dataType": "String",
-                      "readOnly": true
+                      "readOnly": true,
+                      "documentation": "Info, firmware. Firmware revision, when the device reports it. Not required for an equipment match."
                     }
                   ]
                 }
@@ -114,7 +120,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -122,7 +129,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -130,7 +138,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -138,7 +147,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Input, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL1",
@@ -146,7 +156,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -154,7 +165,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -162,7 +174,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -176,7 +189,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -184,7 +198,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -192,7 +207,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL1",
@@ -200,7 +216,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -208,7 +225,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -216,7 +234,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -224,7 +243,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Output, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "PowerKW",
@@ -232,7 +252,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Output, power KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ApparentPowerKVA",
@@ -240,7 +261,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kVA"
+                          "engUnit": "kVA",
+                          "documentation": "Output, apparent power KVA. Unit kVA. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LoadPercent",
@@ -248,7 +270,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Output, load percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -262,7 +285,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Battery, voltage. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Current",
@@ -270,7 +294,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Battery, current. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ChargePercent",
@@ -278,7 +303,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Battery, charge percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "RuntimeMinutes",
@@ -286,7 +312,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "min"
+                          "engUnit": "min",
+                          "documentation": "Battery, runtime minutes. Unit min. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Temperature",
@@ -294,7 +321,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Battery, temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SecondsOnBattery",
@@ -302,7 +330,8 @@
                           "valueSource": "memory",
                           "dataType": "Int4",
                           "readOnly": true,
-                          "engUnit": "s"
+                          "engUnit": "s",
+                          "documentation": "Battery, seconds on battery. Unit s. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -315,35 +344,40 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on battery. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "OnBypass",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on bypass. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "BatteryLow",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, battery low. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReplaceBattery",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, replace battery. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "AlarmCount",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm count. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -497,7 +531,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1141,7 +1176,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -1665,7 +1701,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -2045,7 +2082,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Output/VoltageL1})"
+                      "expression": "isGood({[.]Output/VoltageL1})",
+                      "documentation": "True when Output/VoltageL1 has Good quality."
                     },
                     {
                       "name": "Battery",
@@ -2063,7 +2101,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.2.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Battery, seconds on battery. Unit s. OID 1.3.6.1.2.1.33.1.2.2.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "RuntimeMinutes",
@@ -2077,7 +2116,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.3.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Battery, runtime minutes. Unit min. OID 1.3.6.1.2.1.33.1.2.3.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "ChargePercent",
@@ -2091,7 +2131,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.4.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Battery, charge percent. Unit %. OID 1.3.6.1.2.1.33.1.2.4.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "Voltage",
@@ -2106,6 +2147,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.5.0"
                           },
                           "readOnly": true,
+                          "documentation": "Battery, voltage. Unit V. OID 1.3.6.1.2.1.33.1.2.5.0 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2125,6 +2167,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.6.0"
                           },
                           "readOnly": true,
+                          "documentation": "Battery, current. Unit A. OID 1.3.6.1.2.1.33.1.2.6.0 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2143,7 +2186,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.7.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Battery, temperature. Unit °C. OID 1.3.6.1.2.1.33.1.2.7.0 from the IETF UPS-MIB, RFC 1628."
                         }
                       ]
                     },
@@ -2163,7 +2207,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.1.1.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Info, manufacturer. Manufacturer name, when the device reports it. Not required for an equipment match."
                         },
                         {
                           "name": "Model",
@@ -2177,7 +2222,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.1.2.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Info, model. Model name, when the device reports it. Not required for an equipment match."
                         },
                         {
                           "name": "Firmware",
@@ -2191,7 +2237,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.1.3.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Info, firmware. Firmware revision, when the device reports it. Not required for an equipment match."
                         }
                       ]
                     },
@@ -2212,6 +2259,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.2.1"
                           },
                           "readOnly": true,
+                          "documentation": "Input, frequency. Unit Hz. OID 1.3.6.1.2.1.33.1.3.3.1.2.1 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2230,7 +2278,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.3.1"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Input, voltage L1. Unit V. OID 1.3.6.1.2.1.33.1.3.3.1.3.1 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "VoltageL2",
@@ -2244,7 +2293,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.3.2"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Input, voltage L2. Unit V. OID 1.3.6.1.2.1.33.1.3.3.1.3.2 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "VoltageL3",
@@ -2258,7 +2308,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.3.3"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Input, voltage L3. Unit V. OID 1.3.6.1.2.1.33.1.3.3.1.3.3 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "CurrentL1",
@@ -2273,6 +2324,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.4.1"
                           },
                           "readOnly": true,
+                          "documentation": "Input, current L1. Unit A. OID 1.3.6.1.2.1.33.1.3.3.1.4.1 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2292,6 +2344,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.4.2"
                           },
                           "readOnly": true,
+                          "documentation": "Input, current L2. Unit A. OID 1.3.6.1.2.1.33.1.3.3.1.4.2 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2311,6 +2364,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.3.3.1.4.3"
                           },
                           "readOnly": true,
+                          "documentation": "Input, current L3. Unit A. OID 1.3.6.1.2.1.33.1.3.3.1.4.3 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2336,6 +2390,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.2.0"
                           },
                           "readOnly": true,
+                          "documentation": "Output, frequency. Unit Hz. OID 1.3.6.1.2.1.33.1.4.2.0 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2354,7 +2409,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.2.1"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Output, voltage L1. Unit V. OID 1.3.6.1.2.1.33.1.4.4.1.2.1 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "VoltageL2",
@@ -2368,7 +2424,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.2.2"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Output, voltage L2. Unit V. OID 1.3.6.1.2.1.33.1.4.4.1.2.2 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "VoltageL3",
@@ -2382,7 +2439,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.2.3"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Output, voltage L3. Unit V. OID 1.3.6.1.2.1.33.1.4.4.1.2.3 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "CurrentL1",
@@ -2397,6 +2455,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.3.1"
                           },
                           "readOnly": true,
+                          "documentation": "Output, current L1. Unit A. OID 1.3.6.1.2.1.33.1.4.4.1.3.1 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2416,6 +2475,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.3.2"
                           },
                           "readOnly": true,
+                          "documentation": "Output, current L2. Unit A. OID 1.3.6.1.2.1.33.1.4.4.1.3.2 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2435,6 +2495,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.3.3"
                           },
                           "readOnly": true,
+                          "documentation": "Output, current L3. Unit A. OID 1.3.6.1.2.1.33.1.4.4.1.3.3 from the IETF UPS-MIB, RFC 1628. The MIB reports this in tenths, and the member scales it to the unit above.",
                           "scaleMode": "Linear",
                           "rawLow": 0.0,
                           "rawHigh": 10.0,
@@ -2455,6 +2516,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.4.1"
                           },
                           "readOnly": true,
+                          "documentation": "Output, power L1. Unit W. OID 1.3.6.1.2.1.33.1.4.4.1.4.1 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "W"
                         },
                         {
@@ -2471,6 +2533,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.4.2"
                           },
                           "readOnly": true,
+                          "documentation": "Output, power L2. Unit W. OID 1.3.6.1.2.1.33.1.4.4.1.4.2 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "W"
                         },
                         {
@@ -2487,6 +2550,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.4.3"
                           },
                           "readOnly": true,
+                          "documentation": "Output, power L3. Unit W. OID 1.3.6.1.2.1.33.1.4.4.1.4.3 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "W"
                         },
                         {
@@ -2503,6 +2567,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.5.1"
                           },
                           "readOnly": true,
+                          "documentation": "Output, load percent L1. Unit %. OID 1.3.6.1.2.1.33.1.4.4.1.5.1 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "%"
                         },
                         {
@@ -2519,6 +2584,7 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.5.2"
                           },
                           "readOnly": true,
+                          "documentation": "Output, load percent L2. Unit %. OID 1.3.6.1.2.1.33.1.4.4.1.5.2 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "%"
                         },
                         {
@@ -2535,19 +2601,22 @@
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.4.1.5.3"
                           },
                           "readOnly": true,
+                          "documentation": "Output, load percent L3. Unit %. OID 1.3.6.1.2.1.33.1.4.4.1.5.3 from the IETF UPS-MIB, RFC 1628.",
                           "engUnit": "%"
                         },
                         {
                           "name": "PowerKW",
                           "tagType": "AtomicTag",
                           "valueSource": "expr",
-                          "expression": "({[.]PowerL1} + {[.]PowerL2} + {[.]PowerL3}) / 1000.0"
+                          "expression": "({[.]PowerL1} + {[.]PowerL2} + {[.]PowerL3}) / 1000.0",
+                          "documentation": "Output, power KW. Calculated from other members in this type. Uses the RFC 1628 readings on this type."
                         },
                         {
                           "name": "LoadPercent",
                           "tagType": "AtomicTag",
                           "valueSource": "expr",
-                          "expression": "max({[.]LoadPercentL1}, {[.]LoadPercentL2}, {[.]LoadPercentL3})"
+                          "expression": "max({[.]LoadPercentL1}, {[.]LoadPercentL2}, {[.]LoadPercentL3})",
+                          "documentation": "Output, load percent. Calculated from other members in this type. Uses the RFC 1628 readings on this type."
                         }
                       ]
                     },
@@ -2567,7 +2636,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.6.1.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm count. OID 1.3.6.1.2.1.33.1.6.1.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "OutputSource",
@@ -2582,7 +2652,8 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.4.1.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, output source. OID 1.3.6.1.2.1.33.1.4.1.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "BatteryStatus",
@@ -2597,25 +2668,29 @@
                             "bindType": "parameter",
                             "binding": "ns=1;s=[{DeviceName}]1.3.6.1.2.1.33.1.2.1.0"
                           },
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, battery status. OID 1.3.6.1.2.1.33.1.2.1.0 from the IETF UPS-MIB, RFC 1628."
                         },
                         {
                           "name": "OnBattery",
                           "tagType": "AtomicTag",
                           "valueSource": "expr",
-                          "expression": "{[.]OutputSource} = 5"
+                          "expression": "{[.]OutputSource} = 5",
+                          "documentation": "Status, on battery. Calculated from other members in this type. Uses the RFC 1628 readings on this type."
                         },
                         {
                           "name": "OnBypass",
                           "tagType": "AtomicTag",
                           "valueSource": "expr",
-                          "expression": "{[.]OutputSource} = 4"
+                          "expression": "{[.]OutputSource} = 4",
+                          "documentation": "Status, on bypass. Calculated from other members in this type. Uses the RFC 1628 readings on this type."
                         },
                         {
                           "name": "BatteryLow",
                           "tagType": "AtomicTag",
                           "valueSource": "expr",
-                          "expression": "{[.]BatteryStatus} >= 3"
+                          "expression": "{[.]BatteryStatus} >= 3",
+                          "documentation": "Status, battery low. Calculated from other members in this type. Uses the RFC 1628 readings on this type."
                         }
                       ]
                     }
@@ -2643,7 +2718,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -2651,7 +2727,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -2659,7 +2736,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Input, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL1",
@@ -2667,7 +2745,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -2675,7 +2754,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -2683,7 +2763,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Input, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -2691,7 +2772,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Input, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -2705,7 +2787,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Power, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ApparentKVA",
@@ -2713,14 +2796,16 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kVA"
+                          "engUnit": "kVA",
+                          "documentation": "Power, apparent KVA. Unit kVA. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "PowerFactor",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Float4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Power, power factor. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "EnergyKWh",
@@ -2728,7 +2813,8 @@
                           "valueSource": "memory",
                           "dataType": "Float8",
                           "readOnly": true,
-                          "engUnit": "kWh"
+                          "engUnit": "kWh",
+                          "documentation": "Power, energy K wh. Unit kWh. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -2741,14 +2827,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, overload alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "BreakerTripped",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, breaker tripped. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -2842,7 +2930,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -3210,7 +3299,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -3518,7 +3608,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Input/VoltageL1})"
+                      "expression": "isGood({[.]Input/VoltageL1})",
+                      "documentation": "True when Input/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -3748,7 +3839,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Main, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -3756,7 +3848,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Main, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -3764,7 +3857,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Main, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL1",
@@ -3772,7 +3866,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Main, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -3780,7 +3875,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Main, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -3788,7 +3884,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Main, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "NeutralCurrent",
@@ -3796,7 +3893,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Main, neutral current. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ActiveKW",
@@ -3804,7 +3902,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Main, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "EnergyKWh",
@@ -3812,14 +3911,16 @@
                           "valueSource": "memory",
                           "dataType": "Float8",
                           "readOnly": true,
-                          "engUnit": "kWh"
+                          "engUnit": "kWh",
+                          "documentation": "Main, energy K wh. Unit kWh. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "BreakerClosed",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Main, breaker closed. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -3832,14 +3933,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, branch alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "GroundFault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, ground fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -3929,7 +4032,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Main/VoltageL1})"
+                      "expression": "isGood({[.]Main/VoltageL1})",
+                      "documentation": "True when Main/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -4217,7 +4321,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Main/VoltageL1})"
+                      "expression": "isGood({[.]Main/VoltageL1})",
+                      "documentation": "True when Main/VoltageL1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -4431,7 +4536,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LN L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LN_L2",
@@ -4439,7 +4545,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LN L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LN_L3",
@@ -4447,7 +4554,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LN L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LL_L1L2",
@@ -4455,7 +4563,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LL L1 L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LL_L2L3",
@@ -4463,7 +4572,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LL L2 L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LL_L3L1",
@@ -4471,7 +4581,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Voltage, LL L3 L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -4485,7 +4596,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "L2",
@@ -4493,7 +4605,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "L3",
@@ -4501,7 +4614,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Neutral",
@@ -4509,7 +4623,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, neutral. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -4523,7 +4638,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Power, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReactiveKVAR",
@@ -4531,7 +4647,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kVAR"
+                          "engUnit": "kVAR",
+                          "documentation": "Power, reactive KVAR. Unit kVAR. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ApparentKVA",
@@ -4539,14 +4656,16 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kVA"
+                          "engUnit": "kVA",
+                          "documentation": "Power, apparent KVA. Unit kVA. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "PowerFactor",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Float4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Power, power factor. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -4554,7 +4673,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Power, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -4568,7 +4688,8 @@
                           "valueSource": "memory",
                           "dataType": "Float8",
                           "readOnly": true,
-                          "engUnit": "kWh"
+                          "engUnit": "kWh",
+                          "documentation": "Energy, active K wh. Unit kWh. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReactiveKVARh",
@@ -4576,7 +4697,8 @@
                           "valueSource": "memory",
                           "dataType": "Float8",
                           "readOnly": true,
-                          "engUnit": "kVARh"
+                          "engUnit": "kVARh",
+                          "documentation": "Energy, reactive KVA rh. Unit kVARh. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -4590,7 +4712,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Quality, THD voltage. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "THDCurrent",
@@ -4598,7 +4721,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Quality, THD current. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -4716,7 +4840,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Voltage/LN_L1})"
+                      "expression": "isGood({[.]Voltage/LN_L1})",
+                      "documentation": "True when Voltage/LN_L1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -5204,7 +5329,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Voltage/LN_L1})"
+                      "expression": "isGood({[.]Voltage/LN_L1})",
+                      "documentation": "True when Voltage/LN_L1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -5608,7 +5734,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Voltage/LN_L1})"
+                      "expression": "isGood({[.]Voltage/LN_L1})",
+                      "documentation": "True when Voltage/LN_L1 has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -5909,35 +6036,40 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, closed. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Tripped",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, tripped. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "RackedIn",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, racked in. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Remote",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, remote. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SpringCharged",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, spring charged. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -5951,7 +6083,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "L2",
@@ -5959,7 +6092,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "L3",
@@ -5967,7 +6101,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Current, L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -5981,7 +6116,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Power, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -5994,14 +6130,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "String",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Trip, last cause. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Count",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Trip, count. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -6087,7 +6225,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Closed})"
+                      "expression": "isGood({[.]Status/Closed})",
+                      "documentation": "True when Status/Closed has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -6373,7 +6512,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Closed})"
+                      "expression": "isGood({[.]Status/Closed})",
+                      "documentation": "True when Status/Closed has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -6588,7 +6728,8 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Source1, available. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL1",
@@ -6596,7 +6737,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source1, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -6604,7 +6746,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source1, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -6612,7 +6755,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source1, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -6625,7 +6769,8 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Source2, available. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL1",
@@ -6633,7 +6778,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source2, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -6641,7 +6787,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source2, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -6649,7 +6796,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Source2, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -6662,35 +6810,40 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on source 1. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "OnSource2",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on source 2. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "InTest",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, in test. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "TransferInhibit",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, transfer inhibit. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "TransferCount",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, transfer count. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -6704,7 +6857,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Load, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -6802,7 +6956,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Source1/Available})"
+                      "expression": "isGood({[.]Source1/Available})",
+                      "documentation": "True when Source1/Available has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -7130,7 +7285,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Source1/Available})"
+                      "expression": "isGood({[.]Source1/Available})",
+                      "documentation": "True when Source1/Available has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -7369,7 +7525,8 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Source1, available. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -7382,7 +7539,8 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Source2, available. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -7395,28 +7553,32 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on source 1. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "OnSource2",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, on source 2. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Preferred",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, preferred. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "TransferCount",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, transfer count. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -7430,7 +7592,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -7438,7 +7601,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -7446,7 +7610,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL1",
@@ -7454,7 +7619,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -7462,7 +7628,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -7470,7 +7637,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LoadPercent",
@@ -7478,7 +7646,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Output, load percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -7572,7 +7741,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Source1/Available})"
+                      "expression": "isGood({[.]Source1/Available})",
+                      "documentation": "True when Source1/Available has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -7946,7 +8116,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Source1/Available})"
+                      "expression": "isGood({[.]Source1/Available})",
+                      "documentation": "True when Source1/Available has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -8260,7 +8431,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Source1/Available})"
+                      "expression": "isGood({[.]Source1/Available})",
+                      "documentation": "True when Source1/Available has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -8495,28 +8667,32 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "InAuto",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, in auto. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Fault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "NotInAuto",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, not in auto. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -8530,7 +8706,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "rpm"
+                          "engUnit": "rpm",
+                          "documentation": "Engine, speed. Unit rpm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "OilPressure",
@@ -8538,7 +8715,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kPa"
+                          "engUnit": "kPa",
+                          "documentation": "Engine, oil pressure. Unit kPa. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CoolantTemperature",
@@ -8546,7 +8724,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Engine, coolant temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "RunHours",
@@ -8554,14 +8733,16 @@
                           "valueSource": "memory",
                           "dataType": "Float8",
                           "readOnly": true,
-                          "engUnit": "h"
+                          "engUnit": "h",
+                          "documentation": "Engine, run hours. Unit h. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "StartCount",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Engine, start count. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -8575,7 +8756,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Fuel, level percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -8589,7 +8771,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Battery, voltage. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -8603,7 +8786,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L1. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL2",
@@ -8611,7 +8795,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L2. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "VoltageL3",
@@ -8619,7 +8804,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Output, voltage L3. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL1",
@@ -8627,7 +8813,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L1. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL2",
@@ -8635,7 +8822,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L2. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CurrentL3",
@@ -8643,7 +8831,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Output, current L3. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ActiveKW",
@@ -8651,7 +8840,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Output, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -8659,7 +8849,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Output, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -8777,7 +8968,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -9181,7 +9373,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -9483,7 +9676,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "String, voltage. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Current",
@@ -9491,7 +9685,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "String, current. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Temperature",
@@ -9499,7 +9694,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "String, temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "RippleCurrent",
@@ -9507,7 +9703,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "String, ripple current. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -9521,7 +9718,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Cells, min voltage. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "MaxVoltage",
@@ -9529,7 +9727,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "V"
+                          "engUnit": "V",
+                          "documentation": "Cells, max voltage. Unit V. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "MaxResistance",
@@ -9537,7 +9736,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "mOhm"
+                          "engUnit": "mOhm",
+                          "documentation": "Cells, max resistance. Unit mOhm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -9550,7 +9750,8 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -9624,7 +9825,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]String/Voltage})"
+                      "expression": "isGood({[.]String/Voltage})",
+                      "documentation": "True when String/Voltage has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -9902,7 +10104,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]String/Voltage})"
+                      "expression": "isGood({[.]String/Voltage})",
+                      "documentation": "True when String/Voltage has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -10140,7 +10343,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]String/Voltage})"
+                      "expression": "isGood({[.]String/Voltage})",
+                      "documentation": "True when String/Voltage has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -10325,21 +10529,24 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, unit on. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Alarm",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "FilterAlarm",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, filter alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -10353,7 +10560,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -10361,7 +10569,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SupplySetpoint",
@@ -10369,7 +10578,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, supply setpoint. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnHumidity",
@@ -10377,7 +10587,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Air, return humidity. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -10391,7 +10602,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Fan, speed percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -10405,7 +10617,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Water, valve percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SupplyTemperature",
@@ -10413,7 +10626,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Water, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -10421,7 +10635,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Water, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -10507,7 +10722,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -10845,7 +11061,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -11183,7 +11400,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -11469,7 +11687,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -11678,28 +11897,32 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, unit on. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Alarm",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CompressorRunning",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, compressor running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "HighHeadPressure",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, high head pressure. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -11713,7 +11936,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -11721,7 +11945,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SupplySetpoint",
@@ -11729,7 +11954,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Air, supply setpoint. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnHumidity",
@@ -11737,7 +11963,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Air, return humidity. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -11751,7 +11978,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Fan, speed percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -11765,7 +11993,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Compressor, capacity percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -11847,7 +12076,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -12167,7 +12397,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -12487,7 +12718,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -12759,7 +12991,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/UnitOn})"
+                      "expression": "isGood({[.]Status/UnitOn})",
+                      "documentation": "True when Status/UnitOn has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -12964,21 +13197,24 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Alarm",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Enabled",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, enabled. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -12992,7 +13228,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "ChilledWater, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -13000,7 +13237,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "ChilledWater, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Setpoint",
@@ -13008,7 +13246,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "ChilledWater, setpoint. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -13022,7 +13261,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Condenser, entering temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LeavingTemperature",
@@ -13030,7 +13270,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Condenser, leaving temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -13044,7 +13285,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Capacity, load percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -13058,7 +13300,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Power, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -13140,7 +13383,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -13466,7 +13710,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -13744,7 +13989,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -13949,21 +14195,24 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Fault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "InAuto",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, in auto. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -13977,7 +14226,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Drive, speed percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Frequency",
@@ -13985,7 +14235,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "Hz"
+                          "engUnit": "Hz",
+                          "documentation": "Drive, frequency. Unit Hz. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Current",
@@ -13993,7 +14244,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "A"
+                          "engUnit": "A",
+                          "documentation": "Drive, current. Unit A. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ActiveKW",
@@ -14001,7 +14253,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kW"
+                          "engUnit": "kW",
+                          "documentation": "Drive, active KW. Unit kW. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -14015,7 +14268,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kPa"
+                          "engUnit": "kPa",
+                          "documentation": "Process, differential pressure. Unit kPa. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -14089,7 +14343,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -14367,7 +14622,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -14605,7 +14861,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -14778,14 +15035,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Fault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -14799,7 +15058,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Fan, speed percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -14813,7 +15073,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Water, basin temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SupplyTemperature",
@@ -14821,7 +15082,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Water, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -14829,14 +15091,16 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Water, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "BasinLevelLow",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Water, basin level low. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -14906,7 +15170,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -15166,7 +15431,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -15390,7 +15656,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -15559,21 +15826,24 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, running. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Alarm",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "LeakDetected",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, leak detected. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -15587,7 +15857,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Secondary, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ReturnTemperature",
@@ -15595,7 +15866,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Secondary, return temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "SupplySetpoint",
@@ -15603,7 +15875,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Secondary, supply setpoint. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "FlowRate",
@@ -15611,7 +15884,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "L/min"
+                          "engUnit": "L/min",
+                          "documentation": "Secondary, flow rate. Unit L/min. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "DifferentialPressure",
@@ -15619,7 +15893,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "kPa"
+                          "engUnit": "kPa",
+                          "documentation": "Secondary, differential pressure. Unit kPa. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -15633,7 +15908,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "°C"
+                          "engUnit": "°C",
+                          "documentation": "Primary, supply temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "ValvePercent",
@@ -15641,7 +15917,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Primary, valve percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -15655,7 +15932,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Pumps, speed percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -15669,7 +15947,8 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "%"
+                          "engUnit": "%",
+                          "documentation": "Reservoir, level percent. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -15759,7 +16038,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -16121,7 +16401,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -16427,7 +16708,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Running})"
+                      "expression": "isGood({[.]Status/Running})",
+                      "documentation": "True when Status/Running has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -16661,7 +16943,8 @@
                       "valueSource": "memory",
                       "dataType": "Float4",
                       "readOnly": true,
-                      "engUnit": "°C"
+                      "engUnit": "°C",
+                      "documentation": "Temperature. Unit °C. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                     },
                     {
                       "name": "Humidity",
@@ -16669,7 +16952,8 @@
                       "valueSource": "memory",
                       "dataType": "Float4",
                       "readOnly": true,
-                      "engUnit": "%"
+                      "engUnit": "%",
+                      "documentation": "Humidity. Unit %. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                     },
                     {
                       "name": "DewPoint",
@@ -16677,7 +16961,8 @@
                       "valueSource": "expr",
                       "dataType": "Float4",
                       "expression": "243.12 * (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})) / (17.62 - (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})))",
-                      "engUnit": "°C"
+                      "engUnit": "°C",
+                      "documentation": "Dew point. Unit °C. Calculated from other members in this type."
                     }
                   ]
                 },
@@ -16725,7 +17010,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -16877,7 +17163,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17029,7 +17316,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17165,7 +17453,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Temperature})"
+                      "expression": "isGood({[.]Temperature})",
+                      "documentation": "True when Temperature has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17260,14 +17549,16 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, leak detected. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "CableFault",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, cable fault. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     },
@@ -17281,14 +17572,16 @@
                           "valueSource": "memory",
                           "dataType": "Float4",
                           "readOnly": true,
-                          "engUnit": "m"
+                          "engUnit": "m",
+                          "documentation": "Leak, distance meters. Unit m. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Zone",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Int4",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Leak, zone. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -17346,7 +17639,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17546,7 +17840,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17746,7 +18041,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -17922,7 +18218,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/LeakDetected})"
+                      "expression": "isGood({[.]Status/LeakDetected})",
+                      "documentation": "True when Status/LeakDetected has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -18055,35 +18352,40 @@
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, alarm. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Trouble",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, trouble. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "Supervisory",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, supervisory. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "PreactionReleased",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, preaction released. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         },
                         {
                           "name": "AbortActive",
                           "tagType": "AtomicTag",
                           "valueSource": "memory",
                           "dataType": "Boolean",
-                          "readOnly": true
+                          "readOnly": true,
+                          "documentation": "Status, abort active. Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
                         }
                       ]
                     }
@@ -18145,7 +18447,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -18357,7 +18660,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",
@@ -18541,7 +18845,8 @@
                       "name": "CommOK",
                       "tagType": "AtomicTag",
                       "valueSource": "expr",
-                      "expression": "isGood({[.]Status/Alarm})"
+                      "expression": "isGood({[.]Status/Alarm})",
+                      "documentation": "True when Status/Alarm has Good quality."
                     },
                     {
                       "name": "AlarmSummary",

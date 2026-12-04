@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.pdu",
+  "version": "1.0.0",
+  "equipmentType": "pdu",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "input.voltagel1",
+    "input.voltagel2",
+    "input.voltagel3",
+    "input.currentl1",
+    "input.currentl2",
+    "input.currentl3",
+    "input.frequency",
+    "power.activekw",
+    "power.apparentkva",
+    "power.powerfactor",
+    "power.energykwh",
+    "status.overloadalarm",
+    "status.breakertripped"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/PDU/PDU and reads every member relative to tagPath. Draft until a person reviews it."
+}

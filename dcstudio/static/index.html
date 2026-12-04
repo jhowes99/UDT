@@ -1908,6 +1908,7 @@ function renderApprovals() {
   const sure = el("input", { type: "checkbox" });
   $("apDetail").replaceChildren(
     el("h3", { textContent: d.name }),
+    ...(d.description ? [el("p", { className: "plain", textContent: d.description })] : []),
     el("div", { className: "muted", textContent: d.id + " · version " + d.version + " · " + d.points.filter(p => p.required).length + " required points" }),
     d.last ? el("div", { className: "plain", textContent: "Last decision: " + d.last.action + " by " + d.last.by + " on " + d.last.at.slice(0, 10) + ". " + d.last.reason }) : el("div", { className: "plain", textContent: "No decision recorded yet." }),
     el("div", { className: "plain", style: "margin-top:6px" }, "UDTs that match exactly: ", ...(d.matches.length ? d.matches.flatMap((id, i) => [i ? ", " : "", typeLinkIn("apprDlg", id)]) : ["none"])),

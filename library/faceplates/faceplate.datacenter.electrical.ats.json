@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.ats",
+  "version": "1.0.0",
+  "equipmentType": "ats",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "source1.available",
+    "source2.available",
+    "status.onsource1",
+    "status.onsource2",
+    "status.intest",
+    "status.transferinhibit",
+    "source1.voltagel1",
+    "source1.voltagel2",
+    "source1.voltagel3",
+    "source2.voltagel1",
+    "source2.voltagel2",
+    "source2.voltagel3",
+    "load.frequency",
+    "status.transfercount"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/Transfer/ATS and reads every member relative to tagPath. Draft until a person reviews it."
+}

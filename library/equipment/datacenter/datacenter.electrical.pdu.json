@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.pdu",
   "version": "1.0.0",
-  "name": "PDU (rack or floor PDU)",
+  "name": "Rack or floor PDU",
+  "description": "Generic point list for a rack or floor PDU. Protocol children: Modbus, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "pdu",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.pdu",
   "parameters": {
     "DeviceName": {
       "type": "string",

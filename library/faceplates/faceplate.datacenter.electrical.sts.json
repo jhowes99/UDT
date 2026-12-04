@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.sts",
+  "version": "1.0.0",
+  "equipmentType": "sts",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "source1.available",
+    "source2.available",
+    "status.onsource1",
+    "status.onsource2",
+    "status.preferred",
+    "output.currentl1",
+    "output.currentl2",
+    "output.currentl3",
+    "output.voltagel1",
+    "output.voltagel2",
+    "output.voltagel3",
+    "output.loadpercent",
+    "status.transfercount"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/Transfer/STS and reads every member relative to tagPath. Draft until a person reviews it."
+}

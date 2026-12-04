@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.mechanical.coolingtower",
   "version": "1.0.0",
-  "name": "CoolingTower (cooling tower)",
+  "name": "Cooling tower",
+  "description": "Generic point list for a cooling tower. Protocol children: Modbus, BACnet, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "mechanical",
   "equipmentType": "coolingtower",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.mechanical.coolingtower",
   "parameters": {
     "DeviceName": {
       "type": "string",

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.cdu",
+  "version": "1.0.0",
+  "equipmentType": "cdu",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.running",
+    "status.alarm",
+    "status.leakdetected",
+    "secondary.supplytemperature",
+    "secondary.returntemperature",
+    "secondary.supplysetpoint",
+    "secondary.flowrate",
+    "secondary.differentialpressure",
+    "primary.supplytemperature",
+    "primary.valvepercent",
+    "pumps.speedpercent",
+    "reservoir.levelpercent"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Liquid/CDU and reads every member relative to tagPath. Draft until a person reviews it."
+}

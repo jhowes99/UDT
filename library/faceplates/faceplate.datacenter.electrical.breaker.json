@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.breaker",
+  "version": "1.0.0",
+  "equipmentType": "breaker",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.closed",
+    "status.tripped",
+    "status.rackedin",
+    "status.remote",
+    "status.springcharged",
+    "current.l1",
+    "current.l2",
+    "current.l3",
+    "power.activekw",
+    "trip.lastcause",
+    "trip.count"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/Switchgear/Breaker and reads every member relative to tagPath. Draft until a person reviews it."
+}

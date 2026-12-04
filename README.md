@@ -16,13 +16,13 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus only, against a simulator whose values are labeled DEMONSTRATION.
 
-**What has been shown on the sandbox.** All 74 library UDTs import into Ignition 8.3.6 and come back with no differences. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good. The UPS faceplate renders live against that simulator. 176 automated tests pass.
+**What has been shown on the sandbox.** The previous library import came back from Ignition 8.3.6 with no differences, all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and the UPS faceplate rendered live against that simulator. 177 automated tests pass. The current library adds a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class ([library/README.md](library/README.md)). That newer library has not been imported back into the sandbox yet.
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
 **What is not built.** A symbol library, a topology editor, a live SNMP or BACnet simulator, a live Central connection, and any command that applies or rolls back changes on a real gateway. The sandbox Ignition has a BACnet driver and no SNMP driver, so an SNMP address can be recorded from a MIB file and still cannot be read live here. Faceplates are proven in the sandbox. Putting them on a production gateway is a person's decision.
 
-**Where the commits are.** This folder's branch is `main`, and it tracks `https://github.com/jhowes99/UDT.git`. A commit, including one made from the **Changes** button, is saved on the branch that is checked out. Today that is `main`. A commit does not create a new branch, and the studio never pushes. The newest commits are on this PC only. GitHub still has the older copy, because a push was refused: the GitHub login is not allowed to update `.github/workflows/tests.yml`. Grant that login permission to update GitHub Actions workflows, then run `git push origin main`. Until that push succeeds, GitHub does not have this README and does not run these tests.
+**Where the commits are.** This folder's branch is `main`, and it tracks `https://github.com/jhowes99/UDT.git`. A commit, including one made from the **Changes** button, is saved on the branch that is checked out. Today that is `main`. A commit does not create a new branch, and the studio never pushes. Testers clone that GitHub repository. `git push` is a separate step a person runs.
 
 ---
 
@@ -448,7 +448,7 @@ git push -u origin main
 3. Do the [one-time API key step](#3-one-time-step-the-sandbox-api-key) on their own sandbox.
 4. Put their name and email in `.env`.
 
-**Everyone, every day:** `git pull` before starting, commit from the studio's **Changes** window (that commit stays local, on the current branch), and `git push` when the team agrees. After `.github/workflows/tests.yml` is on GitHub, every push runs the tests there.
+**Everyone, every day:** `git pull` before starting, commit from the studio's **Changes** window (that commit stays local, on the current branch), and `git push` when the team agrees. Every push runs the tests on GitHub.
 
 ```mermaid
 flowchart LR
@@ -534,12 +534,13 @@ UDT/
 │  ├─ equipment/              equipment definitions and their approvals
 │  ├─ standards/              alarm and history standards per class
 │  ├─ oem/                    official UPS register map and MIB links
-│  └─ faceplates/             faceplate contracts
+│  ├─ faceplates/             one monitoring contract per class, plus the synthetic UPS example
+│  └─ README.md               what to import, and what is still a draft
 ├─ sandbox/                   the sandbox gateway (compose file, scripts, secrets/ ignored)
 ├─ sim/modbus/                the Modbus simulator
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     176 automated tests
+├─ tests/                     177 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

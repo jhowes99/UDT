@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.sts",
   "version": "1.0.0",
-  "name": "STS (static transfer switch)",
+  "name": "Static transfer switch",
+  "description": "Generic point list for a static transfer switch. Protocol children: Modbus, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "sts",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.sts",
   "parameters": {
     "DeviceName": {
       "type": "string",

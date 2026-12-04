@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.rpp",
+  "version": "1.0.0",
+  "equipmentType": "rpp",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "main.voltagel1",
+    "main.voltagel2",
+    "main.voltagel3",
+    "main.currentl1",
+    "main.currentl2",
+    "main.currentl3",
+    "main.neutralcurrent",
+    "main.activekw",
+    "main.energykwh",
+    "main.breakerclosed",
+    "status.branchalarm",
+    "status.groundfault"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/RPP/RPP and reads every member relative to tagPath. Draft until a person reviews it."
+}

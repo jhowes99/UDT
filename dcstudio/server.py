@@ -459,6 +459,7 @@ def make_handler(
                     {
                         "id": item.id,
                         "name": item.name,
+                        "description": item.description,
                         "family": item.family,
                         "version": item.version,
                         "status": item.approval_status,

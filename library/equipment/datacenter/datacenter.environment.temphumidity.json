@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.environment.temphumidity",
   "version": "1.0.0",
-  "name": "TempHumidity (temperature and humidity sensor)",
+  "name": "Temperature and humidity sensor",
+  "description": "Generic point list for a temperature and humidity sensor. Protocol children: Modbus, BACnet, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "environment",
   "equipmentType": "temphumidity",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.environment.temphumidity",
   "parameters": {
     "DeviceName": {
       "type": "string",

@@ -45,6 +45,7 @@ class EquipmentDefinition:
     approved_extension_names: list[str] = field(default_factory=list)
     parent_id: str | None = None
     faceplate_ref: str | None = None
+    description: str = ""
 
     def required_parameters(self) -> list[str]:
         return [key for key, spec in self.parameters.items() if isinstance(spec, dict) and spec.get("required")]
@@ -129,6 +130,7 @@ def definition_from_dict(value: dict[str, Any], source: str = "definition") -> E
         approved_extension_names=[str(name) for name in value.get("approvedExtensionNames", [])],
         parent_id=str(value["parentId"]) if value.get("parentId") else None,
         faceplate_ref=str(value["faceplateRef"]) if value.get("faceplateRef") else None,
+        description=str(value.get("description") or ""),
     )
 
 

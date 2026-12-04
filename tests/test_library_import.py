@@ -51,6 +51,28 @@ class LibraryTests(unittest.TestCase):
         battery = next(m for m in members_of(rfc) if m.path == "Battery/ChargePercent")
         self.assertTrue(battery.opc_item_path.endswith("1.3.6.1.2.1.33.1.2.4.0"))
 
+    def test_library_is_named_for_a_person(self):
+        from dcstudio.equipment import load_library
+        from dcstudio.faceplate import load_faceplates
+        from dcstudio.ignition import effective_node
+
+        definitions = load_library(ROOT / "library" / "equipment" / "datacenter")
+        plates = load_faceplates(ROOT / "library" / "faceplates")
+        self.assertEqual(len(definitions), 18)
+        types = index_types(load_document(LIBRARY / "datacenter-all.json"))
+        for definition in definitions:
+            head = definition.name.split(" (")[0]
+            self.assertNotIn(f"({head})", definition.name, definition.id)
+            self.assertTrue(definition.description)
+            self.assertEqual(definition.approval_status, "draft")
+            plate = plates[definition.faceplate_ref]
+            self.assertEqual(plate.writes, ())
+            self.assertEqual(plate.reads, tuple(point.id for point in definition.points))
+            self.assertEqual(plate.path_parameter, "tagPath")
+        live = effective_node(types, "DataCenter/Electrical/UPS/UPS_Modbus")
+        voltage = next(member for member in members_of(live) if member.path == "Input/VoltageL1")
+        self.assertIn("manufacturer", voltage.props["documentation"])
+
 
 class ImportTests(unittest.TestCase):
     def setUp(self):

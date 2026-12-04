@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.ats",
   "version": "1.0.0",
-  "name": "ATS (automatic transfer switch)",
+  "name": "Automatic transfer switch",
+  "description": "Generic point list for a automatic transfer switch. Protocol children: Modbus, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "ats",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.ats",
   "parameters": {
     "DeviceName": {
       "type": "string",

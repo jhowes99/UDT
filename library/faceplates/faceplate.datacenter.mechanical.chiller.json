@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.chiller",
+  "version": "1.0.0",
+  "equipmentType": "chiller",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.running",
+    "status.alarm",
+    "status.enabled",
+    "chilledwater.supplytemperature",
+    "chilledwater.returntemperature",
+    "chilledwater.setpoint",
+    "condenser.enteringtemperature",
+    "condenser.leavingtemperature",
+    "capacity.loadpercent",
+    "power.activekw"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Plant/Chiller and reads every member relative to tagPath. Draft until a person reviews it."
+}

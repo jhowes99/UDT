@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.batterymonitor",
   "version": "1.0.0",
-  "name": "BatteryMonitor (battery string monitor)",
+  "name": "Battery string monitor",
+  "description": "Generic point list for a battery string monitor. Protocol children: Modbus, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "batterymonitor",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.batterymonitor",
   "parameters": {
     "DeviceName": {
       "type": "string",

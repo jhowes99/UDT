@@ -13,6 +13,7 @@ UPS-MIB, RFC 1628, a public standard.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -330,13 +331,53 @@ def param(value: str = "") -> dict:
     return {"dataType": "String", "value": value}
 
 
+def _words(path: str) -> str:
+    leaf = path.split("/")[-1]
+    leaf = re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Za-z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", leaf)
+    parts = []
+    for word in leaf.replace("_", " ").split():
+        parts.append(word if word.isupper() or any(c.isdigit() for c in word) else word.lower())
+    text = " ".join(parts)
+    return f"{path.split('/')[0]}, {text}" if "/" in path else text[:1].upper() + text[1:]
+
+
+# Shared Device members. Class points get a generated sentence instead.
+POINT_DOC = {
+    "CommOK": "Placeholder. Each protocol child replaces this with a check that one live member has Good quality.",
+    "AlarmSummary": "Placeholder for a single device alarm bit. A site standard can alarm on it.",
+    "Info/Manufacturer": "Manufacturer name, when the device reports it. Not required for an equipment match.",
+    "Info/Model": "Model name, when the device reports it. Not required for an equipment match.",
+    "Info/SerialNumber": "Serial number, when the device reports it. Not required for an equipment match.",
+    "Info/Firmware": "Firmware revision, when the device reports it. Not required for an equipment match.",
+}
+
+
+def point_doc(path: str, unit: str, *, calculated: bool = False, address: str = "") -> str:
+    """One sentence for the Ignition member tooltip. It describes the generic point, never a guessed address."""
+
+    text = _words(path)
+    text = text[0].upper() + text[1:]
+    if unit:
+        text += f". Unit {unit}"
+    text += "."
+    if path in POINT_DOC:
+        return f"{text} {POINT_DOC[path]}"
+    if calculated:
+        return f"{text} Calculated from other members in this type."
+    if address:
+        return f"{text} {address}"
+    return f"{text} Generic data center point. The device address is filled in on a protocol child, from the manufacturer's own map."
+
+
 def base_member(point: tuple) -> dict:
     path, data_type, unit = point[:3]
+    calculated = len(point) > 3
     props: dict = {"valueSource": "memory", "dataType": data_type, "readOnly": True}
-    if len(point) > 3:
+    if calculated:
         props = {"valueSource": "expr", "dataType": data_type, "expression": point[3]}
     if unit:
         props["engUnit"] = unit
+    props["documentation"] = point_doc(path, unit, calculated=calculated)
     return props
 
 
@@ -373,7 +414,12 @@ def first_live(spec: dict) -> str:
 
 
 def comm_ok(spec: dict) -> dict:
-    return {"valueSource": "expr", "expression": f"isGood({{[.]{first_live(spec)}}})"}
+    member = first_live(spec)
+    return {
+        "valueSource": "expr",
+        "expression": f"isGood({{[.]{member}}})",
+        "documentation": f"True when {member} has Good quality.",
+    }
 
 
 def protocol_type(type_path: str, spec: dict, protocol: str) -> dict:
@@ -398,15 +444,53 @@ def protocol_type(type_path: str, spec: dict, protocol: str) -> dict:
     return udt(f"{name}_{protocol}", f"{BASE}/{type_path}", help_text, parameters, members)
 
 
+def unit_of(path: str) -> str:
+    for point_path, _kind, unit in COMMON:
+        if point_path == path:
+            return unit
+    for spec in CLASSES.values():
+        for point in spec["points"]:
+            if point[0] == path:
+                return point[2]
+    return ""
+
+
+def _rfc_doc(path: str, unit: str, suffix: str, scaled: bool) -> str:
+    scale = " The MIB reports this in tenths, and the member scales it to the unit above." if scaled else ""
+    return point_doc(path, unit, address=f"OID {RFC1628}.{suffix} from the IETF UPS-MIB, RFC 1628.{scale}")
+
+
 def rfc1628_type() -> dict:
-    members: dict[str, dict] = {"CommOK": {"valueSource": "expr", "expression": "isGood({[.]Output/VoltageL1})"}}
+    members: dict[str, dict] = {
+        "CommOK": {
+            "valueSource": "expr",
+            "expression": "isGood({[.]Output/VoltageL1})",
+            "documentation": "True when Output/VoltageL1 has Good quality.",
+        }
+    }
     opc = {"opcServer": {"bindType": "parameter", "binding": "{OPCServer}"}}
     for path, (suffix, scale) in RFC1628_MAP.items():
-        members[path] = {"valueSource": "opc", **opc, "opcItemPath": bind_parameters(f"ns=1;s=[{{DeviceName}}]{RFC1628}.{suffix}"), "readOnly": True, **(RFC_SCALED[scale] if scale else {})}
+        unit = unit_of(path)
+        members[path] = {
+            "valueSource": "opc",
+            **opc,
+            "opcItemPath": bind_parameters(f"ns=1;s=[{{DeviceName}}]{RFC1628}.{suffix}"),
+            "readOnly": True,
+            "documentation": _rfc_doc(path, unit, suffix, bool(scale)),
+            **(RFC_SCALED[scale] if scale else {}),
+        }
     for path, kind, unit, suffix in RFC1628_EXTRA:
-        members[path] = {"valueSource": "opc", "dataType": kind, **opc, "opcItemPath": bind_parameters(f"ns=1;s=[{{DeviceName}}]{RFC1628}.{suffix}"), "readOnly": True, **({"engUnit": unit} if unit else {})}
+        members[path] = {
+            "valueSource": "opc",
+            "dataType": kind,
+            **opc,
+            "opcItemPath": bind_parameters(f"ns=1;s=[{{DeviceName}}]{RFC1628}.{suffix}"),
+            "readOnly": True,
+            "documentation": _rfc_doc(path, unit, suffix, False),
+            **({"engUnit": unit} if unit else {}),
+        }
     for path, expression in RFC1628_EXPR.items():
-        members[path] = {"valueSource": "expr", "expression": expression}
+        members[path] = {"valueSource": "expr", "expression": expression, "documentation": point_doc(path, "", calculated=True) + " Uses the RFC 1628 readings on this type."}
     ordered = {path: members[path] for path in sorted(members, key=lambda p: (p.split("/")[0] != "CommOK", p.split("/")[0]))}
     return udt(
         "UPS_SNMP_RFC1628",
@@ -465,6 +549,8 @@ def equipment_definition(type_path: str, spec: dict) -> dict:
 
     family = type_path.split("/")[0].lower()
     name = type_path.split("/")[-1]
+    title = spec["label"].strip()
+    title = title[:1].upper() + title[1:]
     points = [
         {"id": point_id(path), "name": path, "dataType": kind, "unit": unit, "access": "read", "required": False, "mappingRequired": False}
         for path, kind, unit in COMMON
@@ -476,11 +562,16 @@ def equipment_definition(type_path: str, spec: dict) -> dict:
         "schemaVersion": "1.0",
         "id": f"datacenter.{family}.{name.lower()}",
         "version": "1.0.0",
-        "name": f"{name} ({spec['label']})",
+        "name": title,
+        "description": (
+            f"Generic point list for a {spec['label']}. Protocol children: {', '.join(spec['protocols'])}. "
+            "No manufacturer addresses are included. This definition stays draft until a person approves the point list."
+        ),
         "family": family,
         "equipmentType": name.lower(),
         "parentId": None,
         "approvalStatus": "draft",
+        "faceplateRef": f"faceplate.datacenter.{family}.{name.lower()}",
         "parameters": {key: {"type": "string", "required": False} for key in DEVICE_PARAMETERS},
         "points": points,
         "approvedMappings": [],
@@ -506,6 +597,41 @@ def write_equipment() -> None:
         print(path.relative_to(ROOT))
 
 
+FACEPLATES = ROOT / "library" / "faceplates"
+
+
+def write_faceplates() -> None:
+    """One monitoring contract per class. The synthetic example file in this folder is left alone."""
+
+    FACEPLATES.mkdir(parents=True, exist_ok=True)
+    for type_path, spec in CLASSES.items():
+        fresh = equipment_definition(type_path, spec)
+        plate = {
+            "schemaVersion": "1.0",
+            "id": fresh["faceplateRef"],
+            "version": "1.0.0",
+            "equipmentType": fresh["equipmentType"],
+            "approvalStatus": "draft",
+            "pathParameter": "tagPath",
+            "reads": [point["id"] for point in fresh["points"]],
+            "writes": [],
+            "note": (
+                f"Monitoring only. The generated Perspective view is Faceplates/DataCenter/{type_path} "
+                "and reads every member relative to tagPath. Draft until a person reviews it."
+            ),
+        }
+        path = FACEPLATES / f"{plate['id']}.json"
+        if path.exists():
+            current = json.loads(path.read_text(encoding="utf-8"))
+            same = {k: v for k, v in current.items() if k != "approvalStatus"} == {k: v for k, v in plate.items() if k != "approvalStatus"}
+            if same:
+                continue
+            if current.get("approvalStatus") == "approved":
+                print(f"{path.relative_to(ROOT)}: the contract changed, so its approval is void. It is a draft again.")
+        path.write_text(json.dumps(plate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(path.relative_to(ROOT))
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     outputs = {"datacenter-all.json": "", **FAMILIES}
@@ -514,6 +640,7 @@ def main() -> int:
         path.write_text(json.dumps(document(prefix), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(path.relative_to(ROOT))
     write_equipment()
+    write_faceplates()
     return 0
 
 

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.electrical.batterymonitor",
+  "version": "1.0.0",
+  "equipmentType": "batterymonitor",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "string.voltage",
+    "string.current",
+    "string.temperature",
+    "string.ripplecurrent",
+    "cells.minvoltage",
+    "cells.maxvoltage",
+    "cells.maxresistance",
+    "status.alarm"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Electrical/Battery/BatteryMonitor and reads every member relative to tagPath. Draft until a person reviews it."
+}

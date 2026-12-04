@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.ups",
   "version": "1.0.0",
-  "name": "UPS (UPS)",
+  "name": "UPS",
+  "description": "Generic point list for a UPS. Protocol children: Modbus, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "ups",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.ups",
   "parameters": {
     "DeviceName": {
       "type": "string",

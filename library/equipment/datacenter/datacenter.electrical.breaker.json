@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.electrical.breaker",
   "version": "1.0.0",
-  "name": "Breaker (switchgear breaker)",
+  "name": "Switchgear breaker",
+  "description": "Generic point list for a switchgear breaker. Protocol children: Modbus, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "electrical",
   "equipmentType": "breaker",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.electrical.breaker",
   "parameters": {
     "DeviceName": {
       "type": "string",

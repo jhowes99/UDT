@@ -13,7 +13,7 @@ The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, pr
 
 | Directive area | What exists | Proof |
 |---|---|---|
-| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 176 automated tests. All 74 library UDTs import into Ignition 8.3.6 and read back with 0 differences. |
+| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 177 automated tests. The previous 74-UDT library imported into Ignition 8.3.6 and read back with 0 differences. The current library adds member tooltips and has not been re-imported yet. |
 | Visual UDT Studio (section 11) | Three-panel editor: UDT tree, member grid, parameters, validation, equipment match, native JSON, log. Undo, redo, autosave, Ctrl+K. | Running at http://127.0.0.1:8420. |
 | Equipment matching (section 10) | Seven classifications with reasons. A matching name is never evidence. | Tests. Production-ready requires an exact match to an approved definition. |
 | Manufacturer mapping (section 10) | Addresses come from the manufacturer's document: OCR of a register map, or a MIB file for SNMP. Each records its source and needs a named sign-off. Official links for 11 UPS vendors. | Tests, including a parser check against the public RFC 1628 MIB. |

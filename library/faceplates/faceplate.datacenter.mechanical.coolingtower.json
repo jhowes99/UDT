@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.coolingtower",
+  "version": "1.0.0",
+  "equipmentType": "coolingtower",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.running",
+    "status.fault",
+    "fan.speedpercent",
+    "water.basintemperature",
+    "water.supplytemperature",
+    "water.returntemperature",
+    "water.basinlevellow"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Plant/CoolingTower and reads every member relative to tagPath. Draft until a person reviews it."
+}

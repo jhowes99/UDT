@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.mechanical.crac",
   "version": "1.0.0",
-  "name": "CRAC (computer room air conditioner)",
+  "name": "Computer room air conditioner",
+  "description": "Generic point list for a computer room air conditioner. Protocol children: Modbus, BACnet, SNMP, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "mechanical",
   "equipmentType": "crac",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.mechanical.crac",
   "parameters": {
     "DeviceName": {
       "type": "string",

@@ -2,11 +2,13 @@
   "schemaVersion": "1.0",
   "id": "datacenter.environment.firepanel",
   "version": "1.0.0",
-  "name": "FirePanel (fire alarm panel interface (monitor only))",
+  "name": "Fire alarm panel interface (monitor only)",
+  "description": "Generic point list for a fire alarm panel interface (monitor only). Protocol children: Modbus, BACnet, MQTT. No manufacturer addresses are included. This definition stays draft until a person approves the point list.",
   "family": "environment",
   "equipmentType": "firepanel",
   "parentId": null,
   "approvalStatus": "draft",
+  "faceplateRef": "faceplate.datacenter.environment.firepanel",
   "parameters": {
     "DeviceName": {
       "type": "string",

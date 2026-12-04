@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.crah",
+  "version": "1.0.0",
+  "equipmentType": "crah",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.uniton",
+    "status.alarm",
+    "status.filteralarm",
+    "air.supplytemperature",
+    "air.returntemperature",
+    "air.supplysetpoint",
+    "air.returnhumidity",
+    "fan.speedpercent",
+    "water.valvepercent",
+    "water.supplytemperature",
+    "water.returntemperature"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Cooling/CRAH and reads every member relative to tagPath. Draft until a person reviews it."
+}

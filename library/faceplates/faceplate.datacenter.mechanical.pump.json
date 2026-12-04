@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "faceplate.datacenter.mechanical.pump",
+  "version": "1.0.0",
+  "equipmentType": "pump",
+  "approvalStatus": "draft",
+  "pathParameter": "tagPath",
+  "reads": [
+    "commok",
+    "alarmsummary",
+    "info.manufacturer",
+    "info.model",
+    "info.serialnumber",
+    "info.firmware",
+    "status.running",
+    "status.fault",
+    "status.inauto",
+    "drive.speedpercent",
+    "drive.frequency",
+    "drive.current",
+    "drive.activekw",
+    "process.differentialpressure"
+  ],
+  "writes": [],
+  "note": "Monitoring only. The generated Perspective view is Faceplates/DataCenter/Mechanical/Plant/Pump and reads every member relative to tagPath. Draft until a person reviews it."
+}
