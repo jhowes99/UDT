@@ -19,14 +19,26 @@ docker compose up -d
 Invoke-RestMethod http://127.0.0.1:18088/StatusPing   # state: RUNNING
 ```
 
-## Load a package
+## API key
+
+`dcstudio sandbox verify` reads the key from `secrets/gateway-api-token`. 8.3 creates keys only in the web page, and a new key gets HTTP 403 until the gateway allows it:
+
+1. Platform > Security > API Keys > Create API Key, Basic Token. Untick "Require secure connections", because the sandbox is HTTP on loopback. Save the key it shows once to `secrets/gateway-api-token`.
+2. A key cannot hold `Authenticated/Roles/Administrator`, which is what the gateway's read and write permissions ask for. On this sandbox the fix was made in the config files under `data/config/resources/core/ignition/`, then a restart: add `StudioApi` under `Authenticated` in `security-levels/config.json`, give the key `Authenticated/StudioApi` in `api-token/<key>/config.json`, and add `Authenticated/StudioApi` to `readPermissions` and `writePermissions` in `security-properties/config.json`. The same settings should exist in the web page, but that route was not tried.
+
+These steps are for the sandbox only. They are not a production setting.
+
+## Verify a package
 
 ```powershell
 python -m dcstudio.cli package build examples\ups-synthetic\site.json --udts examples\ups-synthetic\udts.json --out work\pkg
-.\sandbox\Install-PackageFiles.ps1 -PackageDir work\pkg
+.\sandbox\Reset-SandboxTags.ps1
+python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
 ```
 
-This replaces the sandbox `[default]` provider and restarts the sandbox container. It refuses any other container.
+`Reset-SandboxTags.ps1` empties the sandbox `[default]` provider and restarts the sandbox container. `sandbox verify` imports through the Gateway API and compares the export with the package.
+
+`Install-PackageFiles.ps1 -PackageDir work\pkg` is the other route: it writes the files straight into the provider folders and restarts. It gives the same export. Both scripts refuse any container other than the sandbox's.
 
 ## Wipe
 

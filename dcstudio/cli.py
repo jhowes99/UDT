@@ -1,4 +1,5 @@
-"""Command line for the engineering studio. Nothing here contacts a gateway.
+"""Command line for the engineering studio. Only `sandbox verify` contacts a
+gateway, and only one on this machine.
 
     dcstudio types    path\\to\\udts.json
     dcstudio match    path\\to\\udts.json
@@ -16,6 +17,7 @@
     dcstudio cache restore work\\cache
     dcstudio plan create package-folder --current-udts gw-udts.json --current-tags gw-tags.json --out plan.json
     dcstudio plan check  plan.json --current-udts gw-udts.json --current-tags gw-tags.json [--approval approval.json]
+    dcstudio sandbox verify package-folder [--url http://127.0.0.1:18088] [--out report.json]
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from dcstudio.cache import Cache
 from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
 from dcstudio.faceplate import check_faceplate, load_faceplates, preview
+from dcstudio.gateway import GatewayError, SandboxGateway, verify_in_sandbox
 from dcstudio.ignition import effective_node, export_node, index_types, inheritance_cycles, load_document, members_of, missing_type_refs
 from dcstudio.instances import instance_document
 from dcstudio.match import match_type
@@ -42,6 +45,7 @@ from dcstudio.validation import Issue, blocks_production, summary, validate_type
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "library" / "equipment"
 FACEPLATES = ROOT / "library" / "faceplates"
+SANDBOX_TOKEN = ROOT / "sandbox" / "secrets" / "gateway-api-token"
 
 
 def _print(payload: Any) -> None:
@@ -77,7 +81,7 @@ def _faceplate_issues(plan: SitePlan, types: dict, definitions: list[EquipmentDe
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="dcstudio", description="Engineering studio for Ignition UDTs. No gateway is contacted.")
+    parser = argparse.ArgumentParser(prog="dcstudio", description="Engineering studio for Ignition UDTs. Only `sandbox verify` contacts a gateway.")
     parser.add_argument("--library", type=Path, default=LIBRARY)
     parser.add_argument("--faceplates", type=Path, default=FACEPLATES)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -158,11 +162,24 @@ def main(argv: list[str] | None = None) -> int:
         cmd.add_argument("--current-udts", type=Path, required=True)
         cmd.add_argument("--current-tags", type=Path, required=True)
 
+    sandbox_cmd = sub.add_parser("sandbox", help="Import a package into the local sandbox gateway and compare.")
+    sandbox_sub = sandbox_cmd.add_subparsers(dest="sandbox_command", required=True)
+    sandbox_verify = sandbox_sub.add_parser("verify")
+    sandbox_verify.add_argument("package", type=Path)
+    sandbox_verify.add_argument("--url", default="http://127.0.0.1:18088")
+    sandbox_verify.add_argument("--token-file", type=Path, default=SANDBOX_TOKEN)
+    sandbox_verify.add_argument("--provider", default="default")
+    sandbox_verify.add_argument("--checked-at", default="")
+    sandbox_verify.add_argument("--out", type=Path)
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
     except CentralError as exc:
         print(f"error: Central: {exc}", file=sys.stderr)
+        return 2
+    except GatewayError as exc:
+        print(f"error: sandbox: {exc}", file=sys.stderr)
         return 2
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -170,6 +187,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "sandbox":
+        token = args.token_file.read_text(encoding="utf-8").strip()
+        report = verify_in_sandbox(args.package, SandboxGateway(args.url, token), args.provider, args.checked_at)
+        if args.out:
+            args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        _print(report)
+        return 0 if report["passed"] else 1
+
     if args.command == "central":
         adapter = MockCentralAdapter(args.mock)
         result = pull(adapter, args.resource_type)

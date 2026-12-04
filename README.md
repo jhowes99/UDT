@@ -76,10 +76,19 @@ python -m dcstudio.cli plan check work\plan.json --current-udts gw-udts.json --c
 
 **The cache** is `cache.json` in a folder. A sync writes a temp file and swaps it in, so an interrupted sync leaves the last good file, and the next open reports the recovery. Each sync keeps the previous file as a snapshot (the newest three), and `restore` puts the newest back. Records carry source system, version, schema version, checksum, sync time, expiry, approval, and dependencies. `status` flags stale, checksum-mismatch, local-change, conflict, removed-upstream, and mock records. An approved local change is never overwritten by `keep-local`. If upstream moved, both versions are kept and the record is a conflict. A full refresh marks records missing upstream and does not delete them.
 
-**Plans** compare a package with a tag export taken from the target gateway by hand. The tool does not connect to a gateway. Each type and instance is `create`, `update`, `preserve`, `remove_proposed`, `conflict`, or `blocked`, with a risk level. Creates and updates are `unverified` until a sandbox import is recorded. Nothing is removed automatically. An instance whose type would change is a conflict. A package that fails `verify` or is not production ready blocks the plan. The plan id covers the plan and a checksum of the gateway export. `plan check` refuses a plan that was edited, an approval for a different plan, and drift in the gateway export. There is no apply step.
+**Plans** compare a package with a tag export taken from the target gateway by hand. Plans do not connect to a gateway. Each type and instance is `create`, `update`, `preserve`, `remove_proposed`, `conflict`, or `blocked`, with a risk level. Creates and updates are `unverified` until a sandbox import is recorded. Nothing is removed automatically. An instance whose type would change is a conflict. A package that fails `verify` or is not production ready blocks the plan. The plan id covers the plan and a checksum of the gateway export. `plan check` refuses a plan that was edited, an approval for a different plan, and drift in the gateway export. There is no apply step.
+
+## Sandbox verification
+
+```text
+.\sandbox\Reset-SandboxTags.ps1
+python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
+```
+
+`sandbox verify` imports a package into the Docker gateway in `sandbox/` and reads it back. It only talks to `127.0.0.1`, `localhost`, or `::1`. It refuses a provider that already holds tags, because `Abort` skips existing tags one at a time and leftovers would hide failures. It imports `udts.json`, then `tags.json`, both with `Abort`, and fails on any import failure even though the gateway answers HTTP 200. Then it exports the provider and compares it with the package. Instance members the package does not override come back as bare name and type, and are not differences. A pass is labeled sandbox-only. It does not change the package, approve it, or make it production ready. See `sandbox/README.md` for setup and the API key.
 
 ## What this slice does not do
 
-No gateway import has been run. A document round-trip is not Ignition behavior. No Perspective view is generated. There is no live Central adapter, no Edge capability check against a real gateway, no topology editor, and no apply or rollback command.
+The synthetic UPS package has been imported into an 8.3.6 sandbox and read back without differences. No real site package has been. Tag values, OPC connections, alarms, and history were not exercised. No Perspective view is generated. There is no live Central adapter, no Edge capability check against a real gateway, no topology editor, and no apply or rollback command.
 
 The example block `07-MES-04-01` is a generator cache with a UPS, a battery cabinet, and a string, and no points. The test reads it when the file is on disk. It is not a production UDT.

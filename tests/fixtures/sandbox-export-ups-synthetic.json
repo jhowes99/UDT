@@ -1,0 +1,126 @@
+{
+  "name": "",
+  "tagType": "Provider",
+  "tags": [
+    {
+      "name": "_types_",
+      "tagType": "Folder",
+      "tags": [
+        {
+          "name": "UPS",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "documentation": "Synthetic example. Not taken from a manufacturer register map.",
+              "name": "UPS_Standard",
+              "parameters": {
+                "opcDevice": {
+                  "dataType": "String",
+                  "value": ""
+                },
+                "opcServer": {
+                  "dataType": "String",
+                  "value": "Ignition OPC UA Server"
+                }
+              },
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "dataType": "Float4",
+                  "engHigh": 100.0,
+                  "engUnit": "%",
+                  "name": "LoadPercent",
+                  "opcItemPath": "ns\u003d1;s\u003d[{opcDevice}]LoadPercent",
+                  "opcServer": {
+                    "bindType": "parameter",
+                    "binding": "{opcServer}"
+                  },
+                  "readOnly": true,
+                  "tagType": "AtomicTag",
+                  "valueSource": "opc"
+                },
+                {
+                  "dataType": "Float4",
+                  "engUnit": "V",
+                  "name": "InputVoltage",
+                  "opcItemPath": "ns\u003d1;s\u003d[{opcDevice}]InputVoltage",
+                  "opcServer": {
+                    "bindType": "parameter",
+                    "binding": "{opcServer}"
+                  },
+                  "readOnly": true,
+                  "tagType": "AtomicTag",
+                  "valueSource": "opc"
+                }
+              ],
+              "typeId": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electrical",
+      "tagType": "Folder",
+      "tags": [
+        {
+          "name": "UPS",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "UPS_A1",
+              "parameters": {
+                "opcDevice": {
+                  "dataType": "String",
+                  "value": "SYN_UPS_A1"
+                },
+                "opcServer": {
+                  "dataType": "String",
+                  "value": "Ignition OPC UA Server"
+                }
+              },
+              "tagType": "UdtInstance",
+              "tags": [
+                {
+                  "name": "InputVoltage",
+                  "tagType": "AtomicTag"
+                },
+                {
+                  "name": "LoadPercent",
+                  "tagType": "AtomicTag"
+                }
+              ],
+              "typeId": "UPS/UPS_Standard"
+            },
+            {
+              "name": "UPS_A2",
+              "parameters": {
+                "opcDevice": {
+                  "dataType": "String",
+                  "value": "SYN_UPS_A2"
+                },
+                "opcServer": {
+                  "dataType": "String",
+                  "value": "Ignition OPC UA Server"
+                }
+              },
+              "tagType": "UdtInstance",
+              "tags": [
+                {
+                  "engHigh": 110.0,
+                  "name": "LoadPercent",
+                  "tagType": "AtomicTag"
+                },
+                {
+                  "name": "InputVoltage",
+                  "tagType": "AtomicTag"
+                }
+              ],
+              "typeId": "UPS/UPS_Standard"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
