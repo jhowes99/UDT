@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
@@ -28,6 +29,8 @@ class IgnitionNode:
         return str(value)
 
 
+PARAMETER_TEXT = re.compile(r"(?<!\{)\{[A-Za-z_][A-Za-z0-9_]*(?:[+\-][0-9]+)?(?:\|[^{}]*)?\}(?!\})")
+BOUND_PROPERTIES = ("opcItemPath", "sourceTagPath", "opcServer")
 DEFAULT_DATA_TYPE = "Int4"
 DEFAULT_VALUE_SOURCE = "memory"
 
@@ -308,4 +311,23 @@ def _merge(parent: IgnitionNode, child: IgnitionNode) -> IgnitionNode:
 def _text(value: Any) -> str | None:
     if value is None:
         return None
-    return str(value)
+    return str(binding_text(value))
+
+
+def binding_text(value: Any) -> Any:
+    """The text of a parameter binding, or the value unchanged."""
+    if isinstance(value, dict) and value.get("bindType") == "parameter" and isinstance(value.get("binding"), str):
+        return value["binding"]
+    return value
+
+
+def bind_parameters(value: Any) -> Any:
+    """Text with a {Parameter} becomes a parameter binding.
+
+    A UDT member property only substitutes parameters through a binding. Plain
+    text is kept literally, so the sandbox reads Bad_NodeIdUnknown for
+    ns=1;s=[{DeviceName}]... written as plain text.
+    """
+    if isinstance(value, str) and PARAMETER_TEXT.search(value.replace("{{", "").replace("}}", "")):
+        return {"bindType": "parameter", "binding": value}
+    return value

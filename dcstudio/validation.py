@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from dcstudio.ignition import IgnitionNode, inheritance_cycles, members_of, missing_type_refs, parameter_keys
+from dcstudio.ignition import BOUND_PROPERTIES, IgnitionNode, inheritance_cycles, members_of, missing_type_refs, parameter_keys
 
 INFO = "info"
 WARNING = "warning"
@@ -144,6 +144,13 @@ def _check_type(type_id: str, node: IgnitionNode, types: dict[str, IgnitionNode]
             issues.append(Issue(ERROR, "value-source", f"Unknown value source {member.value_source!r}.", where))
         if member.value_source == "opc" and not member.opc_item_path:
             issues.append(Issue(WARNING, "opc-path-missing", "OPC member has no opcItemPath. It stays unresolved.", where))
+        plain = [key for key in BOUND_PROPERTIES if isinstance(props.get(key), str) and parameter_refs(props[key])]
+        if plain:
+            issues.append(Issue(
+                ERROR, "parameter-not-bound",
+                f"{', '.join(plain)} uses a {{parameter}} as plain text. Ignition only fills parameters in through a parameter binding, so every instance reads the literal text and gets Bad quality.",
+                where,
+            ))
         undeclared = sorted(parameter_refs(props) - declared)
         if undeclared:
             issues.append(

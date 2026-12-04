@@ -1,0 +1,342 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.electrical.ups",
+  "version": "1.0.0",
+  "name": "UPS (UPS)",
+  "family": "electrical",
+  "equipmentType": "ups",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.voltagel1",
+      "name": "Input/VoltageL1",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.voltagel2",
+      "name": "Input/VoltageL2",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.voltagel3",
+      "name": "Input/VoltageL3",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.frequency",
+      "name": "Input/Frequency",
+      "dataType": "Float4",
+      "unit": "Hz",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.currentl1",
+      "name": "Input/CurrentL1",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.currentl2",
+      "name": "Input/CurrentL2",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "input.currentl3",
+      "name": "Input/CurrentL3",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.voltagel1",
+      "name": "Output/VoltageL1",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.voltagel2",
+      "name": "Output/VoltageL2",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.voltagel3",
+      "name": "Output/VoltageL3",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.currentl1",
+      "name": "Output/CurrentL1",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.currentl2",
+      "name": "Output/CurrentL2",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.currentl3",
+      "name": "Output/CurrentL3",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.frequency",
+      "name": "Output/Frequency",
+      "dataType": "Float4",
+      "unit": "Hz",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.powerkw",
+      "name": "Output/PowerKW",
+      "dataType": "Float4",
+      "unit": "kW",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.apparentpowerkva",
+      "name": "Output/ApparentPowerKVA",
+      "dataType": "Float4",
+      "unit": "kVA",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "output.loadpercent",
+      "name": "Output/LoadPercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.voltage",
+      "name": "Battery/Voltage",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.current",
+      "name": "Battery/Current",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.chargepercent",
+      "name": "Battery/ChargePercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.runtimeminutes",
+      "name": "Battery/RuntimeMinutes",
+      "dataType": "Float4",
+      "unit": "min",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.temperature",
+      "name": "Battery/Temperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "battery.secondsonbattery",
+      "name": "Battery/SecondsOnBattery",
+      "dataType": "Int4",
+      "unit": "s",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.onbattery",
+      "name": "Status/OnBattery",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.onbypass",
+      "name": "Status/OnBypass",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.batterylow",
+      "name": "Status/BatteryLow",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.replacebattery",
+      "name": "Status/ReplaceBattery",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.alarmcount",
+      "name": "Status/AlarmCount",
+      "dataType": "Int4",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

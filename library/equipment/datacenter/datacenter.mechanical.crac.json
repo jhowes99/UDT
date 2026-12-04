@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.mechanical.crac",
+  "version": "1.0.0",
+  "name": "CRAC (computer room air conditioner)",
+  "family": "mechanical",
+  "equipmentType": "crac",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.uniton",
+      "name": "Status/UnitOn",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.alarm",
+      "name": "Status/Alarm",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.compressorrunning",
+      "name": "Status/CompressorRunning",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.highheadpressure",
+      "name": "Status/HighHeadPressure",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "air.supplytemperature",
+      "name": "Air/SupplyTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "air.returntemperature",
+      "name": "Air/ReturnTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "air.supplysetpoint",
+      "name": "Air/SupplySetpoint",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "air.returnhumidity",
+      "name": "Air/ReturnHumidity",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "fan.speedpercent",
+      "name": "Fan/SpeedPercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "compressor.capacitypercent",
+      "name": "Compressor/CapacityPercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

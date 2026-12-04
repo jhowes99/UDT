@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.mechanical.chiller",
+  "version": "1.0.0",
+  "name": "Chiller (chiller)",
+  "family": "mechanical",
+  "equipmentType": "chiller",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.running",
+      "name": "Status/Running",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.alarm",
+      "name": "Status/Alarm",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.enabled",
+      "name": "Status/Enabled",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "chilledwater.supplytemperature",
+      "name": "ChilledWater/SupplyTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "chilledwater.returntemperature",
+      "name": "ChilledWater/ReturnTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "chilledwater.setpoint",
+      "name": "ChilledWater/Setpoint",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "condenser.enteringtemperature",
+      "name": "Condenser/EnteringTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "condenser.leavingtemperature",
+      "name": "Condenser/LeavingTemperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "capacity.loadpercent",
+      "name": "Capacity/LoadPercent",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "power.activekw",
+      "name": "Power/ActiveKW",
+      "dataType": "Float4",
+      "unit": "kW",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

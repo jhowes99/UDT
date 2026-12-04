@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.electrical.ats",
+  "version": "1.0.0",
+  "name": "ATS (automatic transfer switch)",
+  "family": "electrical",
+  "equipmentType": "ats",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "source1.available",
+      "name": "Source1/Available",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source2.available",
+      "name": "Source2/Available",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.onsource1",
+      "name": "Status/OnSource1",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.onsource2",
+      "name": "Status/OnSource2",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.intest",
+      "name": "Status/InTest",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.transferinhibit",
+      "name": "Status/TransferInhibit",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source1.voltagel1",
+      "name": "Source1/VoltageL1",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source1.voltagel2",
+      "name": "Source1/VoltageL2",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source1.voltagel3",
+      "name": "Source1/VoltageL3",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source2.voltagel1",
+      "name": "Source2/VoltageL1",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source2.voltagel2",
+      "name": "Source2/VoltageL2",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "source2.voltagel3",
+      "name": "Source2/VoltageL3",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "load.frequency",
+      "name": "Load/Frequency",
+      "dataType": "Float4",
+      "unit": "Hz",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.transfercount",
+      "name": "Status/TransferCount",
+      "dataType": "Int4",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

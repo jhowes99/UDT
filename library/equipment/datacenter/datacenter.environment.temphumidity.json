@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.environment.temphumidity",
+  "version": "1.0.0",
+  "name": "TempHumidity (temperature and humidity sensor)",
+  "family": "environment",
+  "equipmentType": "temphumidity",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "temperature",
+      "name": "Temperature",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "humidity",
+      "name": "Humidity",
+      "dataType": "Float4",
+      "unit": "%",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "dewpoint",
+      "name": "DewPoint",
+      "dataType": "Float4",
+      "unit": "°C",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

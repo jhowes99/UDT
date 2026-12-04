@@ -36,12 +36,12 @@ class SandboxGateway:
         self._timeout = timeout
         self._opener = opener
 
-    def _request(self, method: str, path: str, query: dict[str, str] | None = None, body: bytes | None = None) -> bytes:
+    def _request(self, method: str, path: str, query: dict[str, str] | None = None, body: bytes | None = None, content_type: str = "application/octet-stream") -> bytes:
         target = self.url + path + ("?" + urlencode(query) if query else "")
         request = urllib.request.Request(target, data=body, method=method)
         request.add_header("X-Ignition-API-Token", self._token)
         if body is not None:
-            request.add_header("Content-Type", "application/octet-stream")
+            request.add_header("Content-Type", content_type)
         try:
             with self._opener(request, timeout=self._timeout) as response:
                 return response.read()
@@ -55,8 +55,21 @@ class SandboxGateway:
         body = json.loads(self._request("GET", "/StatusPing"))
         return str(body.get("state", "")) if isinstance(body, dict) else ""
 
+    def renew_trial(self) -> str:
+        """Start a new 2-hour trial when the sandbox's has run out. An expired trial stops device reads and scripts."""
+        trial = json.loads(self._request("GET", "/data/api/v1/trial"))
+        if trial.get("licenseMode") != "Trial" or not trial.get("expired"):
+            return ""
+        self._request("POST", "/data/api/v1/trial", body=b"{}", content_type="application/json")
+        return " The sandbox trial had run out and was restarted."
+
     def export_tags(self, provider: str) -> dict[str, Any]:
         return json.loads(self._request("GET", "/data/api/v1/tags/export", {"provider": provider, "type": "json"}))
+
+    def providers(self) -> list[str]:
+        body = json.loads(self._request("GET", "/data/api/v1/resources/names/ignition/tag-provider"))
+        items = body.get("items", body) if isinstance(body, dict) else body
+        return [str(item.get("name") if isinstance(item, dict) else item) for item in items or []]
 
     def import_tags(self, provider: str, data: bytes, collision_policy: str = "Abort") -> dict[str, Any]:
         query = {"provider": provider, "type": "json", "collisionPolicy": collision_policy}
@@ -68,7 +81,8 @@ def provider_is_empty(export: dict[str, Any]) -> bool:
 
 
 def _is_stub(node: dict[str, Any]) -> bool:
-    return set(node) <= {"name", "tagType"}
+    """A placeholder the gateway lists for an inherited member, or a folder of only those."""
+    return set(node) <= {"name", "tagType", "tags"} and all(_is_stub(child) for child in node.get("tags") or [])
 
 
 def _compare(expected: dict[str, Any], actual: dict[str, Any], path: str, in_instance: bool, out: list[dict[str, Any]]) -> None:

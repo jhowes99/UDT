@@ -27,10 +27,12 @@
               "tags": [
                 {
                   "dataType": "Float4",
-                  "engHigh": 100.0,
-                  "engUnit": "%",
-                  "name": "LoadPercent",
-                  "opcItemPath": "ns\u003d1;s\u003d[{opcDevice}]LoadPercent",
+                  "engUnit": "V",
+                  "name": "InputVoltage",
+                  "opcItemPath": {
+                    "bindType": "parameter",
+                    "binding": "ns=1;s=[{opcDevice}]InputVoltage"
+                  },
                   "opcServer": {
                     "bindType": "parameter",
                     "binding": "{opcServer}"
@@ -41,9 +43,13 @@
                 },
                 {
                   "dataType": "Float4",
-                  "engUnit": "V",
-                  "name": "InputVoltage",
-                  "opcItemPath": "ns\u003d1;s\u003d[{opcDevice}]InputVoltage",
+                  "engHigh": 100.0,
+                  "engUnit": "%",
+                  "name": "LoadPercent",
+                  "opcItemPath": {
+                    "bindType": "parameter",
+                    "binding": "ns=1;s=[{opcDevice}]LoadPercent"
+                  },
                   "opcServer": {
                     "bindType": "parameter",
                     "binding": "{opcServer}"
@@ -82,11 +88,11 @@
               "tagType": "UdtInstance",
               "tags": [
                 {
-                  "name": "InputVoltage",
+                  "name": "LoadPercent",
                   "tagType": "AtomicTag"
                 },
                 {
-                  "name": "LoadPercent",
+                  "name": "InputVoltage",
                   "tagType": "AtomicTag"
                 }
               ],
@@ -107,12 +113,12 @@
               "tagType": "UdtInstance",
               "tags": [
                 {
-                  "engHigh": 110.0,
-                  "name": "LoadPercent",
+                  "name": "InputVoltage",
                   "tagType": "AtomicTag"
                 },
                 {
-                  "name": "InputVoltage",
+                  "engHigh": 110.0,
+                  "name": "LoadPercent",
                   "tagType": "AtomicTag"
                 }
               ],

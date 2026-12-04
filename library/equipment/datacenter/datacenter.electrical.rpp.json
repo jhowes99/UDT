@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1.0",
+  "id": "datacenter.electrical.rpp",
+  "version": "1.0.0",
+  "name": "RPP (remote power panel)",
+  "family": "electrical",
+  "equipmentType": "rpp",
+  "parentId": null,
+  "approvalStatus": "draft",
+  "parameters": {
+    "DeviceName": {
+      "type": "string",
+      "required": false
+    },
+    "Site": {
+      "type": "string",
+      "required": false
+    },
+    "Building": {
+      "type": "string",
+      "required": false
+    },
+    "Room": {
+      "type": "string",
+      "required": false
+    },
+    "AssetTag": {
+      "type": "string",
+      "required": false
+    }
+  },
+  "points": [
+    {
+      "id": "commok",
+      "name": "CommOK",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "alarmsummary",
+      "name": "AlarmSummary",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.manufacturer",
+      "name": "Info/Manufacturer",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.model",
+      "name": "Info/Model",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.serialnumber",
+      "name": "Info/SerialNumber",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "info.firmware",
+      "name": "Info/Firmware",
+      "dataType": "String",
+      "unit": "",
+      "access": "read",
+      "required": false,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.voltagel1",
+      "name": "Main/VoltageL1",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.voltagel2",
+      "name": "Main/VoltageL2",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.voltagel3",
+      "name": "Main/VoltageL3",
+      "dataType": "Float4",
+      "unit": "V",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.currentl1",
+      "name": "Main/CurrentL1",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.currentl2",
+      "name": "Main/CurrentL2",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.currentl3",
+      "name": "Main/CurrentL3",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.neutralcurrent",
+      "name": "Main/NeutralCurrent",
+      "dataType": "Float4",
+      "unit": "A",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.activekw",
+      "name": "Main/ActiveKW",
+      "dataType": "Float4",
+      "unit": "kW",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.energykwh",
+      "name": "Main/EnergyKWh",
+      "dataType": "Float8",
+      "unit": "kWh",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "main.breakerclosed",
+      "name": "Main/BreakerClosed",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.branchalarm",
+      "name": "Status/BranchAlarm",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    },
+    {
+      "id": "status.groundfault",
+      "name": "Status/GroundFault",
+      "dataType": "Boolean",
+      "unit": "",
+      "access": "read",
+      "required": true,
+      "mappingRequired": false
+    }
+  ],
+  "approvedMappings": [],
+  "approvedExtensionNames": []
+}

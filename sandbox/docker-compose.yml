@@ -20,6 +20,14 @@ services:
       -n dcstudio-sandbox
       -m 2048
 
+  # Read-only Modbus TCP device that serves DEMONSTRATION values from
+  # work/sim/modbus-registers.json. Only the sandbox can reach it: no host port.
+  sim-modbus:
+    profiles: ["sim"]
+    build: ../sim/modbus
+    volumes:
+      - ../work/sim:/data:ro
+
 secrets:
   gateway-admin-password:
     file: secrets/gateway-admin-password

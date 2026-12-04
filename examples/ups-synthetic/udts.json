@@ -22,7 +22,7 @@
               "dataType": "Float4",
               "valueSource": "opc",
               "opcServer": {"bindType": "parameter", "binding": "{opcServer}"},
-              "opcItemPath": "ns=1;s=[{opcDevice}]InputVoltage",
+              "opcItemPath": {"bindType": "parameter", "binding": "ns=1;s=[{opcDevice}]InputVoltage"},
               "engUnit": "V",
               "readOnly": true
             },
@@ -32,7 +32,7 @@
               "dataType": "Float4",
               "valueSource": "opc",
               "opcServer": {"bindType": "parameter", "binding": "{opcServer}"},
-              "opcItemPath": "ns=1;s=[{opcDevice}]LoadPercent",
+              "opcItemPath": {"bindType": "parameter", "binding": "ns=1;s=[{opcDevice}]LoadPercent"},
               "engUnit": "%",
               "engHigh": 100,
               "readOnly": true

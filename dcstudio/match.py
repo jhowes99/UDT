@@ -168,7 +168,7 @@ def _align_points(
 
 def _extra_members(members: list[Member], definition: EquipmentDefinition) -> list[Member]:
     names = {point.name for point in definition.points}
-    return [member for member in members if member.path.split("/")[-1] not in names]
+    return [member for member in members if member.path not in names and member.path.split("/")[-1] not in names]
 
 
 def _split_extensions(extras: list[Member], definition: EquipmentDefinition) -> tuple[list[Member], list[Member]]:
@@ -178,12 +178,21 @@ def _split_extensions(extras: list[Member], definition: EquipmentDefinition) -> 
     return approved, unexpected
 
 
+PROTOCOL_PARAMETERS = {"OPCServer", "MqttProvider", "SpGroup", "SpEdgeNode", "SpDevice"}
+
+
+def _is_protocol_parameter(key: str) -> bool:
+    """How a UDT connects (driver, addresses, Sparkplug ids) is not part of what the equipment is."""
+
+    return key in PROTOCOL_PARAMETERS or key.startswith(("Addr_", "Obj_", "Oid_"))
+
+
 def _parameter_difference(node: IgnitionNode, definition: EquipmentDefinition) -> list[str]:
     incoming = parameter_keys(node)
     expected = definition.parameters
     reasons: list[str] = []
     missing = [key for key in expected if key not in incoming]
-    extra = [key for key in incoming if key not in expected]
+    extra = [key for key in incoming if key not in expected and not _is_protocol_parameter(key)]
     if missing:
         reasons.append("Missing parameters: " + ", ".join(missing) + ".")
     if extra:

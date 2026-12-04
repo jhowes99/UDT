@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>UDT Studio</title>
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
   :root {
     --line: #d0d5dd; --soft: #eaecf0; --muted: #5b6472; --bg: #f6f7f9; --panel: #fff; --text: #101828;
@@ -10,7 +11,75 @@
     --ok: #067647; --ok-bg: #ecfdf3; --mono: Consolas, "Cascadia Mono", monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) 180px; }
+  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) 180px; }
+  button.menu { font-size: 18px; line-height: 1; padding: 3px 9px; }
+  .dropdown { position: relative; }
+  .dropdown summary { list-style: none; }
+  .dropdown summary::-webkit-details-marker { display: none; }
+  .btn { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; white-space: nowrap; user-select: none; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .menuList { position: absolute; right: 0; top: calc(100% + 4px); width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; z-index: 20; }
+  .menuList button { display: block; width: 100%; text-align: left; border: 0; padding: 6px 8px; white-space: normal; }
+  .menuList button:hover { background: var(--accent-bg); }
+  .menuList button span { display: block; color: var(--muted); font-size: 12px; }
+  .menuList .hint { border-top: 1px solid var(--soft); margin-top: 4px; padding: 6px 8px 2px; color: var(--muted); font-size: 12px; }
+  #saved { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  dialog.small { width: min(560px, 94vw); }
+  .verdict { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; border: 1px solid var(--soft); }
+  .verdict.good { background: var(--ok-bg); border-color: #abefc6; }
+  .verdict.bad { background: var(--bad-bg); border-color: #fecdca; }
+  .verdict b { font-size: 15px; }
+  .check { border-bottom: 1px solid var(--soft); padding: 8px 0; }
+  .check .head { display: flex; gap: 8px; align-items: center; }
+  .check .head b { flex: 1; }
+  .check details { margin-top: 4px; font-size: 12px; }
+  .detailList { margin: 4px 0 0; padding-left: 18px; max-height: 260px; overflow: auto; }
+  .detailList li { margin: 2px 0; }
+  .check pre { max-height: 220px; }
+  .pill.skipped { background: var(--soft); color: var(--muted); }
+
+  /* Navigation and inheritance */
+  .tree .folder { cursor: pointer; user-select: none; display: flex; gap: 4px; align-items: center; }
+  .tree .folder:hover { color: var(--accent); }
+  .tree .folder .caret { width: 10px; display: inline-block; }
+  .tree .folder .n { margin-left: auto; padding-right: 12px; font-size: 11px; }
+  .tree button .proto { font-size: 10px; color: var(--muted); border: 1px solid var(--soft); border-radius: 3px; padding: 0 3px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 12px 0; font-size: 12px; }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.current { background: var(--accent-bg); border-color: #b2ccff; color: var(--accent); font-weight: 600; cursor: default; }
+  .crumbs .sep { color: var(--muted); }
+  .doc { padding: 4px 12px 2px; color: var(--muted); font-size: 12px; max-width: 980px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 6px 12px; flex-wrap: wrap; }
+  .toolbar label { font-size: 12px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+  tr.inherited td { background: #fafbfc; color: var(--muted); }
+  tr.inherited code { font-family: var(--mono); font-size: 12px; }
+  .from { font-size: 11px; color: var(--muted); }
+  .from a, a.jump { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .from a:hover, a.jump:hover { text-decoration: underline; }
+  .sub.override { color: var(--accent); }
+  .sub.alarmline { color: #8a5a00; }
+  .tree .group { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 8px 6px 2px; border-top: 1px solid var(--line, #d9dee4); margin-top: 4px; }
+  .tree .group:first-of-type { border-top: 0; margin-top: 0; }
+  #params tr.inherited td { background: none; }
+  #params tr.inherited input::placeholder { color: #98a2b3; font-style: italic; }
+  .psrc { font-size: 10px; color: var(--muted); }
+  #paramFilter { width: 100%; margin: 0 0 4px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
+
+  /* Command palette */
+  #palette { width: min(640px, 94vw); margin-top: 12vh; }
+  #palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; font-size: 15px; outline: none; }
+  #paletteList { max-height: 50vh; overflow: auto; padding: 4px; }
+  #paletteList div { padding: 6px 10px; border-radius: 4px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  #paletteList div.on { background: var(--accent-bg); }
+  #paletteList .kind { font-size: 11px; color: var(--muted); width: 64px; flex: none; }
+  #paletteList .label { font-family: var(--mono); font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #paletteList .hint { font-size: 11px; color: var(--muted); }
+  tr.flash td { background: #fff4c2 !important; transition: background .3s; }
+  .kbdhint { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-family: var(--mono); }
+  #menu .tab { border: 0; background: none; color: var(--muted); padding: 4px 8px; border-bottom: 2px solid transparent; border-radius: 0; }
+  #menu .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  #menu .steps, #menu .resources, #menu .legend { padding-left: 0; padding-right: 0; }
   header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
   header h1 { font-size: 15px; margin: 0 6px 0 0; white-space: nowrap; }
   .source { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
@@ -102,6 +171,36 @@
   .issue.clickable:hover { background: var(--bg); }
   tr.flash td { background: var(--accent-bg); }
   .plain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .resources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 12px 10px; }
+  .resources .group { border: 1px solid var(--soft); border-radius: 6px; padding: 8px 10px; }
+  .resources .group b { display: block; margin-bottom: 4px; }
+  .resources a { color: var(--accent); }
+  .resources li { margin-bottom: 4px; }
+  .resources ul { margin: 0; padding-left: 16px; font-size: 12px; }
+  .resources .desc { color: var(--muted); }
+  .issue a { color: var(--accent); font-size: 12px; }
+  @media (max-width: 1100px) { .resources { grid-template-columns: 1fr; } }
+
+  /* Import, library, and document reading */
+  .drop { margin: 4px 12px 8px; padding: 12px 10px; border: 2px dashed var(--line); border-radius: 6px; text-align: center; cursor: pointer; color: var(--muted); font-size: 12px; }
+  .drop b { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  .drop:hover, body.dragging .drop { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  body.dragging::after { content: "Drop to import a UDT export (.json) or read a document (PDF or image)"; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(24, 73, 169, .08); border: 3px dashed var(--accent); color: var(--accent); font-size: 18px; font-weight: 600; pointer-events: none; z-index: 50; }
+  .modeRow { display: flex; gap: 10px; padding: 0 12px 6px; font-size: 12px; color: var(--muted); }
+  .lib { padding: 0 12px 10px; }
+  .lib .group { font-size: 11px; color: var(--muted); margin: 6px 0 2px; text-transform: uppercase; letter-spacing: .04em; }
+  .lib .item { display: flex; gap: 4px; align-items: center; padding: 2px 0; }
+  .lib .item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+  .busy { color: var(--accent); font-size: 12px; padding: 0 12px 6px; }
+  dialog { width: min(1200px, 96vw); max-height: 90vh; border: 1px solid var(--line); border-radius: 8px; padding: 0; }
+  dialog .dhead { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 3; }
+  dialog .dhead h3 { margin: 0; font-size: 15px; flex: 1; }
+  dialog .dbody { padding: 8px 14px 14px; }
+  dialog table th { top: 0; }
+  dialog td.line { font-family: var(--mono); font-size: 11px; color: var(--muted); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  dialog td code { font-family: var(--mono); font-size: 12px; }
+  dialog pre { background: var(--bg); border: 1px solid var(--soft); border-radius: 4px; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+  .warnbox { background: var(--warn-bg); border: 1px solid #fedf89; border-radius: 6px; padding: 8px 10px; margin: 6px 0 10px; font-size: 12px; }
   @media (max-width: 1100px) { .steps { grid-template-columns: 1fr 1fr; } }
 
   footer { display: grid; grid-template-columns: 3fr 2fr; border-top: 1px solid var(--line); min-height: 0; background: var(--panel); }
@@ -119,51 +218,201 @@
     footer { grid-template-columns: 1fr; }
     footer > div { max-height: 40vh; }
   }
+
+  /* Ignition look: gray chrome, banded panel titles, navy top bar, orange for the one main action */
+  :root {
+    --bg: #dfe4ea; --panel: #f3f5f8; --field: #ffffff; --line: #c4ccd5; --soft: #dbe1e8;
+    --text: #1d2733; --muted: #5b6878; --accent: #1f6fb2; --accent-bg: #dcebf8;
+    --nav: #26394b; --nav-2: #31495f; --nav-line: #44607a; --nav-text: #e7eef5; --brand: #f6b324;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand img { display: block; flex: none; border-radius: 50%; }
+  details.fold > summary { list-style: none; cursor: pointer; user-select: none; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: #3d4b5a; padding: 6px 12px; background: linear-gradient(#e9edf2, #dde3ea); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "▸"; width: 10px; }
+  details.fold[open] > summary::before { content: "▾"; }
+  details.fold > summary:hover { color: var(--accent); }
+  details.fold .foldHint { white-space: nowrap; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); margin-left: auto; }
+  details.fold[open] .foldHint { display: none; }
+  details.fold[open] { padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .signoff { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); }
+  #adRows td { vertical-align: middle; }
+  #adRows input[type=text] { width: 100%; min-width: 110px; border: 1px solid var(--line); background: var(--field); }
+  #adRows select { max-width: 340px; }
+  #adRows tr.pending td { background: #fff8e1; }
+  #adRows .pt { font-family: var(--mono); font-size: 12px; }
+  .chType { margin: 10px 0 2px; font-weight: 600; font-family: var(--mono); }
+  .chRow { display: grid; grid-template-columns: 22px minmax(140px, 260px) minmax(0, 1fr); gap: 6px; font-size: 12px; padding: 2px 0; border-bottom: 1px solid var(--soft); }
+  .chRow .sign { font-weight: 700; text-align: center; }
+  .chRow .sign.add { color: var(--ok); } .chRow .sign.del { color: var(--bad); } .chRow .sign.mod { color: var(--warn); }
+  .chRow code { font-family: var(--mono); }
+  .chRow .was { color: var(--bad); text-decoration: line-through; }
+  .chRow .now { color: var(--ok); }
+  #spText { width: 100%; font: 12px/1.35 var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 6px; background: var(--field); }
+  .apGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  #apList tr { cursor: pointer; }
+  #apList tr.on td { background: var(--accent-bg); }
+  #apDetail ul.points { columns: 2; font-family: var(--mono); font-size: 12px; padding-left: 18px; }
+  .plainSteps { padding-left: 20px; }
+  .plainSteps li { margin: 8px 0; }
+  .plainSteps code { font-family: var(--mono); background: var(--field); border: 1px solid var(--soft); padding: 0 4px; border-radius: 3px; }
+  body { background: var(--bg); }
+  header { background: var(--nav); border-bottom: 3px solid var(--brand); color: var(--nav-text); }
+  header h1 { color: #fff; letter-spacing: .02em; }
+  header .muted, #saved, #state { color: #b8c7d6; }
+  header #state.dirty { color: #ffc27a; }
+  header .source { background: var(--nav-2); border-color: var(--nav-line); color: var(--nav-text); }
+  header button, header .btn { background: var(--nav-2); border-color: var(--nav-line); color: var(--nav-text); }
+  header button:hover:not(:disabled), header .btn:hover { background: #3b5671; border-color: #6a87a3; }
+  header button.primary, header .btn.primary { background: var(--brand); border-color: #d99a12; color: #1b1b1b; font-weight: 600; }
+  header button.primary:hover:not(:disabled) { background: #ffc441; border-color: #d99a12; }
+  header kbd, header .kbdhint { color: #a9bccf; border-color: var(--nav-line); }
+  header button.primary kbd { color: #5a3a10; }
+  header .menuList { color: var(--text); }
+  header .menuList button { background: none; color: var(--text); }
+  header .menuList button:hover { background: var(--accent-bg); }
+  header .pill { box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+
+  main { gap: 1px; background: var(--line); }
+  section { background: var(--panel); border-right: 0; }
+  h2 { background: linear-gradient(#e9edf2, #dde3ea); color: #3d4b5a; border-top: 1px solid #fff; border-bottom: 1px solid var(--line); padding: 5px 12px; letter-spacing: .06em; }
+  section > h2:first-child { background: linear-gradient(#e9edf2, #dde3ea); }
+  .path { background: var(--panel); border-bottom: 1px solid var(--line); }
+  th { background: #e6eaef; color: #3d4b5a; border-bottom: 1px solid var(--line); }
+  td { border-bottom-color: #e3e8ee; }
+  #members-table tbody tr:nth-child(even) td { background: #eef1f5; }
+  #members-table tbody tr:hover td { background: #e4edf7; }
+  tr.inherited td, #members-table tbody tr.inherited:nth-child(even) td { background: #e9ecf0; color: #6b7886; }
+  td input[type=text]:focus, td select:focus { background: var(--field); border-color: var(--accent); }
+  input, select, textarea { background: var(--field); }
+  .row input, .row select, #filter, #paramFilter, .toolbar input { border-color: var(--line); background: var(--field); }
+  button { background: #fbfcfd; border-color: var(--line); }
+  button:hover:not(:disabled) { background: #fff; border-color: #8da2b8; }
+  button.primary { background: var(--accent); border-color: #195d96; color: #fff; }
+  button.link { background: none; }
+
+  .tree button { padding-top: 2px; padding-bottom: 2px; }
+  .tree button:hover { background: #e4edf7; }
+  .tree button.active { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+  .tree .folder { color: #3d4b5a; }
+  .tree .folder::before { content: ""; }
+  .tree button .proto { background: #e6eaef; border-color: var(--line); color: #3d4b5a; }
+  .drop { background: #eef1f5; border-color: #aab6c3; }
+  .chip { background: var(--field); }
+  .chip.current { background: var(--accent-bg); border-color: #9cc3e6; }
+  .status { background: var(--field); }
+  .status.ready { background: #e6f4ec; border-color: #a7d7b9; }
+  .status.notready { background: #fbf3e4; border-color: #ecd29c; }
+  .step, .resources .group { background: var(--field); border-color: var(--line); }
+
+  footer { background: var(--panel); border-top: 1px solid var(--line); }
+  footer .bar { background: linear-gradient(#e9edf2, #dde3ea); border-bottom: 1px solid var(--line); }
+  footer .bar h2 { border: 0; background: none; }
+  #native { background: #fbfcfd; }
+  dialog { background: var(--panel); border-color: #9aa8b6; box-shadow: 0 12px 40px rgba(20, 35, 50, .35); }
+  dialog::backdrop { background: rgba(23, 35, 48, .45); }
+  dialog .dhead { background: var(--nav); color: #fff; border-bottom: 3px solid var(--brand); }
+  dialog .dhead button { background: var(--nav-2); color: var(--nav-text); border-color: var(--nav-line); }
+  dialog .dhead .muted, dialog .dhead label, dialog .dhead select { color: var(--nav-text); }
+  dialog .dhead select { background: var(--nav-2); border: 1px solid var(--nav-line); }
+  #menu .tab { color: #b8c7d6; }
+  #menu .tab.active { color: #fff; border-bottom-color: var(--brand); }
+  #palette { background: var(--field); }
+  #paletteList div.on { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--brand); }
 </style>
 </head>
 <body>
 <header>
-  <h1>UDT Studio</h1>
+  <button id="menuBtn" class="menu" title="How it works, and data center resources" aria-label="Menu">&#9776;</button>
+  <h1 class="brand"><img src="/logo.png" alt="" width="28" height="28">UDT Studio</h1>
   <span class="source" id="source"></span>
   <span id="state" class="muted"></span>
   <span id="totals"></span>
+  <span id="saved"></span>
   <span class="spacer"></span>
+  <button id="paletteBtn" title="Jump to a UDT or run a command (Ctrl+K)">Go to <span class="kbdhint">Ctrl+K</span></button>
+  <button id="importBtn" title="Import a UDT export (.json) or gateway backup (.gwbk), or read a PDF, scan, or screenshot with OCR. You can also drag files onto the page.">Import files</button>
+  <input type="file" id="fileInput" multiple hidden accept=".json,.gwbk,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp">
   <button id="undo" title="Undo (Ctrl+Z)">Undo<kbd>Ctrl+Z</kbd></button>
   <button id="redo" title="Redo (Ctrl+Y)">Redo<kbd>Ctrl+Y</kbd></button>
-  <button id="save" class="primary" title="Save working copy (Ctrl+S)">Save working copy<kbd>Ctrl+S</kbd></button>
+  <button id="changesBtn" title="See what you changed, member by member, and commit it to the repository">Changes</button>
+  <button id="save" title="Save the working copy now (Ctrl+S). Unsaved edits are also saved automatically.">Save<kbd>Ctrl+S</kbd></button>
+  <details class="dropdown" id="exportMenu">
+    <summary class="btn" title="Download Ignition JSON to import in the Designer">Export</summary>
+    <div class="menuList">
+      <button id="exportType"><b>This UDT</b><span>The selected UDT, plus the parent and nested UDTs it needs</span></button>
+      <button id="exportAll"><b>Everything</b><span>Every UDT in the list, as one file</span></button>
+      <div class="hint">In the Designer: Tag Browser, UDT Definitions, right-click, Import Tags, then pick the file.</div>
+    </div>
+  </details>
+  <button id="buildBtn" class="primary" title="Check the UDTs against every rule, prove them in the sandbox gateway, and write files ready for the Designer">Verify &amp; build</button>
 </header>
-<div class="note">Offline editor for a Designer tag export of <code>_types_</code>. It never talks to a gateway, and the source export is never overwritten. Gateway behavior is checked per package with <code>dcstudio sandbox verify</code>.</div>
-<details class="guide" id="guide" open>
-  <summary>How this works</summary>
-  <div class="steps">
-    <div class="step"><b>1. Pick a UDT definition</b>A UDT is a reusable template for one kind of equipment, such as a UPS. The list on the left is every template in the file.</div>
-    <div class="step"><b>2. Check its members</b>Members are the tags every copy of the template gets. Each row says what kind of value it holds and where the value comes from. Hover a column name for help.</div>
-    <div class="step"><b>3. Fix what is flagged</b>The Validation panel explains each problem, why it matters, and how to fix it. Click a problem to jump to its row.</div>
-    <div class="step"><b>4. Save, then test</b>Save writes a working copy. Then build a package and import it into the test gateway: <code>dcstudio package build</code> and <code>dcstudio sandbox verify</code>.</div>
+<dialog id="menu">
+  <div class="dhead">
+    <h3 class="brand"><img src="/logo.png" alt="" width="24" height="24">UDT Studio</h3>
+    <button class="tab active" data-tab="howto">How it works</button>
+    <button class="tab" data-tab="links">Resources</button>
+    <button id="menuClose">Close</button>
   </div>
-  <div class="legend">
-    <span><span class="pill error">error</span> must be fixed before production</span>
-    <span><span class="pill warning">warning</span> check it, it may be fine</span>
-    <span><span class="pill ok">ok</span> nothing found</span>
-    <span>A clean result here is the studio's check. Only the sandbox import proves what Ignition does.</span>
+  <div class="dbody" id="tab-howto">
+    <div class="steps">
+      <div class="step"><b>1. Bring in UDTs</b>The data center library is already loaded. Import a Designer export or a gateway backup, or pull from a gateway on this PC. PDFs and screenshots are read with OCR so you can pull points out of them.</div>
+      <div class="step"><b>2. Pick a UDT</b>A UDT is a template for one kind of equipment. Children inherit from a parent, so UPS_Modbus gets every UPS point and only adds the device addresses.</div>
+      <div class="step"><b>3. Fix what is flagged</b>The Validation panel says what is wrong, why it matters, and how to fix it. Click a problem to jump to its row.</div>
+      <div class="step"><b>4. Verify &amp; build</b>Checks every rule, imports into the sandbox gateway to prove Ignition keeps it unchanged, and writes a file ready for the Designer plus a report. Edits auto-save every 2 minutes. The source file is never overwritten.</div>
+    </div>
+    <div class="legend">
+      <span><span class="pill error">error</span> must be fixed before production</span>
+      <span><span class="pill warning">warning</span> check it, it may be fine</span>
+      <span><span class="pill ok">ok</span> nothing found</span>
+    </div>
+    <div class="legend"><span>Everything runs on this PC. Only Verify &amp; build and Pull talk to a gateway, and only one on this PC. OCR runs in Docker with no network. A clean result here is the studio's check. Only the sandbox import proves what Ignition does.</span></div>
+    <div class="legend"><span><b>Keys:</b> Ctrl+K jump to a UDT or run a command, Up and Down move through the UDT list, Ctrl+S save, Ctrl+Z and Ctrl+Y undo and redo, Ctrl+Enter verify &amp; build.</span></div>
   </div>
-</details>
+  <div class="dbody" id="tab-links" hidden>
+    <div class="resources" id="resources"></div>
+    <div class="legend"><span>Links to Inductive Automation and vendor pages, checked December 2026. Register addresses always come from the manufacturer's own map.</span></div>
+  </div>
+</dialog>
 <main>
   <section>
-    <h2>UDT Definitions</h2>
-    <input id="filter" placeholder="Filter types" spellcheck="false">
+    <details class="fold" id="libFold">
+      <summary title="Open to load other UDT files, drop in documents, or pull from a gateway">Library &amp; import <span class="foldHint">click to open</span></summary>
+      <div class="lib" id="library"></div>
+      <div class="drop" id="drop"><b>Drop files here or click</b>.json UDT export, .gwbk gateway backup<br>PDF, scan, screenshot: read with OCR</div>
+      <div class="modeRow"><button class="link" id="spBtn" title="Build an MQTT UDT from the metrics a device announces in its Sparkplug B birth message">Make an MQTT UDT from a Sparkplug birth message</button></div>
+      <div class="modeRow"><button class="link" id="pullBtn" title="Read the UDT definitions from a gateway running on this PC, such as the sandbox">Pull UDTs from a gateway on this PC</button></div>
+      <div class="modeRow" title="Merge adds new UDTs and skips any that already exist. Replace swaps the whole list. Both can be undone.">
+        <label><input type="radio" name="mode" value="merge" checked> Merge in</label>
+        <label><input type="radio" name="mode" value="replace"> Replace all</label>
+      </div>
+    </details>
+    <div class="busy" id="busy" hidden></div>
+    <h2>UDT definitions</h2>
+    <input id="filter" placeholder="Filter, for example UPS or Modbus" spellcheck="false">
     <div class="tree" id="tree"></div>
   </section>
   <section>
-    <div class="path"><code id="tagPath"></code><span class="spacer"></span><button class="link" id="copyPath">Copy path</button><button class="link" id="copyJson">Copy JSON</button></div>
+    <div class="path"><code id="tagPath"></code></div>
     <div id="status"></div>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="doc" id="typeDoc"></div>
     <div class="pad" id="inherit"></div>
+    <div class="toolbar">
+      <button id="newChild" title="Make a UDT that inherits everything from this one, for example one per OEM model">+ New child UDT</button>
+      <button id="bulkBtn" title="Turn a spreadsheet of devices into Ignition tags made from your UDTs">Make tags from a device list</button>
+      <button id="addrBtn" hidden title="Fill the device addresses from a register map and sign them off">Device addresses</button>
+      <button id="simBtn" hidden title="Check in the sandbox that every address of this UDT reads Good from the Modbus simulator">Prove addresses (simulator)</button>
+      <button id="stdBtn" hidden title="Add the alarms and tag history this kind of equipment should have, from library/standards. You can undo it.">Add standard alarms &amp; history</button>
+      <label title="Show the members this UDT gets from its parents, grayed out"><input type="checkbox" id="showInherited" checked> Show inherited members</label>
+      <input id="memberFilter" placeholder="Filter members" spellcheck="false" size="22">
+    </div>
     <table id="members-table">
       <thead><tr>
         <th title="The member's name inside the UDT. It becomes part of every instance's tag path, for example UPS_A1/InputVoltage.">Name</th>
         <th title="What kind of value the tag holds. Float4 and Float8 are decimal numbers, Int types are whole numbers, Boolean is on or off, String is text.">Data Type</th>
         <th title="Where the value comes from. opc: read from a device. memory: stored in Ignition. expr: calculated from other tags. reference: copies another tag. derived: another tag with a conversion. db: a SQL query.">Value Source</th>
-        <th title="The device address for opc tags. Text in braces, such as {opcDevice}, is a parameter that each instance fills in.">OPC Item Path</th>
+        <th title="The device address for opc tags, or the source tag path for reference tags. Text in braces, such as {DeviceName}, is a parameter that each instance fills in.">Address / Source</th>
         <th title="For memory tags, the starting value. For expr tags, the formula.">Value / Expression</th>
         <th title="The unit shown on screens, such as V or %.">Eng Unit</th>
         <th title="When ticked, nothing can write to this tag from a screen or script. Ignition allows writes from anyone by default.">Read Only</th>
@@ -185,6 +434,7 @@
   <section>
     <h2>Parameters</h2>
     <div class="pad">
+      <input id="paramFilter" placeholder="Filter parameters" spellcheck="false" hidden>
       <table><tbody id="params"></tbody></table>
       <div class="row">
         <input id="paramKey" class="grow" placeholder="Parameter" spellcheck="false">
@@ -197,18 +447,207 @@
     <div class="pad" id="validation"></div>
     <h2>Equipment match</h2>
     <div class="pad" id="match"></div>
+    <div class="pad"><button id="apprBtn" title="See every equipment definition and approve or revoke one, with your name and reason">Review &amp; approve equipment definitions</button></div>
   </section>
 </main>
 <footer>
   <div><div class="bar"><h2>Native JSON for this type</h2><button class="link" id="copyJson2">Copy</button></div><pre id="native"></pre></div>
   <div><div class="bar"><h2>Log</h2></div><div id="log"></div></div>
 </footer>
+<dialog id="palette">
+  <input id="paletteInput" placeholder="Type a UDT name or a command, for example ups modbus or verify" spellcheck="false" autocomplete="off">
+  <div id="paletteList"></div>
+</dialog>
+<dialog id="addrDlg">
+  <div class="dhead"><h3 id="adTitle">Device addresses</h3><button id="adClose">Close</button></div>
+  <div class="dbody">
+    <div class="warnbox" id="adOem" hidden></div>
+    <p class="muted">Each address comes from the manufacturer's register map, MIB, or points list, never from a guess. Read the document here or type the value with the document name. Every address stays <b>not signed off</b> until a person checks it against the document and signs with their name.</p>
+    <div class="row">
+      <button id="adRead">Read a register map (PDF, scan, screenshot)</button>
+      <input type="file" id="adFile" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp" hidden>
+      <label>Source document <input id="adDoc" size="34" spellcheck="false" placeholder="for example Eaton 9PX Modbus map rev C.pdf"></label>
+      <span class="busy" id="adBusy" hidden></span>
+    </div>
+    <table>
+      <thead><tr><th></th><th>Parameter</th><th>Member</th><th>Value</th><th>From the document</th><th>Page</th><th>Status</th></tr></thead>
+      <tbody id="adRows"></tbody>
+    </table>
+    <div class="row"><button id="adSave" class="primary">Save values with their source</button><span class="muted" id="adPending"></span></div>
+    <div class="signoff">
+      <b>Sign off</b>
+      <div class="row">
+        <label>Checked by <input id="adBy" size="24" spellcheck="false" placeholder="your full name"></label>
+        <label>Note <input id="adNote" size="40" spellcheck="false" placeholder="for example compared with map rev C, pages 4 to 7"></label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="adConfirm"> I compared every ticked address against its source document myself.</label>
+        <button id="adSign">Sign off ticked addresses</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="bulkDlg">
+  <div class="dhead"><h3>Make tags from a device list</h3><button id="bkClose">Close</button></div>
+  <div class="dbody">
+    <ol class="plainSteps">
+      <li><b>Get a template.</b> <button id="bkTemplate">Download a template for the selected UDT</button> <span class="muted" id="bkFor"></span></li>
+      <li><b>Fill it in</b> with Excel: one row per device. <code>Name</code> is the tag name, <code>UDT</code> is the UDT it uses, <code>Folder</code> is where it goes. Every other column is a UDT parameter. Leave a cell empty to keep the UDT's default. Save it as <code>.xlsx</code> or <code>.csv</code>.</li>
+      <li><b>Upload it.</b> <button id="bkUpload" class="primary">Choose the filled-in file</button> <label><input type="checkbox" id="bkSandbox" checked> Also prove it in the sandbox gateway</label>
+        <input type="file" id="bkFile" accept=".csv,.xlsx,.txt" hidden></li>
+    </ol>
+    <div id="bkResult"></div>
+  </div>
+</dialog>
+<dialog id="chDlg">
+  <div class="dhead"><h3>Changes</h3>
+    <label>Compare with <select id="chAgainst">
+      <option value="source">the file it started from</option>
+      <option value="saved">the last save</option>
+      <option value="repo">the last commit in the repository</option>
+      <option value="gateway">a gateway on this PC (read only)</option>
+    </select></label>
+    <label id="chGwRow" hidden>URL <input id="chUrl" size="24" value="http://127.0.0.1:18088" spellcheck="false"> Provider <input id="chProv" size="10" value="default" spellcheck="false"></label>
+    <button id="chClose">Close</button></div>
+  <div class="dbody">
+    <div id="chSummary"></div>
+    <div id="chList"></div>
+    <div class="signoff">
+      <b>Commit to the repository</b>
+      <p class="muted">Writes the working copy to a file under <code>library/</code> and commits only that file and its address records. Nothing is pushed; sharing is a separate step (see the README).</p>
+      <div class="row"><label>File <input id="chPath" size="44" spellcheck="false"></label></div>
+      <div class="row"><label>Message <input id="chMsg" size="60" spellcheck="false" placeholder="for example Add Eaton 9PX Modbus child with signed-off addresses"></label><button id="chCommit" class="primary">Commit</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="spDlg">
+  <div class="dhead"><h3>MQTT UDT from a Sparkplug B birth message</h3><button id="spClose">Close</button></div>
+  <div class="dbody">
+    <p class="muted">When a Sparkplug device connects it sends a <b>DBIRTH</b> message listing every value it publishes and its type. Copy that message as JSON (MQTT Explorer and most Sparkplug tools can show it decoded) or export the device's folder from MQTT Engine in the Designer, then paste or load it here. The UDT gets the device's real names and types.</p>
+    <div class="row"><button id="spLoad">Load a .json file</button><input type="file" id="spFile" accept=".json,.txt" hidden><span class="muted">or paste below</span></div>
+    <textarea id="spText" rows="8" spellcheck="false" placeholder='{"timestamp": 1733270000000, "metrics": [{"name": "Input/VoltageL1", "datatype": 9}, ...], "seq": 0}'></textarea>
+    <div class="row">
+      <label>New UDT name <input id="spName" size="28" spellcheck="false" placeholder="for example UPS_MQTT_Eaton9PX"></label>
+      <label>Inherits from <select id="spParent"></select></label>
+      <label>Folder <input id="spFolder" size="30" spellcheck="false"></label>
+    </div>
+    <div class="row"><button id="spPreview">Preview</button><button id="spCreate" class="primary" disabled>Create the UDT</button></div>
+    <div id="spResult"></div>
+  </div>
+</dialog>
+<dialog id="apprDlg">
+  <div class="dhead"><h3>Equipment definitions</h3><button id="apClose">Close</button></div>
+  <div class="dbody">
+    <p class="muted">An equipment definition is the agreed point list for one kind of equipment. A UDT can only be exported for production when it exactly matches a definition a person has <b>approved</b>. Pick a definition, check its points, then approve it with your name and reason. Every decision is written to <code>library/approvals/equipment-approvals.json</code> so it shows up in review.</p>
+    <div class="apGrid">
+      <div><table><thead><tr><th>Definition</th><th>Status</th><th>UDTs that match</th></tr></thead><tbody id="apList"></tbody></table></div>
+      <div id="apDetail" class="muted">Pick a definition on the left.</div>
+    </div>
+  </div>
+</dialog>
+<dialog id="simDlg">
+  <div class="dhead"><h3>Prove addresses with the simulator</h3><button id="simClose">Close</button></div>
+  <div class="dbody">
+    <p class="muted">Sandbox only. The studio gives every address of this UDT a DEMONSTRATION register on the Modbus simulator, makes a test device in the sandbox under _StudioVerify, and checks that Ignition reads each one with Good quality and the right value. It proves the UDT, the parameters, and the data types work in Ignition. It does not prove any real device's register map.</p>
+    <p class="muted">Needs the simulator running: <code>docker compose --profile sim up -d</code>.</p>
+    <div class="row"><button id="simRun" class="primary">Run the proof</button><span id="simState" class="muted"></span></div>
+    <div id="simOut"></div>
+  </div>
+</dialog>
+<dialog id="childDlg" class="small">
+  <div class="dhead"><h3>New child UDT</h3><button id="ntClose">Close</button></div>
+  <div class="dbody">
+    <p class="muted" id="ntHelp"></p>
+    <div class="row"><label>Name <input id="ntName" size="30" spellcheck="false" placeholder="for example UPS_Modbus_Eaton9PX"></label></div>
+    <div class="row"><label>Folder <input id="ntFolder" size="40" spellcheck="false"></label></div>
+    <div class="row"><label>Notes <input id="ntDoc" size="48" spellcheck="false" placeholder="model, map revision, who checked it"></label></div>
+    <div class="row"><button id="ntCreate" class="primary">Create</button></div>
+  </div>
+</dialog>
+<dialog id="pull" class="small">
+  <div class="dhead"><h3>Pull UDTs from a gateway</h3><button id="pullClose">Close</button></div>
+  <div class="dbody">
+    <p class="muted">Reads the UDT definitions from a gateway on this PC, read only. Remote gateways are refused. For any other gateway, take a backup there and drop the .gwbk file here instead.</p>
+    <div class="row"><label>Gateway <input id="pullUrl" value="http://127.0.0.1:18088" size="28" spellcheck="false"></label><button id="pullLoad">Find providers</button></div>
+    <div class="row"><label>Tag provider <select id="pullProvider"><option>default</option></select></label><button id="pullGo" class="primary">Pull UDTs</button></div>
+    <div class="muted" id="pullNote">Uses the sandbox API token in sandbox/secrets. Merge or replace follows the choice under Add files.</div>
+  </div>
+</dialog>
+<dialog id="build">
+  <div class="dhead">
+    <h3 id="bTitle">Verify &amp; build</h3>
+    <label class="muted">Build <select id="bScope"><option value="type">the selected UDT</option><option value="all">everything in the list</option></select></label>
+    <button id="bRun" class="primary">Run checks</button>
+    <button id="bClose">Close</button>
+  </div>
+  <div class="dbody">
+    <div id="bVerdict"></div>
+    <div id="bChecks"></div>
+    <div class="row" id="bFiles"></div>
+  </div>
+</dialog>
+<dialog id="extract">
+  <div class="dhead">
+    <h3 id="exTitle">Points found</h3>
+    <label class="muted">Add to UDT <select id="exTarget"></select></label>
+    <button id="exAddAll" class="primary">Add checked points</button>
+    <button id="exDownload">Download JSON</button>
+    <button id="exClose">Close</button>
+  </div>
+  <div class="dbody">
+    <div class="warnbox" id="exNote"></div>
+    <table>
+      <thead><tr>
+        <th><input type="checkbox" id="exAll" title="Check or clear every row"></th>
+        <th title="Member name to create. Edit it before adding.">Member name</th>
+        <th title="The address exactly as printed in the document.">Address found</th>
+        <th title="What kind of address it looks like.">Kind</th>
+        <th title="Suggested from the Modbus designator or a type word on the same line. Check it.">Data Type</th>
+        <th title="Page the point came from, and whether it was read from the text layer or by OCR.">Page</th>
+        <th title="The full line the point was found on.">Source line</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="exRows"></tbody>
+    </table>
+    <details style="margin-top:10px"><summary>All text read from the document</summary><div id="exPages"></div></details>
+  </div>
+</dialog>
 <script>
 const DATA_TYPES = ["Boolean","Int1","Int2","Int4","Int8","Float4","Float8","String","DateTime","DataSet","Document",
   "Int1Array","Int2Array","Int4Array","Int8Array","Float4Array","Float8Array","BooleanArray","StringArray","DateTimeArray","ByteArray"];
 const SOURCES = ["memory","opc","expr","reference","derived","db"];
 const SOURCE_LABELS = { memory: "memory (stored)", opc: "opc (device)", expr: "expr (calculated)", reference: "reference (another tag)", derived: "derived (converted tag)", db: "db (SQL query)" };
 const ISSUE_HELP = {
+  "parameter-not-bound": {
+    title: "Address will never resolve",
+    why: "The address has a {parameter} in it, but it is stored as plain text. Ignition only fills parameters in through a parameter binding, so every device made from this UDT reads the literal text and shows Bad quality. The sandbox simulator proved this.",
+    fix: "Click Fix above. It changes how the address is stored, not what it says.",
+  },
+  "alarm-standard-missing": {
+    title: "A standard alarm is missing",
+    why: "The site standard says this point should raise an alarm, so an operator hears about it. Without it, nobody is told.",
+    fix: "Click Add standard alarms & history. If this site really does not want it, change library/standards instead.",
+  },
+  "history-standard-missing": {
+    title: "Some readings are not being recorded",
+    why: "Without tag history there is no trend to look back at after a problem.",
+    fix: "Click Add standard alarms & history.",
+  },
+  "history-provider-missing": {
+    title: "History has nowhere to go",
+    why: "History is turned on but the UDT has no HistoryProvider parameter to say which historian stores it.",
+    fix: "Click Add standard alarms & history, or add a HistoryProvider parameter.",
+  },
+  "history-provider-unset": {
+    title: "Pick your historian",
+    why: "HistoryProvider is empty, so Ignition does not know where to store history yet.",
+    fix: "Type the name of your gateway's historian in HistoryProvider, here or on each device.",
+  },
+  "alarm-limit-starting-value": {
+    title: "Alarm limit is still the starting value",
+    why: "The number came with the standard as a starting point. It is not a decision for your site.",
+    fix: "Check the limit with your site's operations team and type the agreed number in Parameters, even if it is the same.",
+  },
   "write-open": {
     title: "Anyone can change this value",
     why: "Ignition lets any screen or script write to a tag unless told otherwise. A wrong button or script could change a reading that should only come from the device.",
@@ -265,6 +704,67 @@ const ISSUE_HELP = {
     fix: "Use a different value source, or deploy this type to a Standard gateway.",
   },
 };
+const DOCS = "https://www.docs.inductiveautomation.com/docs/8.3/";
+const ISSUE_DOCS = {
+  "write-open": DOCS + "platform/tags/tag-properties/tag-security-properties",
+  "opc-path-missing": DOCS + "ignition-modules/opc-ua/opc-ua-drivers/modbus/modbus-addressing",
+  "undeclared-parameter": DOCS + "platform/tags/user-defined-types-udts/udt-parameters",
+  "data-type": DOCS + "platform/tags/tag-data-types",
+  "value-source": DOCS + "platform/tags/tag-properties",
+  "parameter-type": DOCS + "platform/tags/user-defined-types-udts/udt-parameters",
+  "missing-type": DOCS + "platform/tags/exporting-and-importing-tags",
+  "inheritance-cycle": DOCS + "platform/tags/user-defined-types-udts",
+  "history-unsupported": DOCS + "platform/tags/tag-properties",
+  "alarm-unsupported": DOCS + "platform/tags/tag-properties/tag-alarm-properties",
+  "edge-unsupported": DOCS + "other-editions/ignition-edge",
+};
+const RESOURCES = [
+  { group: "Ignition in the data center", links: [
+    ["Ignition for data centers", "https://page.inductiveautomation.com/industry/data-centers", "Inductive Automation's industry overview."],
+    ["Data Center demo project", "https://demo.inductiveautomation.com/data/perspective/client/data-center-demo", "Live Perspective demo of a data center HMI."],
+    ["DCIM software webinar", "https://inductiveautomation.com/resources/webinar/dcim-software-for-data-centers", "Full webinar on DCIM built on Ignition."],
+    ["Data center energy management", "https://inductiveautomation.com/blog/data-center-energy-management-software", "Blog post on power and energy monitoring."],
+    ["Ignition Exchange", "https://inductiveautomation.com/exchange/", "Search \"Data Center Industry Pack\" for the UPS and AHU UDTs with faceplates."],
+  ]},
+  { group: "Case studies", links: [
+    ["Hyperscale SCADA and EPMS at Vantage", "https://inductiveautomation.com/resources/casestudy/enterprise-data-center-automation-software", "Enterprise data center automation."],
+    ["Multi-site power monitoring", "https://inductiveautomation.com/resources/casestudy/multi-site-data-center-monitoring-system", "Several sites under one system."],
+    ["Real-time monitoring at Aruba IT2", "https://inductiveautomation.com/resources/customerproject/data-center-monitoring-software-case-study", "Single campus SCADA."],
+    ["Colocation monitoring", "https://inductiveautomation.com/resources/customerproject/scalable-critical-infrastructure-monitoring", "Scaling across colocation sites."],
+  ]},
+  { group: "UDTs and tags", links: [
+    ["User Defined Types", DOCS + "platform/tags/user-defined-types-udts", "How definitions, instances, and inheritance work."],
+    ["UDT parameters", DOCS + "platform/tags/user-defined-types-udts/udt-parameters", "The {braces} each instance fills in."],
+    ["Tag properties", DOCS + "platform/tags/tag-properties", "Every property on a tag."],
+    ["Tag data types", DOCS + "platform/tags/tag-data-types", "Int2, Float4, String, and the rest."],
+    ["Quality codes", DOCS + "platform/tags/quality-codes-and-overlays", "What Good, Bad, and Error_* mean."],
+    ["Exporting and importing tags", DOCS + "platform/tags/exporting-and-importing-tags", "The JSON this editor reads and writes."],
+    ["Expression language", DOCS + "platform/expression-language-and-syntax", "Formulas for expression members."],
+  ]},
+  { group: "Device drivers", links: [
+    ["Driver modules", DOCS + "getting-started/modules-overview/core-modules/opc-ua-module/driver-modules", "What Ignition talks to out of the box."],
+    ["Modbus driver", DOCS + "ignition-modules/opc-ua/opc-ua-drivers/modbus", "UPS, PDU, and meter connections."],
+    ["Modbus addressing", DOCS + "ignition-modules/opc-ua/opc-ua-drivers/modbus/modbus-addressing", "HR, HRF, HRS and the other designators."],
+    ["Modbus address mapping", DOCS + "ignition-modules/opc-ua/opc-ua-drivers/modbus/modbus-address-mapping", "Mapping ranges per device. Not for strings."],
+    ["Modbus addressing video", "https://inductiveuniversity.com/videos/modbus-addressing/8.3", "Inductive University lesson."],
+    ["BACnet driver", DOCS + "ignition-modules/opc-ua/opc-ua-drivers/bacnet", "CRAH, CRAC, and BMS equipment."],
+    ["Kymera SNMP driver", "https://www.kymerasystems.com/kymera-snmp-driver/", "Third-party module. Ignition has no built-in SNMP driver."],
+  ]},
+  { group: "Security and alarms", links: [
+    ["Tag security properties", DOCS + "platform/tags/tag-properties/tag-security-properties", "Read Only and write permissions."],
+    ["Tag read and write permissions video", "https://inductiveuniversity.com/videos/tag-read-and-write-permissions/8.3", "Inductive University lesson."],
+    ["Security levels", DOCS + "platform/security/identity-provider-authentication-strategy/security-levels", "The levels permissions point to."],
+    ["Tag alarm properties", DOCS + "platform/tags/tag-properties/tag-alarm-properties", "Setpoints, priorities, and notes."],
+    ["Alarm notification", DOCS + "ignition-modules/alarm-notification", "Email, SMS, and pipelines."],
+  ]},
+  { group: "Gateways, MQTT, and the API", links: [
+    ["Gateway API (OpenAPI)", DOCS + "platform/gateway/openapi", "The routes sandbox verify uses."],
+    ["Ignition Edge", DOCS + "other-editions/ignition-edge", "What Edge gateways can and cannot run."],
+    ["UDTs over MQTT Transmission", "https://docs.chariot.io/display/CLD83/User+Defined+Types+%28UDTs%29+within+Transmission", "Cirrus Link: publishing UDTs with Sparkplug."],
+    ["Eclipse Sparkplug", "https://sparkplug.eclipse.org/", "The MQTT payload specification."],
+    ["Inductive Automation forum", "https://forum.inductiveautomation.com/", "Community questions and answers."],
+  ]},
+];
 const MATCH_HELP = {
   exact_match: "Matches the equipment definition point for point.",
   compatible_through_parameterization: "Matches once each site fills in its parameters.",
@@ -359,8 +859,292 @@ async function load() {
   summary = await call("GET", "/api/v1/workspace");
   if (!selected && summary.types.length) selected = summary.types[0].id;
   await render();
-  log("Loaded " + summary.loadedFrom + ". No gateway is contacted.");
+  await renderLibrary();
+  log("Loaded " + summary.loadedFrom + ". Only Verify & build and Pull contact a gateway, and only one on this PC.");
 }
+
+const KIND_LABELS = { "ignition-modbus": "Ignition Modbus path", "modbus-register": "Modbus register number", "bacnet-object": "BACnet object", "snmp-oid": "SNMP OID" };
+let report = null;
+
+function importMode() { return document.querySelector("input[name=mode]:checked").value; }
+function busy(text) { $("busy").hidden = !text; $("busy").textContent = text || ""; }
+function afterImport(result, what) {
+  if (!summary.types.some(t => t.id === selected)) selected = summary.types[0]?.id || null;
+  const skipped = result.skipped.length ? " Skipped " + result.skipped.length + " that already exist: " + result.skipped.join(", ") + "." : "";
+  log(what + ": " + result.mode + ", added " + result.added.length + " UDT" + (result.added.length === 1 ? "" : "s") + "." + skipped);
+  if (result.added.length && result.mode === "merge") selected = result.added[0];
+}
+
+async function handleFiles(files) {
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+    const isJson = lower.endsWith(".json");
+    const isBackup = lower.endsWith(".gwbk");
+    busy(isBackup ? "Reading UDTs from backup " + file.name + "..." : (isJson ? "Importing " : "Reading ") + file.name + (isJson ? "..." : " with OCR. Scans can take a minute..."));
+    try {
+      if (isBackup) {
+        summary = await call("POST", "/api/v1/import-backup", { name: file.name, mode: importMode(), data: await base64Of(file) });
+        afterImport(summary.import, "Backup " + file.name + " [" + summary.import.provider + "]");
+        if (summary.import.providers.length > 1) log("This backup also has UDTs in: " + summary.import.providers.filter(p => p !== summary.import.provider).join(", ") + ". Only [" + summary.import.provider + "] was read.");
+        log("Only the UDT definitions were read. The backup itself was not kept.");
+        await render();
+        await renderLibrary();
+      } else if (isJson) {
+        let documentJson;
+        try { documentJson = JSON.parse(await file.text()); } catch { throw new Error(file.name + " is not valid JSON."); }
+        summary = await call("POST", "/api/v1/import", { name: file.name, mode: importMode(), document: documentJson });
+        afterImport(summary.import, "Imported " + file.name);
+        await render();
+        await renderLibrary();
+      } else {
+        report = await call("POST", "/api/v1/extract", { name: file.name, data: await base64Of(file) });
+        log("Read " + file.name + ": " + report.pages.length + " page(s), " + report.points.length + " point(s) found.");
+        showExtract();
+      }
+    } catch (error) {
+      log(error.message, true);
+    }
+  }
+  busy("");
+}
+
+function base64Of(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("Could not read " + file.name));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function loadProviders() {
+  try {
+    const data = await call("GET", "/api/v1/gateway/providers?url=" + encodeURIComponent($("pullUrl").value.trim()));
+    $("pullProvider").replaceChildren(...data.providers.map(p => el("option", { value: p, textContent: p, selected: p === "default" })));
+    $("pullNote").textContent = "Found " + data.providers.length + " tag provider(s) on " + data.url + ".";
+  } catch (error) {
+    $("pullNote").textContent = error.message;
+  }
+}
+
+async function pullFromGateway() {
+  $("pullNote").textContent = "Reading UDTs...";
+  try {
+    summary = await call("POST", "/api/v1/gateway/pull", { url: $("pullUrl").value.trim(), provider: $("pullProvider").value, mode: importMode() });
+    afterImport(summary.import, "Pulled [" + summary.import.provider + "] from " + $("pullUrl").value.trim());
+    $("pull").close();
+    await render();
+    await renderLibrary();
+  } catch (error) {
+    $("pullNote").textContent = error.message;
+  }
+}
+
+const STATUS_PILL = { pass: ["ok", "Pass"], warn: ["warning", "Check"], fail: ["error", "Fail"], skipped: ["skipped", "Skipped"] };
+const MATCH_LABEL = {
+  exact_match: "Matches",
+  compatible_through_parameterization: "Matches except parameters",
+  compatible_through_manufacturer_mapping: "Matches, addresses not verified",
+  compatible_through_approved_extension: "Matches plus approved extras",
+  requires_new_inherited_definition: "Has extra members, needs its own definition",
+  requires_new_equipment_definition: "No definition for this equipment",
+  insufficient_information: "Not enough to tell what equipment this is",
+  "no-library": "No equipment definitions loaded",
+};
+function typeLink(id) {
+  return el("a", { className: "jump", textContent: id, title: "Open " + id, onclick: () => { $("build").close(); go(id); } });
+}
+function detailLine(d) {
+  if (d.type && d.classification) {
+    const base = summary.types.some(t => t.parent === d.type);
+    const label = base && d.classification === "insufficient_information"
+      ? "Base type. Its children are matched, not this one."
+      : (MATCH_LABEL[d.classification] || d.classification) + (d.definition ? " (" + d.definition + ")" : "");
+    const why = (d.reasons || []).filter(r => !/^Production export stays blocked/.test(r));
+    return el("li", {}, typeLink(d.type), ": ", el("b", { textContent: label }),
+      why.length && !base ? el("div", { className: "muted", textContent: why.join(" ") }) : null);
+  }
+  if (d.parameter && d.status) return el("li", {}, typeLink(d.where), ": {" + d.parameter + "} = " + d.value + " is " + (ADDR_STATUS[d.status] || ["", d.status])[1].toLowerCase());
+  if (d.parameters) return el("li", {}, typeLink(d.where), ": no value for " + d.parameters.map(p => "{" + p + "}").join(", "));
+  if (d.unverified) return el("li", {}, typeLink(d.where.split("/").slice(0, -1).join("/") || d.where), ": " + d.where.split("/").pop() + " is marked UNVERIFIED");
+  if (d.message) return el("li", {}, el("b", { textContent: (d.severity || "") + " " }), (d.where ? d.where + ": " : "") + d.message);
+  if (d.path && d.kind) return el("li", {}, el("code", { textContent: d.path }), " " + ({ missing: "is missing in Ignition", changed: "was changed by Ignition", unexpected: "was added by Ignition" }[d.kind] || d.kind)
+    + (d.expected !== undefined ? ". Sent " + JSON.stringify(d.expected) : "") + (d.actual !== undefined ? ", got " + JSON.stringify(d.actual) : ""));
+  return el("li", {}, el("code", { textContent: JSON.stringify(d) }));
+}
+let lastBuild = null;
+
+function openBuild() {
+  $("bScope").value = selected ? "type" : "all";
+  $("bTitle").textContent = "Verify & build";
+  $("bVerdict").replaceChildren(el("div", { className: "muted", textContent: "Runs five checks: structure, Ignition 8.3 rules, device addresses, equipment match, and a round trip through the sandbox gateway. A build that passes is written to work\\builds with its verification report." }));
+  $("bChecks").replaceChildren();
+  $("bFiles").replaceChildren();
+  $("build").showModal();
+}
+
+async function runBuild() {
+  const typeId = $("bScope").value === "type" ? selected : "";
+  $("bRun").disabled = true;
+  $("bVerdict").replaceChildren(el("div", { className: "busy", textContent: "Checking" + (typeId ? " " + typeId : " every UDT") + " and importing into the sandbox..." }));
+  try {
+    lastBuild = await call("POST", "/api/v1/build", { typeId });
+    const r = lastBuild;
+    const good = r.readyForTest;
+    $("bTitle").textContent = "Verify & build: " + r.typeCount + " UDT" + (r.typeCount === 1 ? "" : "s");
+    $("bVerdict").replaceChildren(el("div", { className: "verdict " + (good ? "good" : "bad") },
+      pill(good ? "ok" : "error", good ? "Ready for test" : "Not ready"),
+      el("div", {},
+        el("b", { textContent: good ? "Ignition accepted these UDTs unchanged." : (r.studioChecksPassed ? "Studio checks passed, but the sandbox did not prove it." : "Fix the failed checks below first.") }),
+        el("div", { className: "plain", textContent: r.productionReady ? "Production-ready: every address is verified and every UDT matches an approved definition." : "Not production-ready: production needs verified device addresses and an approved equipment match. That is a people decision." }),
+      ),
+    ));
+    $("bChecks").replaceChildren(...r.checks.map(c => {
+      const [cls, text] = STATUS_PILL[c.status] || ["info", c.status];
+      return el("div", { className: "check" },
+        el("div", { className: "head" }, pill(cls, text), el("b", { textContent: c.title })),
+        el("div", { className: "plain", textContent: c.summary }),
+        c.details.length ? el("details", {}, el("summary", { textContent: "Details (" + c.details.length + ")" }),
+          el("ul", { className: "detailList" }, ...c.details.slice(0, 300).map(detailLine))) : null,
+      );
+    }));
+    const files = [];
+    if (r.udtFile) files.push(el("button", { className: "primary", textContent: "Download " + r.udtFile, onclick: () => download("/api/v1/build/file?build=" + encodeURIComponent(r.build) + "&name=" + encodeURIComponent(r.udtFile), r.udtFile) }));
+    files.push(el("button", { textContent: "Download verification report", onclick: () => download("/api/v1/build/file?build=" + encodeURIComponent(r.build) + "&name=verification.json", r.build + ".verification.json") }));
+    files.push(el("span", { className: "muted", textContent: "Saved in " + r.folder }));
+    $("bFiles").replaceChildren(...files);
+    log("Build " + r.build + ": " + (good ? "ready for test" : "not ready") + ", production-ready " + (r.productionReady ? "yes" : "no") + ".");
+  } catch (error) {
+    $("bVerdict").replaceChildren(el("div", { className: "verdict bad" }, pill("error", "Failed"), el("b", { textContent: error.message })));
+    log("Build failed: " + error.message, true);
+  }
+  $("bRun").disabled = false;
+}
+
+async function renderLibrary() {
+  try {
+    const { files } = await call("GET", "/api/v1/library");
+    const items = [];
+    let group = null;
+    for (const f of files) {
+      if (f.group !== group) { items.push(el("div", { className: "group", textContent: f.group })); group = f.group; }
+      const load = async mode => {
+        try {
+          summary = await call("POST", "/api/v1/library/load", { id: f.id, mode });
+          afterImport(summary.import, "Loaded " + f.name);
+          await render();
+        } catch (error) { log(error.message, true); }
+      };
+      items.push(el("div", { className: "item" },
+        el("span", { textContent: f.name, title: f.name }),
+        el("button", { className: "link", textContent: "Add", title: "Merge these UDTs into the list. Existing names are skipped.", onclick: () => load("merge") }),
+        el("button", { className: "link", textContent: "Open", title: "Replace the list with this file. Undo brings the old list back.", onclick: () => load("replace") }),
+      ));
+    }
+    if (!files.length) items.push(el("div", { className: "muted", textContent: "No library files yet." }));
+    items.push(el("div", { className: "muted", style: "margin-top:6px;font-size:12px", textContent: "Files you import are kept under Imported." }));
+    $("library").replaceChildren(...items);
+  } catch (error) {
+    log(error.message, true);
+  }
+}
+
+function memberName(point, index) {
+  const base = (point.name || point.address || "").replace(/\{[^}]*\}/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const name = base.slice(0, 40) || "Point_" + (index + 1);
+  return /^[0-9]/.test(name) ? "P_" + name : name;
+}
+
+function showExtract() {
+  $("exTitle").textContent = report.source + ": " + report.points.length + " point" + (report.points.length === 1 ? "" : "s") + " found";
+  $("exNote").textContent = report.note + " Read with " + (report.engine || "the OCR container") + " in Docker, offline. Points are added read only, in a folder named Extracted, with the page and line in their documentation. Only Ignition-style paths fill in the OPC Item Path. Register numbers, BACnet objects, and OIDs are kept as text for you to turn into a path.";
+  $("exTarget").replaceChildren(...summary.types.map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === selected })));
+  $("exAll").checked = false;
+  const used = new Set();
+  const rows = report.points.map((p, i) => {
+    let suggested = memberName(p, i);
+    for (let n = 2; used.has(suggested); n++) suggested = memberName(p, i) + "_" + n;
+    used.add(suggested);
+    const check = el("input", { type: "checkbox" });
+    const name = el("input", { type: "text", value: suggested });
+    const type = el("select", {}, ...options(DATA_TYPES, p.dataType || "Float4"));
+    const row = el("tr", {},
+      el("td", { className: "center" }, check),
+      el("td", {}, name),
+      el("td", {}, el("code", { textContent: p.address }), p.template ? el("div", { className: "sub", textContent: "uses parameters" }) : null),
+      el("td", { textContent: KIND_LABELS[p.kind] || p.kind, title: p.addressNote || "" }),
+      el("td", {}, type),
+      el("td", { textContent: p.page + (p.method === "ocr" ? " (OCR)" : "") }),
+      el("td", { className: "line", textContent: p.line, title: p.line }),
+      el("td", {}, el("button", { textContent: "Add", onclick: () => addPoints([row]) })),
+    );
+    row.point = p; row.check = check; row.nameInput = name; row.typeSelect = type;
+    return row;
+  });
+  $("exRows").replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 8, className: "muted", textContent: "No addresses found. The full text is below." }))]));
+  $("exPages").replaceChildren(...report.pages.map(p => el("div", {},
+    el("div", { className: "muted", style: "margin-top:8px", textContent: "Page " + p.page + (p.method === "ocr" ? ", read by OCR" : ", text layer") }),
+    el("pre", { textContent: p.text }),
+  )));
+  if (!$("extract").open) $("extract").showModal();
+}
+
+async function addPoints(rows) {
+  const typeId = $("exTarget").value;
+  if (!typeId) { log("Pick a UDT to add the points to.", true); return; }
+  for (const row of rows) {
+    const p = row.point;
+    const name = row.nameInput.value.trim();
+    try {
+      summary = await call("POST", "/api/v1/udts/edit", {
+        op: "addMember", typeId, folder: "Extracted", name,
+        dataType: row.typeSelect.value, valueSource: "opc", readOnly: true,
+        opcItemPath: p.opcItemPath || "",
+        engUnit: p.unit || "",
+        documentation: "UNVERIFIED. " + KIND_LABELS[p.kind] + " " + p.address + " from " + report.source + " page " + p.page + (p.method === "ocr" ? " (OCR)" : "") + ": \"" + p.line + "\". Check against the manufacturer's register map.",
+      });
+      log("Added Extracted/" + name + " to " + typeId);
+      row.style.opacity = ".45";
+      row.check.checked = false;
+    } catch (error) {
+      log(name + ": " + error.message, true);
+    }
+  }
+  selected = typeId;
+  await render();
+}
+
+$("importBtn").onclick = $("drop").onclick = () => $("fileInput").click();
+$("fileInput").onchange = async () => { const files = [...$("fileInput").files]; $("fileInput").value = ""; await handleFiles(files); };
+let dragDepth = 0;
+window.addEventListener("dragenter", e => { if ([...e.dataTransfer.types].includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", async e => {
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("dragging");
+  if (e.dataTransfer.files.length) await handleFiles([...e.dataTransfer.files]);
+});
+$("exClose").onclick = () => $("extract").close();
+$("pullBtn").onclick = () => { $("pull").showModal(); loadProviders(); };$("pullClose").onclick = () => $("pull").close();
+$("pullLoad").onclick = loadProviders;
+$("pullGo").onclick = pullFromGateway;
+$("buildBtn").onclick = openBuild;
+$("bRun").onclick = runBuild;
+$("bClose").onclick = () => $("build").close();
+$("exAll").onchange = () => { for (const row of $("exRows").children) if (row.check) row.check.checked = $("exAll").checked; };
+$("exAddAll").onclick = () => {
+  const rows = [...$("exRows").children].filter(row => row.check?.checked);
+  if (!rows.length) { log("Check the points to add first.", true); return; }
+  addPoints(rows);
+};
+$("exDownload").onclick = () => {
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+  const link = el("a", { href: URL.createObjectURL(blob), download: report.source.replace(/\.[^.]+$/, "") + ".points.json" });
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
 
 function renderHeader() {
   const name = summary.loadedFrom.split(/[\\/]/).pop();
@@ -368,29 +1152,78 @@ function renderHeader() {
   $("source").title = "Loaded from " + summary.loadedFrom + "\nSource export " + summary.source + "\nSaves to " + summary.savePath;
   $("state").textContent = summary.dirty ? "Unsaved edits" : (summary.loadedFrom === summary.source ? "Source export, no edits" : "Working copy, saved");
   $("state").className = summary.dirty ? "dirty" : "muted";
+  const savedAt = summary.savedAt ? new Date(summary.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
+  const every = summary.autosaveSeconds ? "Auto-saves every " + Math.round(summary.autosaveSeconds / 60 * 10) / 10 + " min" : "Auto-save off";
+  $("saved").textContent = summary.autosaveError ? "Auto-save failed" : (savedAt ? "Saved " + savedAt : every);
+  $("saved").title = (summary.autosaveError ? summary.autosaveError + "\n" : "") + every + ".\nWorking copy: " + summary.savePath + "\nThe source file is never overwritten.";
+  $("saved").style.color = summary.autosaveError ? "var(--bad)" : "";
   const total = counts(summary.validation);
   $("totals").replaceChildren(...(total.length ? total : [pill("ok", "No errors")]));
   $("undo").disabled = !summary.canUndo;
   $("redo").disabled = !summary.canRedo;
 }
 
+const collapsed = new Set(JSON.parse(localStorage.getItem("dcstudio.collapsed") || "[]"));
+const PROTOCOLS = ["Modbus", "BACnet", "SNMP", "MQTT"];
+function protocolOf(id) {
+  const leaf = id.split("/").pop();
+  return PROTOCOLS.find(p => leaf.includes("_" + p)) || "";
+}
+function fuzzy(text, query) {
+  const t = text.toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every(word => t.includes(word));
+}
+function visibleTypes() {
+  const filter = $("filter").value.trim();
+  return summary.types.filter(t => !filter || fuzzy(t.id, filter));
+}
 function renderTree() {
-  const filter = $("filter").value.trim().toLowerCase();
+  const filter = $("filter").value.trim();
+  const types = visibleTypes();
   const items = [el("div", { className: "root", textContent: PROVIDER })];
-  let lastFolder = null;
-  for (const t of summary.types) {
-    if (filter && !t.id.toLowerCase().includes(filter)) continue;
+  const perFolder = {};
+  for (const t of types) {
     const folder = t.id.split("/").slice(0, -1).join("/");
+    perFolder[folder] = (perFolder[folder] || 0) + 1;
+  }
+  let lastFolder = null;
+  let lastGroup = null;
+  for (const t of types) {
+    const folder = t.id.split("/").slice(0, -1).join("/");
+    const closed = !filter && collapsed.has(folder) && t.id !== selected;
+    const group = t.id.startsWith("DataCenter/") ? "Data center library" : "Imported types";
+    if (group !== lastGroup) {
+      items.push(el("div", {
+        className: "group",
+        textContent: group,
+        title: group === "Imported types" ? "UDTs you brought in from a file, a backup, or a gateway. They are not part of the DataCenter library." : "The DataCenter library UDTs.",
+      }));
+      lastGroup = group;
+    }
     if (folder !== lastFolder) {
-      items.push(el("div", { className: "folder", textContent: (folder || "(root)") + "/" }));
+      items.push(el("div", {
+        className: "folder",
+        title: "Click to open or close",
+        onclick: () => {
+          collapsed.has(folder) ? collapsed.delete(folder) : collapsed.add(folder);
+          localStorage.setItem("dcstudio.collapsed", JSON.stringify([...collapsed]));
+          renderTree();
+        },
+      },
+        el("span", { className: "caret", textContent: !filter && collapsed.has(folder) ? "▸" : "▾" }),
+        el("span", { textContent: (folder || "(root)") + "/" }),
+        el("span", { className: "n", textContent: perFolder[folder] })));
       lastFolder = folder;
     }
+    if (closed) continue;
+    const proto = protocolOf(t.id);
     items.push(el("button", {
       className: t.id === selected ? "active" : "",
       title: PROVIDER + t.id + (t.parent ? "\nInherits " + t.parent : ""),
       onclick: async () => { selected = t.id; await render(); },
     },
       el("span", { className: "name", textContent: t.id.split("/").pop() }),
+      proto ? el("span", { className: "proto", textContent: proto }) : null,
       ...counts(t.issues).map(p => { p.textContent = p.textContent.split(" ")[0]; return p; }),
       el("span", { className: "count", textContent: t.memberCount }),
     ));
@@ -399,6 +1232,7 @@ function renderTree() {
 }
 
 async function render() {
+  if (selected && !summary.types.some(t => t.id === selected)) selected = summary.types[0]?.id || null;
   renderHeader();
   renderTree();
   if (!selected) return;
@@ -429,18 +1263,54 @@ async function render() {
   const parentSelect = el("select", {
     onchange: e => edit({ op: "setParent", typeId: detail.id, parent: e.target.value }, "Parent of " + detail.id + " set to " + (e.target.value || "none")),
   }, el("option", { value: "", textContent: "(no parent)" }), ...summary.types.filter(t => t.id !== detail.id).map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === detail.parent })));
+  const chip = (id, current) => el("span", {
+    className: "chip" + (current ? " current" : ""),
+    textContent: id.split("/").pop(),
+    title: PROVIDER + id + (current ? "" : "\nClick to open"),
+    onclick: current ? undefined : () => go(id),
+  });
+  const chain = [...detail.ancestors].reverse();
+  $("crumbs").replaceChildren(
+    el("span", { className: "muted", textContent: "Inherits:" }),
+    ...(chain.length ? chain.flatMap(id => [chip(id), el("span", { className: "sep", textContent: "→" })]) : [el("span", { className: "muted", textContent: "nothing (root type)" }), el("span", { className: "sep", textContent: "·" })]),
+    chip(detail.id, true),
+    ...(detail.children.length ? [el("span", { className: "sep", textContent: "  Children:" }), ...detail.children.map(id => chip(id))] : []),
+  );
+  $("typeDoc").textContent = detail.documentation || "";
   $("inherit").replaceChildren(
-    el("div", { className: "row" }, el("strong", { textContent: "Parent Data Type" }), parentSelect),
-    el("div", { className: "muted", textContent: detail.ancestors.length
-      ? "Chain: " + [detail.id, ...detail.ancestors].join(" → ") + ". " + detail.inheritedMemberCount + " inherited members not shown."
-      : "Root definition." }),
-    ...(detail.children.length ? [el("div", { className: "muted", textContent: "Parent of: " + detail.children.join(", ") })] : []),
+    el("div", { className: "row" }, el("strong", { textContent: "Parent Data Type" }), parentSelect,
+      el("span", { className: "muted", textContent: detail.members.length + " set here, " + detail.inheritedMemberCount + " inherited" })),
   );
 
   const byMember = {};
   for (const issue of detail.issues) (byMember[issue.where] ||= []).push(issue);
+  const memberQuery = $("memberFilter").value.trim();
+  const keep = m => !memberQuery || fuzzy(m.path + " " + (m.opcItemPath || "") + " " + (m.sourceTagPath || "") + " " + (m.expression || ""), memberQuery);
+  const addressOf = m => m.valueSource === "reference" ? ["sourceTagPath", m.sourceTagPath] : ["opcItemPath", m.opcItemPath];
 
-  $("members").replaceChildren(...detail.members.map(m => {
+  const inheritedRows = !$("showInherited").checked ? [] : detail.inherited.filter(keep).map(m => {
+    const [, address] = addressOf(m);
+    const shown = m.valueSource === "expr" ? m.expression : (m.value !== undefined && m.value !== null ? (typeof m.value === "object" ? JSON.stringify(m.value) : String(m.value)) : "");
+    return el("tr", { className: "inherited", id: rowId(m.path) },
+      el("td", {}, el("code", { textContent: m.path.split("/").pop(), title: m.documentation || m.path }),
+        el("div", { className: "from" }, (m.path.includes("/") ? m.path.split("/").slice(0, -1).join("/") + "/ · " : ""), "from ",
+          el("a", { textContent: m.from.split("/").pop(), title: "Open " + m.from, onclick: () => go(m.from, m.path) })), alarmLine(m)),
+      el("td", { textContent: m.tagType === "AtomicTag" ? m.dataType : m.tagType }),
+      el("td", { textContent: m.valueSource || "" }),
+      el("td", {}, el("code", { textContent: address || "" })),
+      el("td", {}, el("code", { textContent: shown })),
+      el("td", { textContent: m.engUnit || "" }),
+      el("td", { className: "center", textContent: m.readOnly ? "✓" : "" }),
+      el("td", {}),
+      el("td", {}, m.tagType === "AtomicTag" ? el("button", {
+        className: "link", textContent: "Override",
+        title: "Copy this member onto " + detail.id.split("/").pop() + " so you can change it here. Everything you do not change still comes from " + m.from.split("/").pop() + ".",
+        onclick: () => edit({ op: "overrideMember", typeId: detail.id, path: m.path }, m.path + " overridden on " + detail.id),
+      }) : ""),
+    );
+  });
+
+  $("members").replaceChildren(...detail.members.filter(keep).map(m => {
     const atomic = m.tagType === "AtomicTag";
     const issues = byMember[detail.id + "/" + m.path] || [];
     const worst = issues.reduce((w, i) => RANK[i.severity] > RANK[w] ? i.severity : w, "info");
@@ -463,10 +1333,12 @@ async function render() {
           type: "text", value: m.path.split("/").pop(), title: m.path, spellcheck: false,
           onchange: e => edit({ op: "renameMember", typeId: detail.id, path: m.path, name: e.target.value }, m.path + " renamed to " + e.target.value),
         }),
-        folder || !atomic ? el("div", { className: "sub", textContent: folder + (atomic ? "" : "UDT instance of " + m.typeId) }) : null),
+        folder || !atomic ? el("div", { className: "sub", textContent: folder + (atomic ? "" : "UDT instance of " + m.typeId) }) : null,
+        alarmLine(m),
+        m.overrides ? el("div", { className: "sub override" }, "overrides ", el("a", { className: "jump", textContent: m.overrides.split("/").pop(), onclick: () => go(m.overrides, m.path) })) : null),
       el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "dataType", value: e.target.value }, m.path + " data type changed") }, ...options(DATA_TYPES, m.dataType)) : ""),
       el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " value source changed") }, ...options(SOURCES, m.valueSource, SOURCE_LABELS)) : m.valueSource),
-      el("td", {}, field("opcItemPath", m.opcItemPath, m.valueSource === "opc" ? "not set" : "", true)),
+      el("td", {}, field(addressOf(m)[0], addressOf(m)[1], ["opc", "reference"].includes(m.valueSource) ? "not set" : "", true)),
       el("td", {}, valueField),
       el("td", {}, field("engUnit", m.engUnit, "")),
       el("td", { className: "center" }, atomic ? el("input", {
@@ -475,28 +1347,68 @@ async function render() {
         onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "readOnly", value: e.target.checked }, m.path + " readOnly " + e.target.checked),
       }) : ""),
       el("td", {}, el("div", { className: "issues" }, ...issues.map(i => pill(i.severity, (ISSUE_HELP[i.code] || {}).title || i.code, i.message)))),
-      el("td", {}, el("button", { className: "link", textContent: "Remove", onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + " removed") })),
+      el("td", {}, el("button", {
+        className: "link",
+        textContent: m.overrides ? "Revert" : "Remove",
+        title: m.overrides ? "Drop the change here. The member goes back to what " + m.overrides.split("/").pop() + " defines." : "Delete this member from the UDT",
+        onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + (m.overrides ? " reverted to " + m.overrides : " removed")),
+      })),
+    );
+  }), ...inheritedRows);
+
+  const paramQuery = $("paramFilter").value.trim();
+  const allParams = Object.entries(detail.effectiveParameters);
+  $("paramFilter").hidden = allParams.length < 8;
+  $("params").replaceChildren(...allParams.filter(([key]) => !paramQuery || fuzzy(key, paramQuery)).map(([key, p]) => {
+    const own = key in detail.parameters;
+    const source = own ? detail.parameterOverrides[key] : detail.parameterSources[key];
+    const value = p && p.value !== undefined && p.value !== null ? String(p.value) : "";
+    return el("tr", { className: own ? "" : "inherited" },
+      el("td", { className: "key", title: (p && p.dataType) || "String" }, "{" + key + "}",
+        source ? el("div", { className: "psrc" }, own ? "overrides " : "from ",
+          el("a", { className: "jump", textContent: source.split("/").pop(), onclick: () => go(source) })) : null),
+      el("td", {}, el("input", {
+        type: "text",
+        value: own ? value : "",
+        placeholder: own ? "no default" : (value ? value + " (inherited)" : "no default, type to set here"),
+        title: own ? "" : "Typing a value sets it on " + detail.id.split("/").pop() + " only",
+        spellcheck: false,
+        onchange: e => edit({ op: "setParameter", typeId: detail.id, key, dataType: (p && p.dataType) || "String", value: e.target.value }, "{" + key + "} set on " + detail.id.split("/").pop()),
+      })),
+      el("td", {}, own ? el("button", {
+        className: "link",
+        textContent: source ? "Revert" : "Remove",
+        onclick: () => edit({ op: "removeParameter", typeId: detail.id, key }, "{" + key + "} " + (source ? "reverted to " + source : "removed from " + detail.id)),
+      }) : ""),
     );
   }));
-
-  $("params").replaceChildren(...Object.entries(detail.parameters).map(([key, p]) => el("tr", {},
-    el("td", { className: "key", textContent: "{" + key + "}", title: (p && p.dataType) || "String" }),
-    el("td", {}, el("input", {
-      type: "text",
-      value: p && p.value !== undefined ? p.value : "",
-      placeholder: "no default",
-      spellcheck: false,
-      onchange: e => edit({ op: "setParameter", typeId: detail.id, key, dataType: (p && p.dataType) || "String", value: e.target.value }, "Parameter " + key + " changed"),
-    })),
-    el("td", {}, el("button", { className: "link", textContent: "Remove", onclick: () => edit({ op: "removeParameter", typeId: detail.id, key }, "Parameter " + key + " removed") })),
-  )));
-  const inheritedKeys = Object.keys(detail.effectiveParameters).filter(k => !(k in detail.parameters));
-  $("inheritedParams").textContent = inheritedKeys.length ? "Inherited: " + inheritedKeys.map(k => "{" + k + "}").join(", ") : "";
+  $("stdBtn").hidden = !detail.standard;
+  $("simBtn").hidden = !detail.simulator;
+  const addr = detail.addresses;
+  $("addrBtn").hidden = !addr.length;
+  const empty = addr.filter(a => a.status === "empty").length;
+  const signed = addr.filter(a => a.status === "verified").length;
+  $("addrBtn").textContent = "Device addresses (" + signed + "/" + addr.length + " signed off)";
+  $("inheritedParams").textContent = addr.length
+    ? addr.length + " device addresses: " + signed + " signed off, " + (addr.length - signed - empty) + " filled but not signed off, " + empty + " empty. Use Device addresses to fill them from the register map."
+    : "";
 
   const v = [];
   for (const c of summary.inheritanceCycles) v.push(el("div", { className: "issue" }, el("div", { className: "head" }, pill("blocking", "blocking"), el("code", { textContent: "inheritance-cycle" })), el("div", { className: "msg", textContent: c })));
   const sorted = [...detail.issues].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
   const writeOpen = sorted.filter(i => i.code === "write-open" && i.where !== detail.id).map(i => i.where.slice(detail.id.length + 1));
+  const unbound = sorted.filter(i => i.code === "parameter-not-bound").length;
+  if (unbound) {
+    v.push(el("div", { className: "row" }, el("button", {
+      className: "primary",
+      textContent: "Fix " + unbound + " address" + (unbound === 1 ? "" : "es") + " on this UDT",
+      title: "Turns each {parameter} address into a parameter binding, the form Ignition fills in. One undo step.",
+      onclick: () => edit({ op: "bindParameters", typeId: detail.id }, "Addresses on " + detail.id.split("/").pop() + " now use parameter bindings."),
+    }), el("button", {
+      textContent: "Fix every UDT",
+      onclick: () => edit({ op: "bindParameters", typeId: "*" }, "Addresses on every UDT now use parameter bindings."),
+    })));
+  }
   if (writeOpen.length > 1) {
     v.push(el("div", { className: "row" }, el("button", {
       textContent: "Make all " + writeOpen.length + " writable members Read Only",
@@ -518,6 +1430,10 @@ async function render() {
         el("div", { className: "why" }, el("b", { textContent: "Why it matters: " }), help.why),
         el("div", { className: "why" }, el("b", { textContent: "How to fix: " }), help.fix),
       ] : []),
+      ...(ISSUE_DOCS[i.code] ? [el("div", { className: "why" }, el("a", {
+        href: ISSUE_DOCS[i.code], target: "_blank", rel: "noopener", textContent: "Ignition docs",
+        onclick: e => e.stopPropagation(),
+      }))] : []),
       el("div", { className: "tech", textContent: i.code + ": " + i.message }),
       ...(i.code === "write-open" && member ? [el("div", { className: "fix" }, el("button", {
         textContent: "Make Read Only",
@@ -547,8 +1463,23 @@ async function render() {
 
 $("newType").append(...options(DATA_TYPES, "Float4"));
 $("newSource").append(...options(SOURCES, "memory", SOURCE_LABELS));
-if (localStorage.getItem("dcstudio.guide") === "closed") $("guide").open = false;
-$("guide").addEventListener("toggle", () => localStorage.setItem("dcstudio.guide", $("guide").open ? "open" : "closed"));
+$("resources").replaceChildren(...RESOURCES.map(g => el("div", { className: "group" },
+  el("b", { textContent: g.group }),
+  el("ul", {}, ...g.links.map(([title, href, desc]) => el("li", {},
+    el("a", { href, target: "_blank", rel: "noopener", textContent: title }),
+    el("span", { className: "desc", textContent: " " + desc }),
+  ))),
+)));
+$("menuBtn").onclick = () => $("menu").showModal();
+$("menuClose").onclick = () => $("menu").close();
+for (const tab of document.querySelectorAll("#menu .tab")) {
+  tab.onclick = () => {
+    for (const other of document.querySelectorAll("#menu .tab")) other.classList.toggle("active", other === tab);
+    $("tab-howto").hidden = tab.dataset.tab !== "howto";
+    $("tab-links").hidden = tab.dataset.tab !== "links";
+  };
+}
+if (!localStorage.getItem("dcstudio.seenMenu")) { localStorage.setItem("dcstudio.seenMenu", "1"); $("menu").showModal(); }
 $("addMember").onclick = () => edit({
   op: "addMember", typeId: selected, folder: $("newFolder").value, name: $("newName").value,
   dataType: $("newType").value, valueSource: $("newSource").value,
@@ -558,8 +1489,549 @@ $("undo").onclick = () => command("/api/v1/undo", "Undo");
 $("redo").onclick = () => command("/api/v1/redo", "Redo");
 $("save").onclick = () => command("/api/v1/save", () => "Saved to " + summary.savePath);
 $("filter").oninput = renderTree;
-$("copyPath").onclick = () => detail && copy(PROVIDER + detail.id, "tag path");
-$("copyJson").onclick = $("copyJson2").onclick = () => detail && copy(JSON.stringify(detail.native, null, 2), "native JSON for " + detail.id);
+$("memberFilter").oninput = () => render();
+$("paramFilter").oninput = () => render();
+$("libFold").open = localStorage.getItem("dcstudio.libOpen") === "1";
+$("libFold").ontoggle = () => localStorage.setItem("dcstudio.libOpen", $("libFold").open ? "1" : "0");
+$("showInherited").checked = localStorage.getItem("dcstudio.showInherited") !== "0";
+$("showInherited").onchange = e => { localStorage.setItem("dcstudio.showInherited", e.target.checked ? "1" : "0"); render(); };
+
+async function go(id, path) {
+  if (!summary.types.some(t => t.id === id)) return log(id + " is not in this document.", true);
+  selected = id;
+  $("memberFilter").value = "";
+  await render();
+  document.querySelector("#tree button.active")?.scrollIntoView({ block: "nearest" });
+  if (path) {
+    const row = document.getElementById(rowId(path));
+    if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1500); }
+  }
+}
+
+// Device addresses: values from a register map, each with its source, then a named sign-off
+const ADDR_KINDS = { Addr_: ["ignition-modbus", "modbus-register"], Oid_: ["snmp-oid"], Obj_: ["bacnet-object"] };
+const ADDR_STATUS = {
+  verified: ["ok", "Signed off"],
+  unverified: ["warning", "Not signed off"],
+  changed: ["warning", "Changed after its source was recorded"],
+  "no-source": ["warning", "No source recorded"],
+  empty: ["info", "Empty"],
+};
+let addrDoc = null;
+let addrPending = {};
+function words(text) {
+  return String(text).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1);
+}
+function suggestionsFor(row) {
+  if (!addrDoc) return [];
+  const prefix = Object.keys(ADDR_KINDS).find(p => row.key.startsWith(p));
+  const kinds = ADDR_KINDS[prefix] || [];
+  const want = words(row.point);
+  return addrDoc.points.filter(p => kinds.includes(p.kind)).map(p => {
+    const have = new Set(words((p.name || "") + " " + (p.line || "")));
+    return { p, score: want.filter(w => have.has(w)).length };
+  }).sort((a, b) => b.score - a.score).slice(0, 25);
+}
+function openAddresses() {
+  if (!detail) return;
+  addrPending = {};
+  const leaf = detail.id.split("/").pop();
+  $("adTitle").textContent = "Device addresses: " + leaf;
+  const generic = detail.children.length || /_(Modbus|SNMP|BACnet)$/.test(leaf);
+  $("adOem").hidden = !generic;
+  $("adOem").replaceChildren(
+    "Addresses usually belong on an OEM child, one UDT per manufacturer model, so " + leaf + " stays a clean template. ",
+    el("button", { textContent: "Make an OEM child of " + leaf, onclick: () => { $("addrDlg").close(); $("newChild").click(); } }),
+  );
+  renderAddresses();
+  $("addrDlg").showModal();
+}
+function renderAddresses() {
+  const rows = detail.addresses;
+  $("adRows").replaceChildren(...rows.map(row => {
+    const pending = addrPending[row.key];
+    const [cls, text] = ADDR_STATUS[row.status] || ["info", row.status];
+    const record = row.record;
+    const statusText = row.status === "verified" ? text + " by " + record.verifiedBy : text;
+    const value = el("input", {
+      type: "text", className: "mono", spellcheck: false,
+      value: pending ? pending.value : row.value,
+      placeholder: "empty",
+      oninput: e => {
+        addrPending[row.key] = { value: e.target.value, source: { document: $("adDoc").value.trim(), sha256: addrDoc && $("adDoc").value.trim() === addrDoc.source ? addrDoc.sha256 : "", page: page.value } };
+        tr.classList.add("pending");
+        $("adPending").textContent = Object.keys(addrPending).length + " not saved yet";
+      },
+    });
+    const page = el("input", { type: "text", size: 3, value: pending ? pending.source.page || "" : (record?.source?.page ?? ""), placeholder: "page", oninput: () => { if (addrPending[row.key]) addrPending[row.key].source.page = page.value; } });
+    const options = suggestionsFor(row);
+    const pick = options.length ? el("select", {
+      onchange: e => {
+        const chosen = options[Number(e.target.value)]?.p;
+        if (!chosen) return;
+        if (chosen.kind === "modbus-register") {
+          log("Register " + chosen.address + " is a raw register number. Type the Ignition address yourself using the map's offset rules, for example HRF" + chosen.address + " may need an offset.", true);
+        }
+        value.value = chosen.kind === "modbus-register" ? "" : chosen.address;
+        page.value = chosen.page ?? "";
+        addrPending[row.key] = { value: value.value, source: { document: addrDoc.source, sha256: addrDoc.sha256, page: chosen.page, line: chosen.line, kind: chosen.kind } };
+        tr.classList.add("pending");
+        $("adPending").textContent = Object.keys(addrPending).length + " not saved yet";
+      },
+    }, el("option", { value: "", textContent: "pick from " + addrDoc.source }), ...options.map((o, i) => el("option", { value: i, textContent: (o.score ? "★ " : "") + o.p.address + "  " + (o.p.name || o.p.line).slice(0, 60) + "  (p." + o.p.page + ")" }))) : el("span", { className: "muted", textContent: record?.source ? record.source.document : (addrDoc ? "nothing that fits" : "") });
+    const tr = el("tr", { className: pending ? "pending" : "" },
+      el("td", {}, row.value && row.setOn === detail.id ? el("input", { type: "checkbox", className: "adTick", value: row.key, checked: row.status === "unverified" }) : ""),
+      el("td", { className: "pt", textContent: row.key, title: row.setOn && row.setOn !== detail.id ? "Value set on " + row.setOn : "" }),
+      el("td", { className: "pt", textContent: row.point.replace(/_/g, "/") }),
+      el("td", {}, value),
+      el("td", {}, pick),
+      el("td", {}, page),
+      el("td", {}, pill(cls, statusText, record ? "From " + record.source.document + (record.source.page ? " page " + record.source.page : "") + (record.source.line ? "\n" + record.source.line : "") + (record.verifiedAt ? "\nSigned " + record.verifiedAt + (record.note ? ": " + record.note : "") : "") : ""),
+        row.setOn && row.setOn !== detail.id ? el("div", { className: "from" }, "set on ", el("a", { textContent: row.setOn.split("/").pop(), onclick: () => { $("addrDlg").close(); go(row.setOn); } })) : null),
+    );
+    return tr;
+  }));
+  $("adPending").textContent = Object.keys(addrPending).length ? Object.keys(addrPending).length + " not saved yet" : "";
+}
+$("addrBtn").onclick = openAddresses;
+$("simBtn").onclick = () => { $("simOut").replaceChildren(); $("simState").textContent = ""; $("simDlg").showModal(); };
+$("simClose").onclick = () => $("simDlg").close();
+$("simRun").onclick = async () => {
+  $("simRun").disabled = true;
+  $("simState").textContent = "Running. This takes 5 to 45 seconds...";
+  $("simOut").replaceChildren();
+  try {
+    const r = await call("POST", "/api/v1/sim/prove", { typeId: detail.id });
+    $("simState").textContent = "";
+    $("simOut").replaceChildren(
+      el("div", { className: "status " + (r.status === "pass" ? "ready" : "notready") }, el("strong", { textContent: r.summary })),
+      el("table", {},
+        el("thead", {}, el("tr", {}, ...["Member", "Demo address", "Data type", "Expected", "Quality", "Read", ""].map(h => el("th", { textContent: h })))),
+        el("tbody", {}, ...(r.points || []).map(p => el("tr", { className: p.ok ? "" : "error" },
+          el("td", {}, el("code", { textContent: p.member })), el("td", {}, el("code", { textContent: p.address })),
+          el("td", { textContent: p.dataType }), el("td", { textContent: String(p.expected) }),
+          el("td", { textContent: p.quality || "" }), el("td", { textContent: p.value ?? "" }), el("td", { textContent: p.ok ? "✓" : p.ok === false ? "✗" : "" }))))),
+      el("p", { className: "muted", textContent: r.note || "" }),
+    );
+    log(r.summary, r.status !== "pass");
+  } catch (error) {
+    $("simState").textContent = "";
+    log(error.message, true);
+  }
+  $("simRun").disabled = false;
+};
+$("stdBtn").onclick = () => detail && edit({ op: "applyStandard", typeId: detail.id },
+  "Standard alarms and history added to " + detail.id.split("/").pop() + ". Alarm limits are starting values: confirm them in Parameters.");
+function alarmLine(m) {
+  const parts = [...(m.alarms || []).map(name => "alarm: " + name), ...(m.history ? ["history"] : [])];
+  return parts.length ? el("div", { className: "sub alarmline", textContent: parts.join(" · ") }) : null;
+}
+$("adClose").onclick = () => {
+  if (Object.keys(addrPending).length && !confirm("Close without saving " + Object.keys(addrPending).length + " address(es)?")) return;
+  $("addrDlg").close();
+};
+$("adRead").onclick = () => $("adFile").click();
+$("adFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  $("adBusy").hidden = false;
+  $("adBusy").textContent = "Reading " + file.name + " with OCR on this PC...";
+  try {
+    addrDoc = await call("POST", "/api/v1/extract", { name: file.name, data: await base64Of(file) });
+    $("adDoc").value = addrDoc.source;
+    log("Read " + file.name + ": " + addrDoc.points.length + " address(es) found. Pick one per row; nothing is filled in for you.");
+    renderAddresses();
+  } catch (error) {
+    log("Could not read " + file.name + ": " + error.message, true);
+  }
+  $("adBusy").hidden = true;
+};
+$("adSave").onclick = async () => {
+  const rows = Object.entries(addrPending).filter(([, p]) => p.value.trim() !== "").map(([key, p]) => ({
+    typeId: detail.id, key, value: p.value.trim(), source: { ...p.source, document: p.source.document || $("adDoc").value.trim() },
+  }));
+  if (!rows.length) return log("Nothing to save. Type or pick a value first.", true);
+  if (rows.some(r => !r.source.document)) return log("Fill in Source document so everyone knows where the addresses came from.", true);
+  try {
+    summary = await call("POST", "/api/v1/addresses/record", { rows });
+    addrPending = {};
+    log("Saved " + rows.length + " address(es) on " + detail.id + " with their source. They still need a sign-off.");
+    await render();
+    renderAddresses();
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("adSign").onclick = async () => {
+  const keys = [...document.querySelectorAll(".adTick:checked")].map(i => i.value);
+  if (!keys.length) return log("Tick the addresses you checked.", true);
+  if (!$("adConfirm").checked) return log("Tick the box that says you compared the addresses with the document.", true);
+  try {
+    summary = await call("POST", "/api/v1/addresses/verify", { typeId: detail.id, keys, by: $("adBy").value, note: $("adNote").value });
+    localStorage.setItem("dcstudio.signer", $("adBy").value);
+    $("adConfirm").checked = false;
+    log(keys.length + " address(es) on " + detail.id + " signed off by " + $("adBy").value + ".");
+    await render();
+    renderAddresses();
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("adBy").value = localStorage.getItem("dcstudio.signer") || "";
+
+// Changes and commit
+const CH_LABEL = {
+  "type-added": ["+", "add", "new UDT"], "type-removed": ["−", "del", "UDT removed"], parent: ["~", "mod", "parent"],
+  "type-property": ["~", "mod", "UDT setting"], "parameter-added": ["+", "add", "parameter"], "parameter-removed": ["−", "del", "parameter"],
+  "parameter-changed": ["~", "mod", "parameter"], "member-added": ["+", "add", "member"], "member-removed": ["−", "del", "member"], "member-changed": ["~", "mod", "member"],
+};
+function shown(v) {
+  if (v === undefined || v === null) return "(not set)";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+async function openChanges() {
+  const against = $("chAgainst").value;
+  $("chGwRow").hidden = against !== "gateway";
+  let r;
+  try {
+    r = against === "gateway"
+      ? await call("GET", "/api/v1/drift?url=" + encodeURIComponent($("chUrl").value) + "&provider=" + encodeURIComponent($("chProv").value))
+      : await call("GET", "/api/v1/diff?against=" + against + "&path=" + encodeURIComponent($("chPath").value || ""));
+  } catch (error) {
+    $("chSummary").replaceChildren(el("div", { className: "verdict bad" }, pill("error", "Could not compare"), el("b", { textContent: error.message })));
+    $("chList").replaceChildren();
+    if (!$("chDlg").open) $("chDlg").showModal();
+    return log(error.message, true);
+  }
+  if (!$("chPath").value && r.repoPath) $("chPath").value = r.repoPath;
+  const byType = {};
+  for (const c of r.changes) (byType[c.type] ||= []).push(c);
+  $("chSummary").replaceChildren(el("div", { className: "verdict " + (r.changes.length ? "good" : "") },
+    pill(r.changes.length ? "warning" : "ok", r.changes.length ? r.changes.length + " change(s)" : "No changes"),
+    el("div", {}, el("b", { textContent: "Compared with " + r.label + "." }),
+      el("div", { className: "plain", textContent: r.new ? "This file is new to the repository, so everything in it will be added."
+        : against === "gateway"
+          ? Object.keys(byType).length + " UDT(s) differ from the gateway. " + r.notOnGateway.length + " of yours are not on the gateway yet. " + r.onlyOnGateway.length + " exist only on the gateway and are left alone. The gateway was only read."
+          : Object.keys(byType).length + " UDT(s) changed." }))),
+    ...(against === "gateway" && r.onlyOnGateway.length ? [el("details", {}, el("summary", { textContent: "Only on the gateway (" + r.onlyOnGateway.length + ")" }), el("ul", { className: "detailList" }, ...r.onlyOnGateway.map(t => el("li", { textContent: t }))))] : []),
+    ...(against === "gateway" && r.notOnGateway.length ? [el("details", {}, el("summary", { textContent: "Not on the gateway yet (" + r.notOnGateway.length + ")" }), el("ul", { className: "detailList" }, ...r.notOnGateway.map(t => el("li", { textContent: t }))))] : []));
+  $("chList").replaceChildren(...Object.entries(byType).map(([type, list]) => el("div", {},
+    el("div", { className: "chType" }, typeLinkIn("chDlg", type), el("span", { className: "muted", textContent: "  " + type })),
+    ...list.map(c => {
+      const [sign, cls, what] = CH_LABEL[c.kind] || ["~", "mod", c.kind];
+      return el("div", { className: "chRow" },
+        el("span", { className: "sign " + cls, textContent: sign }),
+        el("span", {}, el("span", { className: "muted", textContent: what + " " }), el("code", { textContent: c.what })),
+        el("span", {}, c.kind.endsWith("-changed") || c.kind === "parent" || c.kind === "type-property"
+          ? [el("code", { className: "was", textContent: shown(c.before) }), " → ", el("code", { className: "now", textContent: shown(c.after) })]
+          : c.after !== null && c.after !== undefined ? el("code", { textContent: shown(c.after) }) : c.before !== null && c.before !== undefined ? el("code", { className: "was", textContent: shown(c.before) }) : ""));
+    }))));
+  if (!$("chDlg").open) $("chDlg").showModal();
+}
+$("changesBtn").onclick = openChanges;
+$("chAgainst").onchange = openChanges;
+$("chUrl").onchange = $("chProv").onchange = openChanges;
+$("chClose").onclick = () => $("chDlg").close();
+$("chCommit").onclick = async () => {
+  try {
+    summary = await call("POST", "/api/v1/git/commit", { path: $("chPath").value, message: $("chMsg").value });
+    log(summary.import?.git?.message || "Committed.");
+    renderHeader();
+    $("chMsg").value = "";
+    $("chAgainst").value = "repo";
+    await openChanges();
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+
+// Sparkplug B birth message -> MQTT UDT
+function spBody(preview) {
+  let document;
+  try {
+    document = JSON.parse($("spText").value);
+  } catch {
+    throw new Error("That is not JSON. Paste the decoded DBIRTH message or an MQTT Engine tag export.");
+  }
+  return { document, udtName: $("spName").value.trim(), parent: $("spParent").value, folder: $("spFolder").value.trim(), preview };
+}
+$("spBtn").onclick = () => {
+  const classes = summary.types.filter(t => !/_(Modbus|SNMP|BACnet)|RFC1628/.test(t.id));
+  const guess = selected && classes.some(t => t.id === selected) ? selected : "";
+  $("spParent").replaceChildren(el("option", { value: "", textContent: "(nothing, a stand-alone UDT)" }), ...classes.map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === guess })));
+  $("spFolder").value = guess ? guess.split("/").slice(0, -1).join("/") : "MQTT";
+  $("spCreate").disabled = true;
+  $("spResult").replaceChildren();
+  $("spDlg").showModal();
+};
+$("spParent").onchange = () => { if ($("spParent").value) $("spFolder").value = $("spParent").value.split("/").slice(0, -1).join("/"); $("spCreate").disabled = true; };
+$("spText").oninput = () => { $("spCreate").disabled = true; };
+$("spClose").onclick = () => $("spDlg").close();
+$("spLoad").onclick = () => $("spFile").click();
+$("spFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (file) $("spText").value = await file.text();
+  $("spCreate").disabled = true;
+};
+$("spPreview").onclick = async () => {
+  try {
+    const p = await call("POST", "/api/v1/sparkplug", spBody(true));
+    const list = (title, items, note) => items.length ? el("details", { open: items.length < 12 }, el("summary", { textContent: title + " (" + items.length + ")" }),
+      note ? el("div", { className: "plain", textContent: note }) : null,
+      el("ul", { className: "detailList" }, ...items.map(i => el("li", { textContent: typeof i === "string" ? i : i.path + ": parent says " + i.parent + ", device sends " + i.device })))) : null;
+    $("spResult").replaceChildren(
+      el("div", { className: "verdict good" }, pill("ok", "Preview"), el("div", {}, el("b", { textContent: p.metricCount + " metrics read. Will create " + p.typeId + "." }),
+        el("div", { className: "plain", textContent: p.matched.length + " match points the parent already has, " + p.added.length + " are new members." }))),
+      list("Bound to parent points", p.matched),
+      list("New members from the device", p.added),
+      list("Data type differs from the parent", p.retyped, "The device's type is used. Check the equipment definition still fits."),
+      list("Parent points the device does not send", p.unbound, "These stay as the parent defines them, usually an empty placeholder."),
+    );
+    $("spCreate").disabled = false;
+  } catch (error) {
+    $("spResult").replaceChildren(el("div", { className: "verdict bad" }, pill("error", "Cannot use this"), el("b", { textContent: error.message })));
+  }
+};
+$("spCreate").onclick = async () => {
+  try {
+    const body = spBody(false);
+    summary = await call("POST", "/api/v1/sparkplug", body);
+    const id = (body.folder ? body.folder.replace(/^\/+|\/+$/g, "") + "/" : "") + body.udtName;
+    $("spDlg").close();
+    log("Created " + id + " from a Sparkplug birth message. Set SpGroup, SpEdgeNode and SpDevice per instance.");
+    await go(id);
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+
+// Equipment definition approvals
+let equipment = null;
+let apSelected = null;
+const AP_STATUS = { approved: ["ok", "Approved"], draft: ["warning", "Draft"], retired: ["info", "Retired"] };
+async function openApprovals() {
+  try {
+    equipment = await call("GET", "/api/v1/equipment");
+  } catch (error) {
+    return log(error.message, true);
+  }
+  if (!apSelected && detail?.match?.definitionId) apSelected = detail.match.definitionId;
+  renderApprovals();
+  if (!$("apprDlg").open) $("apprDlg").showModal();
+}
+function renderApprovals() {
+  $("apList").replaceChildren(...equipment.definitions.map(d => {
+    const [cls, text] = AP_STATUS[d.status] || ["info", d.status];
+    return el("tr", { className: d.id === apSelected ? "on" : "", onclick: () => { apSelected = d.id; renderApprovals(); } },
+      el("td", {}, el("b", { textContent: d.name }), el("div", { className: "sub", textContent: d.id })),
+      el("td", {}, pill(cls, text)),
+      el("td", { textContent: d.matches.length || "none" }));
+  }));
+  const d = equipment.definitions.find(x => x.id === apSelected);
+  if (!d) return $("apDetail").replaceChildren("Pick a definition on the left.");
+  const approve = d.status === "draft";
+  const by = el("input", { size: 26, value: localStorage.getItem("dcstudio.signer") || "", placeholder: "your full name", spellcheck: false });
+  const reason = el("input", { size: 50, placeholder: approve ? "for example reviewed with the EPMS standard v2 at design review 12/3" : "why it is being pulled back", spellcheck: false });
+  const sure = el("input", { type: "checkbox" });
+  $("apDetail").replaceChildren(
+    el("h3", { textContent: d.name }),
+    el("div", { className: "muted", textContent: d.id + " · version " + d.version + " · " + d.points.filter(p => p.required).length + " required points" }),
+    d.last ? el("div", { className: "plain", textContent: "Last decision: " + d.last.action + " by " + d.last.by + " on " + d.last.at.slice(0, 10) + ". " + d.last.reason }) : el("div", { className: "plain", textContent: "No decision recorded yet." }),
+    el("div", { className: "plain", style: "margin-top:6px" }, "UDTs that match exactly: ", ...(d.matches.length ? d.matches.flatMap((id, i) => [i ? ", " : "", typeLinkIn("apprDlg", id)]) : ["none"])),
+    el("details", {}, el("summary", { textContent: "Points (" + d.points.length + ")" }),
+      el("ul", { className: "points" }, ...d.points.map(p => el("li", { textContent: p.name + "  " + p.dataType + (p.unit ? " " + p.unit : "") + (p.required ? "" : "  (optional)") })))),
+    el("div", { className: "signoff" },
+      el("b", { textContent: approve ? "Approve this definition" : d.status === "approved" ? "Revoke approval" : "This definition cannot be changed here" }),
+      ...(approve || d.status === "approved" ? [
+        el("div", { className: "row" }, el("label", {}, "Your name ", by)),
+        el("div", { className: "row" }, el("label", {}, "Reason ", reason)),
+        el("div", { className: "row" }, el("label", {}, sure, approve ? " I reviewed the point list, data types, and units, and they are right for this kind of equipment." : " I want this definition back to draft. Matching UDTs stop being production-ready.")),
+        el("div", { className: "row" }, el("button", {
+          className: approve ? "primary" : "",
+          textContent: approve ? "Approve" : "Revoke",
+          onclick: async () => {
+            try {
+              summary = await call("POST", "/api/v1/equipment/decide", { id: d.id, action: approve ? "approve" : "revoke", by: by.value, reason: reason.value, confirmed: sure.checked });
+              localStorage.setItem("dcstudio.signer", by.value);
+              log(d.id + (approve ? " approved" : " set back to draft") + " by " + by.value + ".");
+              await render();
+              await openApprovals();
+            } catch (error) {
+              log(error.message, true);
+            }
+          },
+        })),
+      ] : []),
+    ),
+  );
+}
+function typeLinkIn(dialogId, id) {
+  return el("a", { className: "jump", textContent: id.split("/").pop(), title: "Open " + id, onclick: () => { $(dialogId).close(); go(id); } });
+}
+$("apprBtn").onclick = openApprovals;
+$("apClose").onclick = () => $("apprDlg").close();
+
+// Device list -> UDT instances
+function saveText(text, filename, type) {
+  const link = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: filename });
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+$("bulkBtn").onclick = () => {
+  $("bkFor").textContent = selected ? "(" + selected.split("/").pop() + ")" : "";
+  $("bulkDlg").showModal();
+};
+$("bkClose").onclick = () => $("bulkDlg").close();
+$("bkTemplate").onclick = async () => {
+  if (!selected) return log("Pick a UDT first.", true);
+  try {
+    const t = await call("GET", "/api/v1/instances/template?id=" + encodeURIComponent(selected));
+    saveText(t.csv, t.name, "text/csv");
+    log("Saved " + t.name + ". Open it in Excel, add one row per device, and save.");
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("bkUpload").onclick = () => $("bkFile").click();
+$("bkFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  $("bkResult").replaceChildren(el("div", { className: "busy", textContent: "Checking " + file.name + ($("bkSandbox").checked ? " and importing into the sandbox..." : "...") }));
+  try {
+    const r = await call("POST", "/api/v1/instances", { name: file.name, data: await base64Of(file), sandbox: $("bkSandbox").checked });
+    const good = r.instanceCount && !r.errors;
+    const [cls, text] = STATUS_PILL[r.sandbox.status] || ["info", r.sandbox.status];
+    $("bkResult").replaceChildren(
+      el("div", { className: "verdict " + (good ? "good" : "bad") },
+        pill(good ? "ok" : "error", good ? "Tags made" : r.instanceCount ? "Some rows skipped" : "No tags made"),
+        el("div", {}, el("b", { textContent: r.instanceCount + " of " + r.rowCount + " row(s) became tags." }),
+          el("div", { className: "plain", textContent: r.errors + " row(s) with errors were left out. " + r.warnings + " warning(s) to check." }))),
+      el("div", { className: "check" }, el("div", { className: "head" }, pill(cls, text), el("b", { textContent: "Sandbox round trip" })), el("div", { className: "plain", textContent: r.sandbox.summary }),
+        r.sandbox.details?.length ? el("details", {}, el("summary", { textContent: "Details (" + r.sandbox.details.length + ")" }), el("ul", { className: "detailList" }, ...r.sandbox.details.map(detailLine))) : null),
+      r.issues.length ? el("table", {}, el("thead", {}, el("tr", {}, ...["Row", "Name", "", "What to fix"].map(h => el("th", { textContent: h })))),
+        el("tbody", {}, ...r.issues.map(i => el("tr", {}, el("td", { textContent: i.row }), el("td", { textContent: i.name }), el("td", {}, pill(i.severity, i.severity)), el("td", { textContent: i.message }))))) : null,
+      el("div", { className: "row" },
+        r.instanceCount ? el("button", { className: "primary", textContent: "Download tags (.json)", onclick: () => saveText(JSON.stringify(r.tags, null, 2) + "\n", file.name.replace(/\.[^.]+$/, "") + ".tags.json", "application/json") }) : null,
+        el("span", { className: "muted", textContent: "Also saved in " + r.file + ". In the Designer: Tag Browser, right-click the provider, Import Tags. Import the UDTs first." })),
+    );
+    log(file.name + ": " + r.instanceCount + " tag(s) made, " + r.errors + " error(s), " + r.warnings + " warning(s). Sandbox: " + r.sandbox.status + ".");
+  } catch (error) {
+    $("bkResult").replaceChildren(el("div", { className: "verdict bad" }, pill("error", "Failed"), el("b", { textContent: error.message })));
+  }
+};
+
+// New child UDT
+$("newChild").onclick = () => {
+  if (!detail) return;
+  const leaf = detail.id.split("/").pop();
+  $("ntHelp").textContent = "The new UDT inherits every member and parameter from " + leaf + ". Change only what differs, for example the address parameters for one manufacturer's model.";
+  $("ntName").value = leaf + "_";
+  $("ntFolder").value = detail.id.split("/").slice(0, -1).join("/");
+  $("ntDoc").value = "";
+  $("childDlg").showModal();
+  $("ntName").focus();
+};
+$("ntClose").onclick = () => $("childDlg").close();
+$("ntCreate").onclick = async () => {
+  const name = $("ntName").value.trim();
+  const folder = $("ntFolder").value.trim().replace(/^\/+|\/+$/g, "");
+  try {
+    summary = await call("POST", "/api/v1/udts/edit", { op: "addType", parent: detail.id, name, folder, documentation: $("ntDoc").value.trim() });
+    $("childDlg").close();
+    log("Created " + (folder ? folder + "/" : "") + name + " inheriting " + detail.id);
+    await go((folder ? folder + "/" : "") + name);
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("ntName").onkeydown = e => { if (e.key === "Enter") $("ntCreate").click(); };
+
+// Command palette
+const COMMANDS = [
+  ["Verify & build", "Ctrl+Enter", () => { openBuild(); runBuild(); }],
+  ["Save", "Ctrl+S", () => $("save").click()],
+  ["Export this UDT", "", () => $("exportType").click()],
+  ["Export everything", "", () => $("exportAll").click()],
+  ["Import files", "", () => $("importBtn").click()],
+  ["Show or hide Library & import", "", () => { $("libFold").open = !$("libFold").open; }],
+  ["Pull UDTs from a gateway on this PC", "", () => $("pullBtn").click()],
+  ["New child UDT of the selected one", "", () => $("newChild").click()],
+  ["Device addresses of the selected UDT", "", () => openAddresses()],
+  ["Make tags from a device list (CSV or Excel)", "", () => $("bulkBtn").click()],
+  ["Review & approve equipment definitions", "", () => openApprovals()],
+  ["Prove addresses of the selected UDT with the Modbus simulator", "", () => detail && detail.simulator ? $("simBtn").click() : log("Pick a Modbus UDT first, for example UPS_Modbus.", true)],
+  ["Fix plain-text {parameter} addresses on every UDT", "", () => edit({ op: "bindParameters", typeId: "*" }, "Addresses on every UDT now use parameter bindings.")],
+  ["Add standard alarms & history to every equipment class", "", () => edit({ op: "applyStandard", typeId: "*" }, "Standard alarms and history added to every class that has a standard. Alarm limits are starting values: confirm them in Parameters.")],
+  ["MQTT UDT from a Sparkplug birth message", "", () => $("spBtn").click()],
+  ["Toggle inherited members", "", () => { $("showInherited").click(); }],
+  ["Collapse all folders", "", () => { for (const t of summary.types) collapsed.add(t.id.split("/").slice(0, -1).join("/")); localStorage.setItem("dcstudio.collapsed", JSON.stringify([...collapsed])); renderTree(); }],
+  ["Expand all folders", "", () => { collapsed.clear(); localStorage.setItem("dcstudio.collapsed", "[]"); renderTree(); }],
+  ["Changes and commit", "", () => openChanges()],
+  ["Drift: compare with a gateway on this PC (read only)", "", () => { $("chAgainst").value = "gateway"; openChanges(); }],
+  ["Copy tag path", "", () => detail && copy(PROVIDER + detail.id, "tag path")],
+  ["Copy native JSON", "", () => detail && copy(JSON.stringify(detail.native, null, 2), "native JSON for " + detail.id)],
+  ["Undo", "Ctrl+Z", () => $("undo").click()],
+  ["Redo", "Ctrl+Y", () => $("redo").click()],
+  ["How it works", "", () => $("menu").showModal()],
+];
+let paletteItems = [];
+let paletteIndex = 0;
+function renderPalette() {
+  const q = $("paletteInput").value.trim();
+  const types = summary.types.filter(t => !q || fuzzy(t.id, q)).slice(0, 40).map(t => ({
+    kind: "UDT", label: t.id, hint: (t.parent ? "inherits " + t.parent.split("/").pop() + " · " : "") + t.memberCount + " members", run: () => go(t.id),
+  }));
+  const members = q.length > 2 && detail ? [...detail.members, ...detail.inherited].filter(m => fuzzy(m.path, q)).slice(0, 10).map(m => ({
+    kind: "Member", label: m.path, hint: "in " + detail.id.split("/").pop(), run: () => go(detail.id, m.path),
+  })) : [];
+  const cmds = COMMANDS.filter(([label]) => !q || fuzzy(label, q)).map(([label, hint, run]) => ({ kind: "Command", label, hint, run }));
+  paletteItems = q && cmds.length && /^[a-z]/i.test(q) && !types.length ? [...cmds, ...members] : [...types, ...members, ...cmds];
+  paletteIndex = Math.min(paletteIndex, Math.max(paletteItems.length - 1, 0));
+  $("paletteList").replaceChildren(...paletteItems.map((item, i) => el("div", {
+    className: i === paletteIndex ? "on" : "",
+    onclick: () => runPalette(i),
+    onmousemove: () => { if (paletteIndex !== i) { paletteIndex = i; renderPalette(); } },
+  }, el("span", { className: "kind", textContent: item.kind }), el("span", { className: "label", textContent: item.label }), el("span", { className: "hint", textContent: item.hint }))));
+  $("paletteList").children[paletteIndex]?.scrollIntoView({ block: "nearest" });
+}
+function openPalette() {
+  $("paletteInput").value = "";
+  paletteIndex = 0;
+  renderPalette();
+  $("palette").showModal();
+  $("paletteInput").focus();
+}
+function runPalette(i) {
+  const item = paletteItems[i];
+  $("palette").close();
+  if (item) item.run();
+}
+$("paletteBtn").onclick = openPalette;
+$("paletteInput").oninput = () => { paletteIndex = 0; renderPalette(); };
+$("paletteInput").onkeydown = e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); paletteIndex = Math.min(paletteIndex + 1, paletteItems.length - 1); renderPalette(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); paletteIndex = Math.max(paletteIndex - 1, 0); renderPalette(); }
+  else if (e.key === "Enter") { e.preventDefault(); runPalette(paletteIndex); }
+};
+$("palette").onclick = e => { if (e.target === $("palette")) $("palette").close(); };
+
+document.addEventListener("keydown", e => {
+  const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName) && document.activeElement.type !== "checkbox";
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); openBuild(); runBuild(); return; }
+  if (typing || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("filter").focus(); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "j" || e.key === "k") {
+    const list = visibleTypes().filter(t => $("filter").value.trim() || !collapsed.has(t.id.split("/").slice(0, -1).join("/")) || t.id === selected);
+    const at = list.findIndex(t => t.id === selected);
+    const next = list[Math.min(Math.max(at + (e.key === "ArrowDown" || e.key === "j" ? 1 : -1), 0), list.length - 1)];
+    if (next && next.id !== selected) { e.preventDefault(); go(next.id); }
+  }
+});
+$("copyJson2").onclick = () => detail && copy(JSON.stringify(detail.native, null, 2), "native JSON for " + detail.id);
 
 document.addEventListener("keydown", e => {
   if (!(e.ctrlKey || e.metaKey)) return;
@@ -570,7 +2042,31 @@ document.addEventListener("keydown", e => {
   else if (key === "z" && !e.shiftKey && !$("undo").disabled) { e.preventDefault(); $("undo").click(); }
   else if ((key === "y" || (key === "z" && e.shiftKey)) && !$("redo").disabled) { e.preventDefault(); $("redo").click(); }
 });
-window.addEventListener("beforeunload", e => { if (summary?.dirty) e.preventDefault(); });
+window.addEventListener("beforeunload", e => { if (summary?.dirty && !summary.autosaveSeconds) e.preventDefault(); });
+setInterval(async () => {
+  try {
+    const fresh = await call("GET", "/api/v1/workspace");
+    if (fresh.savedAt !== summary?.savedAt || fresh.dirty !== summary?.dirty || fresh.autosaveError !== summary?.autosaveError) { summary = fresh; renderHeader(); }
+  } catch { /* editor stopped; the next action reports it */ }
+}, 20000);
+
+async function download(url, filename) {
+  try {
+    const data = await call("GET", url);
+    const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" })), download: filename });
+    link.click();
+    URL.revokeObjectURL(link.href);
+    log("Exported " + filename + ". Import it in the Designer: Tag Browser, UDT Definitions, right-click, Import Tags.");
+  } catch (error) {
+    log("Export failed: " + error.message, true);
+  }
+  $("exportMenu").open = false;
+}
+$("exportType").onclick = () => selected
+  ? download("/api/v1/udts/export?id=" + encodeURIComponent(selected), selected.split("/").pop() + ".udt.json")
+  : log("Pick a UDT first.", true);
+$("exportAll").onclick = () => download("/api/v1/udts/export", (summary.source.split(/[\\/]/).pop().replace(/\.json$/i, "") || "udts") + ".export.json");
+document.addEventListener("click", e => { if (!$("exportMenu").contains(e.target)) $("exportMenu").open = false; });
 
 load().catch(error => log(error.message, true));
 </script>

@@ -1,0 +1,135 @@
+{
+  "format": "dcstudio-standards/1",
+  "status": "draft",
+  "note": "Starting points for review, not site policy. Status alarms follow the meaning of the point (for example On battery = true). Analog limits are UDT parameters with a starting value; each site confirms or changes them, and the studio flags every limit still at its starting value. Priorities are suggestions.",
+  "history": {
+    "parameter": "HistoryProvider",
+    "dataTypes": ["Boolean", "Int4", "Float4", "Float8"],
+    "skipFolders": ["Info"]
+  },
+  "types": {
+    "DataCenter/Common/Device": {
+      "alarms": [
+        {"member": "CommOK", "name": "Communication lost", "mode": "Equality", "setpointA": 0, "priority": "High"},
+        {"member": "AlarmSummary", "name": "Device alarm", "mode": "Equality", "setpointA": 1, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Electrical/UPS/UPS": {
+      "alarms": [
+        {"member": "Status/OnBattery", "name": "On battery", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/BatteryLow", "name": "Battery low", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Status/OnBypass", "name": "On bypass", "mode": "Equality", "setpointA": 1, "priority": "Medium"},
+        {"member": "Status/ReplaceBattery", "name": "Replace battery", "mode": "Equality", "setpointA": 1, "priority": "Low"},
+        {"member": "Output/LoadPercent", "name": "Load high", "mode": "AboveValue", "limit": {"parameter": "AlmLoadHighPct", "startingValue": "80"}, "priority": "Medium"},
+        {"member": "Battery/RuntimeMinutes", "name": "Runtime low", "mode": "BelowValue", "limit": {"parameter": "AlmRuntimeLowMin", "startingValue": "10"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Electrical/PDU/PDU": {
+      "alarms": [
+        {"member": "Status/OverloadAlarm", "name": "Overload", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/BreakerTripped", "name": "Breaker tripped", "mode": "Equality", "setpointA": 1, "priority": "High"}
+      ]
+    },
+    "DataCenter/Electrical/RPP/RPP": {
+      "alarms": [
+        {"member": "Status/BranchAlarm", "name": "Branch alarm", "mode": "Equality", "setpointA": 1, "priority": "Medium"},
+        {"member": "Status/GroundFault", "name": "Ground fault", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Main/BreakerClosed", "name": "Main breaker open", "mode": "Equality", "setpointA": 0, "priority": "High"}
+      ]
+    },
+    "DataCenter/Electrical/Meter/PowerMeter": {
+      "alarms": [
+        {"member": "Quality/THDCurrent", "name": "Current THD high", "mode": "AboveValue", "limit": {"parameter": "AlmTHDCurrentHighPct", "startingValue": "20"}, "priority": "Low"}
+      ]
+    },
+    "DataCenter/Electrical/Switchgear/Breaker": {
+      "alarms": [
+        {"member": "Status/Tripped", "name": "Tripped", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Status/RackedIn", "name": "Racked out", "mode": "Equality", "setpointA": 0, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Electrical/Transfer/ATS": {
+      "alarms": [
+        {"member": "Status/OnSource2", "name": "On source 2", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/TransferInhibit", "name": "Transfer inhibited", "mode": "Equality", "setpointA": 1, "priority": "Medium"},
+        {"member": "Status/InTest", "name": "In test", "mode": "Equality", "setpointA": 1, "priority": "Low"}
+      ]
+    },
+    "DataCenter/Electrical/Transfer/STS": {
+      "alarms": [
+        {"member": "Status/OnSource2", "name": "On source 2", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Output/LoadPercent", "name": "Load high", "mode": "AboveValue", "limit": {"parameter": "AlmLoadHighPct", "startingValue": "80"}, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Electrical/Generator/Generator": {
+      "alarms": [
+        {"member": "Status/Fault", "name": "Generator fault", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Status/NotInAuto", "name": "Not in auto", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Fuel/LevelPercent", "name": "Fuel low", "mode": "BelowValue", "limit": {"parameter": "AlmFuelLowPct", "startingValue": "50"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Electrical/Battery/BatteryMonitor": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "Battery monitor alarm", "mode": "Equality", "setpointA": 1, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Mechanical/Cooling/CRAH": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "Unit alarm", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/FilterAlarm", "name": "Filter dirty", "mode": "Equality", "setpointA": 1, "priority": "Low"},
+        {"member": "Air/SupplyTemperature", "name": "Supply air high", "mode": "AboveValue", "limit": {"parameter": "AlmSupplyHighC", "startingValue": "27"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Mechanical/Cooling/CRAC": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "Unit alarm", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/HighHeadPressure", "name": "High head pressure", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Air/SupplyTemperature", "name": "Supply air high", "mode": "AboveValue", "limit": {"parameter": "AlmSupplyHighC", "startingValue": "27"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Mechanical/Plant/Chiller": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "Chiller alarm", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "ChilledWater/SupplyTemperature", "name": "Chilled water supply high", "mode": "AboveValue", "limit": {"parameter": "AlmChwSupplyHighC", "startingValue": "15"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Mechanical/Plant/Pump": {
+      "alarms": [
+        {"member": "Status/Fault", "name": "Pump fault", "mode": "Equality", "setpointA": 1, "priority": "High"}
+      ]
+    },
+    "DataCenter/Mechanical/Plant/CoolingTower": {
+      "alarms": [
+        {"member": "Status/Fault", "name": "Tower fault", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Water/BasinLevelLow", "name": "Basin level low", "mode": "Equality", "setpointA": 1, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Mechanical/Liquid/CDU": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "CDU alarm", "mode": "Equality", "setpointA": 1, "priority": "High"},
+        {"member": "Status/LeakDetected", "name": "Leak detected", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Reservoir/LevelPercent", "name": "Reservoir low", "mode": "BelowValue", "limit": {"parameter": "AlmReservoirLowPct", "startingValue": "30"}, "priority": "High"}
+      ]
+    },
+    "DataCenter/Environment/Sensors/TempHumidity": {
+      "alarms": [
+        {"member": "Temperature", "name": "Temperature high", "mode": "AboveValue", "limit": {"parameter": "AlmTempHighC", "startingValue": "27"}, "priority": "Medium"},
+        {"member": "Humidity", "name": "Humidity high", "mode": "AboveValue", "limit": {"parameter": "AlmHumidityHighPct", "startingValue": "60"}, "priority": "Low"}
+      ]
+    },
+    "DataCenter/Environment/Sensors/LeakDetection": {
+      "alarms": [
+        {"member": "Status/LeakDetected", "name": "Leak detected", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Status/CableFault", "name": "Sensing cable fault", "mode": "Equality", "setpointA": 1, "priority": "Medium"}
+      ]
+    },
+    "DataCenter/Environment/LifeSafety/FirePanel": {
+      "alarms": [
+        {"member": "Status/Alarm", "name": "Fire alarm", "mode": "Equality", "setpointA": 1, "priority": "Critical"},
+        {"member": "Status/Trouble", "name": "Panel trouble", "mode": "Equality", "setpointA": 1, "priority": "Medium"},
+        {"member": "Status/Supervisory", "name": "Supervisory", "mode": "Equality", "setpointA": 1, "priority": "Medium"},
+        {"member": "Status/PreactionReleased", "name": "Preaction released", "mode": "Equality", "setpointA": 1, "priority": "Critical"}
+      ]
+    }
+  }
+}

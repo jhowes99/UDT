@@ -67,9 +67,9 @@ class EquipmentDefinition:
         return None
 
 
-def load_library(directory: Path) -> list[EquipmentDefinition]:
+def load_library(directory: Path, recursive: bool = False) -> list[EquipmentDefinition]:
     definitions: list[EquipmentDefinition] = []
-    paths = sorted(directory.glob("*.json"))
+    paths = sorted(directory.rglob("*.json") if recursive else directory.glob("*.json"))
     seen: set[str] = set()
     for path in paths:
         definition = definition_from_dict(json.loads(path.read_text(encoding="utf-8")), source=str(path))

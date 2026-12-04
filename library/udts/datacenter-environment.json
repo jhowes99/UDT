@@ -1,0 +1,2116 @@
+{
+  "name": "_types_",
+  "tagType": "Folder",
+  "tags": [
+    {
+      "name": "DataCenter",
+      "tagType": "Folder",
+      "tags": [
+        {
+          "name": "Common",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "Device",
+              "tagType": "UdtType",
+              "typeId": "",
+              "documentation": "Shared base for every data center device. Parameters say which connection and location an instance belongs to. CommOK and AlarmSummary are placeholders here. Protocol children calculate CommOK from a live member.",
+              "parameters": {
+                "DeviceName": {
+                  "dataType": "String",
+                  "value": ""
+                },
+                "Site": {
+                  "dataType": "String",
+                  "value": ""
+                },
+                "Building": {
+                  "dataType": "String",
+                  "value": ""
+                },
+                "Room": {
+                  "dataType": "String",
+                  "value": ""
+                },
+                "AssetTag": {
+                  "dataType": "String",
+                  "value": ""
+                }
+              },
+              "tags": [
+                {
+                  "name": "CommOK",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "readOnly": true
+                },
+                {
+                  "name": "AlarmSummary",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "readOnly": true
+                },
+                {
+                  "name": "Info",
+                  "tagType": "Folder",
+                  "tags": [
+                    {
+                      "name": "Manufacturer",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "String",
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Model",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "String",
+                      "readOnly": true
+                    },
+                    {
+                      "name": "SerialNumber",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "String",
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Firmware",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "String",
+                      "readOnly": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Environment",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "Sensors",
+              "tagType": "Folder",
+              "tags": [
+                {
+                  "name": "TempHumidity",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Common/Device",
+                  "documentation": "Protocol-neutral point list for a temperature and humidity sensor. Members here are read-only memory placeholders. Use a protocol child (TempHumidity_Modbus, TempHumidity_BACnet, TempHumidity_SNMP, TempHumidity_MQTT) for live data. Generic DCIM/EPMS points, not taken from a manufacturer.",
+                  "tags": [
+                    {
+                      "name": "Temperature",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "Float4",
+                      "readOnly": true,
+                      "engUnit": "°C"
+                    },
+                    {
+                      "name": "Humidity",
+                      "tagType": "AtomicTag",
+                      "valueSource": "memory",
+                      "dataType": "Float4",
+                      "readOnly": true,
+                      "engUnit": "%"
+                    },
+                    {
+                      "name": "DewPoint",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "dataType": "Float4",
+                      "expression": "243.12 * (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})) / (17.62 - (log({[.]Humidity} / 100) + 17.62 * {[.]Temperature} / (243.12 + {[.]Temperature})))",
+                      "engUnit": "°C"
+                    }
+                  ]
+                },
+                {
+                  "name": "TempHumidity_Modbus",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/TempHumidity",
+                  "documentation": "Modbus TCP through the Ignition Modbus driver. Fill each Addr_ parameter with the Ignition Modbus address from the manufacturer's register map, for example HRF<register>, HRUS<register>, HRS<register>:<even length>, or C<coil>. Add <unit>. in front when the map needs a unit id. Empty parameters leave the member Bad. Make an OEM child that sets the defaults once, so every instance of that model inherits them.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Addr_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Temperature": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Humidity": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Temperature})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Addr_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Temperature",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Addr_Temperature}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Humidity",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Addr_Humidity}"
+                      },
+                      "readOnly": true
+                    }
+                  ]
+                },
+                {
+                  "name": "TempHumidity_BACnet",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/TempHumidity",
+                  "documentation": "BACnet/IP through the Ignition BACnet driver. Fill each Obj_ parameter with the object item path as shown when you browse the device in the OPC browser. Take object types and instances from the vendor's BACnet points list.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Obj_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Temperature": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Humidity": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Temperature})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Obj_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Temperature",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Obj_Temperature}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Humidity",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Obj_Humidity}"
+                      },
+                      "readOnly": true
+                    }
+                  ]
+                },
+                {
+                  "name": "TempHumidity_SNMP",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/TempHumidity",
+                  "documentation": "SNMP through a third-party SNMP driver module, such as Kymera. Fill each Oid_ parameter with the OID from the vendor's MIB, including the instance suffix (.0 for scalars). Check the item path format against your driver's documentation.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Oid_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Temperature": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Humidity": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Temperature})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Oid_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Temperature",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Oid_Temperature}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Humidity",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Oid_Humidity}"
+                      },
+                      "readOnly": true
+                    }
+                  ]
+                },
+                {
+                  "name": "TempHumidity_MQTT",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/TempHumidity",
+                  "documentation": "MQTT Sparkplug B through Cirrus Link MQTT Engine. Members are reference tags pointing at the metrics MQTT Engine creates under [MQTT Engine]Edge Nodes/<group>/<edge node>/<device>/. Metric names are assumed to match the member paths. If the edge publishes its own UDT through MQTT Transmission, MQTT Engine creates that definition instead.",
+                  "parameters": {
+                    "MqttProvider": {
+                      "dataType": "String",
+                      "value": "MQTT Engine"
+                    },
+                    "SpGroup": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpEdgeNode": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpDevice": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Temperature})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "reference",
+                      "sourceTagPath": {
+                        "bindType": "parameter",
+                        "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/AlarmSummary"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Manufacturer"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Model"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/SerialNumber"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Firmware"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Temperature",
+                      "tagType": "AtomicTag",
+                      "valueSource": "reference",
+                      "sourceTagPath": {
+                        "bindType": "parameter",
+                        "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Temperature"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Humidity",
+                      "tagType": "AtomicTag",
+                      "valueSource": "reference",
+                      "sourceTagPath": {
+                        "bindType": "parameter",
+                        "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Humidity"
+                      },
+                      "readOnly": true
+                    }
+                  ]
+                },
+                {
+                  "name": "LeakDetection",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Common/Device",
+                  "documentation": "Protocol-neutral point list for a leak detection controller. Members here are read-only memory placeholders. Use a protocol child (LeakDetection_Modbus, LeakDetection_BACnet, LeakDetection_SNMP, LeakDetection_MQTT) for live data. Generic DCIM/EPMS points, not taken from a manufacturer.",
+                  "tags": [
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "LeakDetected",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        },
+                        {
+                          "name": "CableFault",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Leak",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "DistanceMeters",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Float4",
+                          "readOnly": true,
+                          "engUnit": "m"
+                        },
+                        {
+                          "name": "Zone",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Int4",
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "LeakDetection_Modbus",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/LeakDetection",
+                  "documentation": "Modbus TCP through the Ignition Modbus driver. Fill each Addr_ parameter with the Ignition Modbus address from the manufacturer's register map, for example HRF<register>, HRUS<register>, HRS<register>:<even length>, or C<coil>. Add <unit>. in front when the map needs a unit id. Empty parameters leave the member Bad. Make an OEM child that sets the defaults once, so every instance of that model inherits them.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Addr_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_LeakDetected": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_CableFault": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Leak_DistanceMeters": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Leak_Zone": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/LeakDetected})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Addr_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "LeakDetected",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_LeakDetected}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "CableFault",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_CableFault}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Leak",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "DistanceMeters",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Leak_DistanceMeters}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Zone",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Leak_Zone}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "LeakDetection_BACnet",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/LeakDetection",
+                  "documentation": "BACnet/IP through the Ignition BACnet driver. Fill each Obj_ parameter with the object item path as shown when you browse the device in the OPC browser. Take object types and instances from the vendor's BACnet points list.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Obj_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_LeakDetected": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_CableFault": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Leak_DistanceMeters": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Leak_Zone": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/LeakDetected})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Obj_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "LeakDetected",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_LeakDetected}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "CableFault",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_CableFault}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Leak",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "DistanceMeters",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Leak_DistanceMeters}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Zone",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Leak_Zone}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "LeakDetection_SNMP",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/LeakDetection",
+                  "documentation": "SNMP through a third-party SNMP driver module, such as Kymera. Fill each Oid_ parameter with the OID from the vendor's MIB, including the instance suffix (.0 for scalars). Check the item path format against your driver's documentation.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Oid_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Status_LeakDetected": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Status_CableFault": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Leak_DistanceMeters": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Oid_Leak_Zone": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/LeakDetected})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Oid_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "LeakDetected",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Status_LeakDetected}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "CableFault",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Status_CableFault}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Leak",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "DistanceMeters",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Leak_DistanceMeters}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Zone",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Oid_Leak_Zone}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "LeakDetection_MQTT",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/Sensors/LeakDetection",
+                  "documentation": "MQTT Sparkplug B through Cirrus Link MQTT Engine. Members are reference tags pointing at the metrics MQTT Engine creates under [MQTT Engine]Edge Nodes/<group>/<edge node>/<device>/. Metric names are assumed to match the member paths. If the edge publishes its own UDT through MQTT Transmission, MQTT Engine creates that definition instead.",
+                  "parameters": {
+                    "MqttProvider": {
+                      "dataType": "String",
+                      "value": "MQTT Engine"
+                    },
+                    "SpGroup": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpEdgeNode": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpDevice": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/LeakDetected})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "reference",
+                      "sourceTagPath": {
+                        "bindType": "parameter",
+                        "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/AlarmSummary"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Manufacturer"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Model"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/SerialNumber"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Firmware"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "LeakDetected",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/LeakDetected"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "CableFault",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/CableFault"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Leak",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "DistanceMeters",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Leak/DistanceMeters"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Zone",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Leak/Zone"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "LifeSafety",
+              "tagType": "Folder",
+              "tags": [
+                {
+                  "name": "FirePanel",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Common/Device",
+                  "documentation": "Protocol-neutral point list for a fire alarm panel interface (monitor only). Members here are read-only memory placeholders. Use a protocol child (FirePanel_Modbus, FirePanel_BACnet, FirePanel_MQTT) for live data. Generic DCIM/EPMS points, not taken from a manufacturer.",
+                  "tags": [
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Alarm",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Trouble",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Supervisory",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        },
+                        {
+                          "name": "PreactionReleased",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        },
+                        {
+                          "name": "AbortActive",
+                          "tagType": "AtomicTag",
+                          "valueSource": "memory",
+                          "dataType": "Boolean",
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "FirePanel_Modbus",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/LifeSafety/FirePanel",
+                  "documentation": "Modbus TCP through the Ignition Modbus driver. Fill each Addr_ parameter with the Ignition Modbus address from the manufacturer's register map, for example HRF<register>, HRUS<register>, HRS<register>:<even length>, or C<coil>. Add <unit>. in front when the map needs a unit id. Empty parameters leave the member Bad. Make an OEM child that sets the defaults once, so every instance of that model inherits them.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Addr_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_Alarm": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_Trouble": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_Supervisory": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_PreactionReleased": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Addr_Status_AbortActive": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/Alarm})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Addr_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Alarm",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_Alarm}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Trouble",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_Trouble}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Supervisory",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_Supervisory}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "PreactionReleased",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_PreactionReleased}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "AbortActive",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Addr_Status_AbortActive}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "FirePanel_BACnet",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/LifeSafety/FirePanel",
+                  "documentation": "BACnet/IP through the Ignition BACnet driver. Fill each Obj_ parameter with the object item path as shown when you browse the device in the OPC browser. Take object types and instances from the vendor's BACnet points list.",
+                  "parameters": {
+                    "OPCServer": {
+                      "dataType": "String",
+                      "value": "Ignition OPC UA Server"
+                    },
+                    "Obj_AlarmSummary": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Manufacturer": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Model": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_SerialNumber": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Info_Firmware": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_Alarm": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_Trouble": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_Supervisory": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_PreactionReleased": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "Obj_Status_AbortActive": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/Alarm})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "opc",
+                      "opcServer": {
+                        "bindType": "parameter",
+                        "binding": "{OPCServer}"
+                      },
+                      "opcItemPath": {
+                        "bindType": "parameter",
+                        "binding": "ns=1;s=[{DeviceName}]{Obj_AlarmSummary}"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Manufacturer}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Model}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_SerialNumber}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Info_Firmware}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Alarm",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_Alarm}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Trouble",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_Trouble}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Supervisory",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_Supervisory}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "PreactionReleased",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_PreactionReleased}"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "AbortActive",
+                          "tagType": "AtomicTag",
+                          "valueSource": "opc",
+                          "opcServer": {
+                            "bindType": "parameter",
+                            "binding": "{OPCServer}"
+                          },
+                          "opcItemPath": {
+                            "bindType": "parameter",
+                            "binding": "ns=1;s=[{DeviceName}]{Obj_Status_AbortActive}"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "FirePanel_MQTT",
+                  "tagType": "UdtType",
+                  "typeId": "DataCenter/Environment/LifeSafety/FirePanel",
+                  "documentation": "MQTT Sparkplug B through Cirrus Link MQTT Engine. Members are reference tags pointing at the metrics MQTT Engine creates under [MQTT Engine]Edge Nodes/<group>/<edge node>/<device>/. Metric names are assumed to match the member paths. If the edge publishes its own UDT through MQTT Transmission, MQTT Engine creates that definition instead.",
+                  "parameters": {
+                    "MqttProvider": {
+                      "dataType": "String",
+                      "value": "MQTT Engine"
+                    },
+                    "SpGroup": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpEdgeNode": {
+                      "dataType": "String",
+                      "value": ""
+                    },
+                    "SpDevice": {
+                      "dataType": "String",
+                      "value": ""
+                    }
+                  },
+                  "tags": [
+                    {
+                      "name": "CommOK",
+                      "tagType": "AtomicTag",
+                      "valueSource": "expr",
+                      "expression": "isGood({[.]Status/Alarm})"
+                    },
+                    {
+                      "name": "AlarmSummary",
+                      "tagType": "AtomicTag",
+                      "valueSource": "reference",
+                      "sourceTagPath": {
+                        "bindType": "parameter",
+                        "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/AlarmSummary"
+                      },
+                      "readOnly": true
+                    },
+                    {
+                      "name": "Info",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Manufacturer",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Manufacturer"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Model",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Model"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "SerialNumber",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/SerialNumber"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Firmware",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Info/Firmware"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Status",
+                      "tagType": "Folder",
+                      "tags": [
+                        {
+                          "name": "Alarm",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/Alarm"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Trouble",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/Trouble"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "Supervisory",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/Supervisory"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "PreactionReleased",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/PreactionReleased"
+                          },
+                          "readOnly": true
+                        },
+                        {
+                          "name": "AbortActive",
+                          "tagType": "AtomicTag",
+                          "valueSource": "reference",
+                          "sourceTagPath": {
+                            "bindType": "parameter",
+                            "binding": "[{MqttProvider}]Edge Nodes/{SpGroup}/{SpEdgeNode}/{SpDevice}/Status/AbortActive"
+                          },
+                          "readOnly": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

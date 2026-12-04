@@ -8,19 +8,26 @@ from __future__ import annotations
 
 import copy
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from dcstudio import standards
+from dcstudio.addresses import AddressBook, is_address, point_name, sidecar
 from dcstudio.equipment import EquipmentDefinition
 from dcstudio.ignition import (
+    BOUND_PROPERTIES,
     IgnitionNode,
+    bind_parameters,
     effective_node,
     export_node,
+    filter_document,
     index_types,
     inheritance_cycles,
     load_document,
     members_of,
     missing_type_refs,
+    needed_types,
     parameter_keys,
     parse_document,
 )
@@ -30,6 +37,7 @@ from dcstudio.validation import Issue, summary as issue_summary, validate_types
 
 EDITABLE_MEMBER_FIELDS = {
     "readOnly",
+    "sourceTagPath",
     "dataType",
     "valueSource",
     "opcItemPath",
@@ -71,7 +79,9 @@ class EditError(ValueError):
 
 
 class Workspace:
-    def __init__(self, source: Path, save_path: Path, definitions: list[EquipmentDefinition]):
+    def __init__(self, source: Path, save_path: Path, definitions: list[EquipmentDefinition], standards: dict[str, Any] | None = None):
+        self.standards = standards
+        self.last_result: Any = None
         self.source = source
         self.save_path = save_path
         self.definitions = definitions
@@ -81,12 +91,16 @@ class Workspace:
         self.history: list[IgnitionNode] = []
         self.redo_stack: list[IgnitionNode] = []
         self.dirty = False
+        self.saved_at: str | None = None
+        self.autosave_seconds = 0
+        self.autosave_error: str | None = None
+        self.addresses = AddressBook(sidecar(save_path), sidecar(source))
 
     def types(self) -> dict[str, IgnitionNode]:
         return index_types(self.root)
 
     def issues(self, types: dict[str, IgnitionNode]) -> list[Issue]:
-        return validate_types(self.root, types, "standard")
+        return validate_types(self.root, types, "standard") + standards.check(types, self.standards)
 
     def summary(self) -> dict[str, Any]:
         types = self.types()
@@ -101,6 +115,9 @@ class Workspace:
             "loadedFrom": str(self.loaded_from),
             "savePath": str(self.save_path),
             "dirty": self.dirty,
+            "savedAt": self.saved_at,
+            "autosaveSeconds": self.autosave_seconds,
+            "autosaveError": self.autosave_error,
             "canUndo": bool(self.history),
             "canRedo": bool(self.redo_stack),
             "types": [
@@ -129,35 +146,63 @@ class Workspace:
             seen.add(current)
             current = types[current].type_id
         children = [other for other, item in types.items() if item.type_id == type_id]
-        match = match_type(type_id, effective_node(types, type_id), self.definitions).as_dict() if self.definitions else None
-        inherited = len(members_of(effective_node(types, type_id))) - len(members_of(node))
+        effective = effective_node(types, type_id)
+        match = match_type(type_id, effective, self.definitions).as_dict() if self.definitions else None
+        own_by_type = {item: {member.path for member in members_of(types[item])} for item in [type_id, *chain]}
+        own_params = {item: parameter_keys(types[item]) for item in [type_id, *chain]}
+
+        def origin(path: str) -> str:
+            return next((item for item in chain if path in own_by_type[item]), type_id)
+
+        def row(member: Any) -> dict[str, Any]:
+            return {
+                "path": member.path,
+                "tagType": member.tag_type,
+                "dataType": member.data_type,
+                "valueSource": member.value_source,
+                "opcItemPath": member.opc_item_path,
+                "sourceTagPath": _text(member.props.get("sourceTagPath")),
+                "expression": _text(member.props.get("expression")),
+                "value": member.props.get("value"),
+                "engUnit": _text(member.props.get("engUnit")),
+                "documentation": _text(member.props.get("documentation")),
+                "typeId": _text(member.props.get("typeId")),
+                "readOnly": member.props.get("readOnly") is True,
+                "writePermissions": bool(member.props.get("writePermissions")),
+                "alarms": [item.get("name") for item in member.props.get("alarms") or [] if isinstance(item, dict)],
+                "history": member.props.get("historyEnabled") is True,
+            }
+
+        own_paths = own_by_type[type_id]
+        effective_members = {member.path: member for member in members_of(effective)}
+        members = []
+        for member in members_of(node):
+            item = row(effective_members.get(member.path, member))
+            item["overrides"] = next((parent for parent in chain if member.path in own_by_type[parent]), None)
+            members.append(item)
+        inherited_rows = [{**row(member), "from": origin(member.path)} for member in members_of(effective) if member.path not in own_paths]
+        effective_params = parameter_keys(effective)
         issues = [issue for issue in self.issues(types) if _owner(issue.where, types) == type_id]
         return {
             "id": type_id,
+            "documentation": _text(node.props.get("documentation")),
             "parent": node.type_id or None,
             "ancestors": chain,
             "children": children,
-            "inheritedMemberCount": max(inherited, 0),
-            "effectiveParameters": parameter_keys(effective_node(types, type_id)),
+            "inheritedMemberCount": len(inherited_rows),
+            "effectiveParameters": effective_params,
+            "parameterSources": {key: next((item for item in [type_id, *chain] if key in own_params[item]), type_id) for key in effective_params},
             "parameters": parameter_keys(node),
-            "members": [
-                {
-                    "path": member.path,
-                    "tagType": member.tag_type,
-                    "dataType": member.data_type,
-                    "valueSource": member.value_source,
-                    "opcItemPath": member.opc_item_path,
-                    "expression": _text(member.props.get("expression")),
-                    "value": member.props.get("value"),
-                    "engUnit": _text(member.props.get("engUnit")),
-                    "typeId": _text(member.props.get("typeId")),
-                    "readOnly": member.props.get("readOnly") is True,
-                    "writePermissions": bool(member.props.get("writePermissions")),
-                }
-                for member in members_of(node)
-            ],
+            "parameterOverrides": {
+                key: parent for key in own_params[type_id] for parent in [next((item for item in chain if key in own_params[item]), None)] if parent
+            },
+            "members": members,
+            "inherited": inherited_rows,
+            "addresses": self._address_rows(type_id, effective_params, own_params),
             "issues": [issue.as_dict() for issue in issues],
             "match": match,
+            "standard": bool(self.standards and type_id in self.standards["types"]),
+            "simulator": _modbus_device(effective),
             "native": export_node(node),
         }
 
@@ -171,6 +216,10 @@ class Workspace:
             "renameMember": self._rename_member,
             "removeMember": self._remove_member,
             "setParent": self._set_parent,
+            "addType": self._add_type,
+            "overrideMember": self._override_member,
+            "applyStandard": self._apply_standard,
+            "bindParameters": self._bind_parameters,
         }
         if op not in handlers:
             raise EditError(f"Unknown edit {op!r}.")
@@ -237,6 +286,8 @@ class Workspace:
             except ValueError as exc:
                 self.root = before
                 raise EditError(str(exc)) from exc
+            if not added:
+                return {"mode": mode, "added": added, "skipped": skipped}
         self.history.append(before)
         if len(self.history) > MAX_UNDO:
             self.history.pop(0)
@@ -252,6 +303,14 @@ class Workspace:
             raise EditError("Inheritance cycle blocks export: " + "; ".join(cycles))
         return export_node(self.root)
 
+    def export_type(self, type_id: str) -> dict[str, Any]:
+        """One UDT plus the parents and nested types it needs, ready for a Designer import."""
+
+        self.export()
+        types = self.types()
+        self._type(types, type_id)
+        return export_node(filter_document(self.root, set(needed_types(types, [type_id]))))
+
     def save(self) -> Path:
         document = self.export()
         self.save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -260,7 +319,40 @@ class Workspace:
         temp.replace(self.save_path)
         self.dirty = False
         self.loaded_from = self.save_path
+        self.saved_at = datetime.now().astimezone().isoformat(timespec="seconds")
+        self.autosave_error = None
         return self.save_path
+
+    def _address_rows(self, type_id: str, effective: dict[str, Any], own: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        rows = []
+        chain = [type_id, *[item for item in own if item != type_id]]
+        for key, spec in effective.items():
+            if not is_address(key):
+                continue
+            value = spec.get("value") if isinstance(spec, dict) else None
+            owner = next((item for item in chain if key in own[item] and (own[item][key] or {}).get("value") not in (None, "")), None)
+            rows.append({
+                "key": key,
+                "point": point_name(key),
+                "value": "" if value is None else str(value),
+                "setOn": owner,
+                "status": self.addresses.status(owner, key, value) if owner else "empty",
+                "record": self.addresses.get(owner, key) if owner else None,
+            })
+        return rows
+
+    def record_address(self, type_id: str, key: str, value: Any, source: dict[str, Any]) -> dict[str, Any]:
+        """Set an address on this UDT and keep where it came from. Undo reverts the value, not the record."""
+
+        types = self.types()
+        self._type(types, type_id)
+        self.apply({"op": "setParameter", "typeId": type_id, "key": key, "dataType": "String", "value": value})
+        return self.addresses.record(type_id, key, value, source)
+
+    def verify_addresses(self, type_id: str, keys: list[str], by: str, note: str = "") -> list[str]:
+        node = self._type(self.types(), type_id)
+        current = {key: (spec or {}).get("value") for key, spec in parameter_keys(node).items()}
+        return self.addresses.verify(type_id, keys, by, current, note)
 
     def _type(self, types: dict[str, IgnitionNode], type_id: Any) -> IgnitionNode:
         if not isinstance(type_id, str) or type_id not in types:
@@ -311,7 +403,9 @@ class Workspace:
             if value not in (None, ""):
                 if not isinstance(value, str):
                     raise EditError(f"{key} must be text.")
-                props[key] = value
+                props[key] = bind_parameters(value) if key in BOUND_PROPERTIES else value
+        if edit.get("readOnly") is True:
+            props["readOnly"] = True
         folder.children.append(IgnitionNode(name=name, tag_type="AtomicTag", props=props))
 
     def _set_member(self, edit: dict[str, Any]) -> None:
@@ -334,7 +428,7 @@ class Workspace:
         if value is None or value == "":
             member.props.pop(field, None)
         else:
-            member.props[field] = value
+            member.props[field] = bind_parameters(value) if field in BOUND_PROPERTIES else value
 
     def _rename_member(self, edit: dict[str, Any]) -> None:
         node = self._type(self.types(), edit.get("typeId"))
@@ -353,6 +447,69 @@ class Workspace:
         parent = _folder(node, "/".join(path.split("/")[:-1]), create=False)
         parent.children = [child for child in parent.children if child is not member]
 
+    def _add_type(self, edit: dict[str, Any]) -> None:
+        """A new UDT, usually a child that inherits everything from its parent."""
+        types = self.types()
+        parent = edit.get("parent") or ""
+        if parent and parent not in types:
+            raise EditError(f"Parent {parent!r} is not a UDT in this document.")
+        name = _name(edit.get("name"), "UDT name")
+        folder_path = str(edit.get("folder") if edit.get("folder") is not None else "/".join(parent.split("/")[:-1])).strip("/")
+        type_id = f"{folder_path}/{name}" if folder_path else name
+        if type_id in types:
+            raise EditError(f"{type_id} already exists.")
+        folder = _folder(_types_folder(self.root), folder_path, create=True)
+        props: dict[str, Any] = {"typeId": parent}
+        if edit.get("documentation"):
+            props["documentation"] = str(edit["documentation"])
+        folder.children.append(IgnitionNode(name=name, tag_type="UdtType", props=props))
+
+    def _override_member(self, edit: dict[str, Any]) -> None:
+        """Copy an inherited member onto this type so it can be changed here."""
+        types = self.types()
+        node = self._type(types, edit.get("typeId"))
+        path = str(edit.get("path") or "")
+        effective = effective_node(types, str(edit.get("typeId")))
+        source = _member(effective, path)
+        if any(member.path == path for member in members_of(node)):
+            raise EditError(f"{path} is already set on this type.")
+        parts = path.split("/")
+        folder = _folder(node, "/".join(parts[:-1]), create=True)
+        folder.children.append(IgnitionNode(name=parts[-1], tag_type=source.tag_type, props={"readOnly": True} if source.props.get("readOnly") else {}))
+
+    def _bind_parameters(self, edit: dict[str, Any]) -> None:
+        """Plain-text {Parameter} addresses become parameter bindings, on one UDT or every UDT ("*")."""
+        types = self.types()
+        targets = list(types) if edit.get("typeId") == "*" else [edit.get("typeId")]
+        changed = 0
+        for type_id in targets:
+            node = self._type(types, type_id)
+            for tag in _atomic_tags(node):
+                for key in BOUND_PROPERTIES:
+                    bound = bind_parameters(tag.props.get(key))
+                    if bound is not tag.props.get(key):
+                        tag.props[key] = bound
+                        changed += 1
+        if not changed:
+            raise EditError("Nothing to fix: every {parameter} address is already a parameter binding.")
+        self.last_result = {"bound": changed}
+
+    def _apply_standard(self, edit: dict[str, Any]) -> None:
+        """Standard alarms and history on one UDT, or on every UDT the standard names when typeId is "*"."""
+        if not self.standards:
+            raise EditError("No alarm and history standard is loaded (library/standards).")
+        types = self.types()
+        wanted = edit.get("typeId")
+        if wanted == "*":
+            targets = sorted((item for item in self.standards["types"] if item in types), key=lambda item: (len(item.split("/")), item))
+        else:
+            self._type(types, wanted)
+            targets = [wanted]
+        try:
+            self.last_result = [standards.apply(types, item, self.standards) for item in targets]
+        except standards.StandardsError as exc:
+            raise EditError(str(exc)) from exc
+
     def _set_parent(self, edit: dict[str, Any]) -> None:
         types = self.types()
         node = self._type(types, edit.get("typeId"))
@@ -365,6 +522,23 @@ class Workspace:
         if cycles:
             node.props["typeId"] = previous
             raise EditError("That parent would create an inheritance cycle: " + "; ".join(cycles))
+
+
+def _modbus_device(effective: IgnitionNode) -> bool:
+    """True when the simulator can prove this UDT: it reads Modbus addresses through {DeviceName}."""
+    return "DeviceName" in parameter_keys(effective) and any(
+        (member.opc_item_path or "").startswith("ns=1;s=[{DeviceName}]{Addr_") for member in members_of(effective)
+    )
+
+
+def _atomic_tags(node: IgnitionNode) -> list[IgnitionNode]:
+    found = []
+    for child in node.children:
+        if child.tag_type == "AtomicTag":
+            found.append(child)
+        elif child.tag_type == "Folder":
+            found.extend(_atomic_tags(child))
+    return found
 
 
 def _owner(where: str, types: dict[str, IgnitionNode]) -> str | None:

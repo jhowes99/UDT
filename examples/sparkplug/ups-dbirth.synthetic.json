@@ -1,0 +1,19 @@
+{
+  "_note": "SYNTHETIC DEMONSTRATION DATA. Shaped like a decoded Sparkplug B DBIRTH payload. Not captured from any real device or manufacturer.",
+  "timestamp": 1764806400000,
+  "seq": 0,
+  "metrics": [
+    { "name": "bdSeq", "datatype": 8, "value": 0 },
+    { "name": "Device Control/Rebirth", "datatype": 11, "value": false },
+    { "name": "Info/Manufacturer", "datatype": 12, "value": "Demo" },
+    { "name": "Info/Model", "datatype": 12, "value": "Demo UPS" },
+    { "name": "Input/VoltageL1", "datatype": 9, "value": 480.0 },
+    { "name": "Input/VoltageL2", "datatype": 9, "value": 480.0 },
+    { "name": "Input/VoltageL3", "datatype": 9, "value": 480.0 },
+    { "name": "Output/LoadPercent", "datatype": 9, "value": 41.5 },
+    { "name": "Battery/ChargePercent", "datatype": 10, "value": 100.0 },
+    { "name": "Battery/RuntimeMinutes", "datatype": 9, "value": 22.0 },
+    { "name": "Status/OnBattery", "datatype": 11, "value": false },
+    { "name": "Status/EcoMode", "datatype": "Boolean", "value": true }
+  ]
+}
