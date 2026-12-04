@@ -18,6 +18,7 @@ gateway, and only one on this machine.
     dcstudio plan create package-folder --current-udts gw-udts.json --current-tags gw-tags.json --out plan.json
     dcstudio plan check  plan.json --current-udts gw-udts.json --current-tags gw-tags.json [--approval approval.json]
     dcstudio sandbox verify package-folder [--url http://127.0.0.1:18088] [--out report.json]
+    dcstudio extract   manual.pdf [--out points.json]
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from dcstudio import extract
 from dcstudio.cache import Cache
 from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
@@ -172,6 +174,11 @@ def main(argv: list[str] | None = None) -> int:
     sandbox_verify.add_argument("--checked-at", default="")
     sandbox_verify.add_argument("--out", type=Path)
 
+    extract_cmd = sub.add_parser("extract", help="Read a PDF, scan, or screenshot in the local OCR container and list candidate points.")
+    extract_cmd.add_argument("document", type=Path)
+    extract_cmd.add_argument("--out", type=Path)
+    extract_cmd.add_argument("--image", default=extract.IMAGE)
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -181,12 +188,24 @@ def main(argv: list[str] | None = None) -> int:
     except GatewayError as exc:
         print(f"error: sandbox: {exc}", file=sys.stderr)
         return 2
+    except extract.ExtractError as exc:
+        print(f"error: extract: {exc}", file=sys.stderr)
+        return 2
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "extract":
+        report = extract.extract(args.document.read_bytes(), args.document.name, args.image)
+        if args.out:
+            args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            _print({key: value for key, value in report.items() if key != "pages"})
+        else:
+            _print(report)
+        return 0
+
     if args.command == "sandbox":
         token = args.token_file.read_text(encoding="utf-8").strip()
         report = verify_in_sandbox(args.package, SandboxGateway(args.url, token), args.provider, args.checked_at)

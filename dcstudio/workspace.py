@@ -22,6 +22,7 @@ from dcstudio.ignition import (
     members_of,
     missing_type_refs,
     parameter_keys,
+    parse_document,
 )
 from dcstudio.match import match_type
 from dcstudio.validation import Issue, summary as issue_summary, validate_types
@@ -200,6 +201,50 @@ class Workspace:
         self.root = self.redo_stack.pop()
         self.dirty = True
 
+    def import_document(self, document: Any, mode: str, name: str) -> dict[str, Any]:
+        """Replace the workspace with a tag export, or merge its UDTs in.
+
+        Merge never overwrites. A UDT whose id already exists is skipped and
+        listed. Either way the import is one undo step.
+        """
+
+        if mode not in {"replace", "merge"}:
+            raise EditError("Import mode must be replace or merge.")
+        try:
+            incoming = parse_document(document)
+            incoming_types = index_types(incoming)
+        except ValueError as exc:
+            raise EditError(f"{name} is not an Ignition tag export: {exc}") from exc
+        if not incoming_types:
+            raise EditError(f"{name} has no UDT definitions.")
+        before = copy.deepcopy(self.root)
+        if mode == "replace":
+            self.root = incoming
+            added, skipped = list(incoming_types), []
+        else:
+            existing = self.types()
+            target = _types_folder(self.root)
+            added, skipped = [], []
+            for type_id, node in incoming_types.items():
+                if type_id in existing:
+                    skipped.append(type_id)
+                    continue
+                folder = _folder(target, "/".join(type_id.split("/")[:-1]), create=True)
+                folder.children.append(copy.deepcopy(node))
+                added.append(type_id)
+            try:
+                index_types(self.root)
+            except ValueError as exc:
+                self.root = before
+                raise EditError(str(exc)) from exc
+        self.history.append(before)
+        if len(self.history) > MAX_UNDO:
+            self.history.pop(0)
+        self.redo_stack.clear()
+        self.dirty = True
+        self.loaded_from = f"{name} ({'replaced' if mode == 'replace' else 'merged'})"
+        return {"mode": mode, "added": added, "skipped": skipped}
+
     def export(self) -> dict[str, Any]:
         types = self.types()
         cycles = inheritance_cycles(types)
@@ -260,13 +305,14 @@ class Workspace:
             raise EditError(f"Unsupported data type {data_type!r}.")
         if value_source not in VALUE_SOURCES:
             raise EditError(f"Unsupported value source {value_source!r}.")
-        folder.children.append(
-            IgnitionNode(
-                name=name,
-                tag_type="AtomicTag",
-                props={"valueSource": value_source, "dataType": data_type},
-            )
-        )
+        props: dict[str, Any] = {"valueSource": value_source, "dataType": data_type}
+        for key in ("opcItemPath", "engUnit", "documentation"):
+            value = edit.get(key)
+            if value not in (None, ""):
+                if not isinstance(value, str):
+                    raise EditError(f"{key} must be text.")
+                props[key] = value
+        folder.children.append(IgnitionNode(name=name, tag_type="AtomicTag", props=props))
 
     def _set_member(self, edit: dict[str, Any]) -> None:
         node = self._type(self.types(), edit.get("typeId"))
@@ -328,6 +374,16 @@ def _owner(where: str, types: dict[str, IgnitionNode]) -> str | None:
         if (where == type_id or where.startswith(type_id + "/")) and (best is None or len(type_id) > len(best)):
             best = type_id
     return best
+
+
+def _types_folder(root: IgnitionNode) -> IgnitionNode:
+    if root.name == "_types_":
+        return root
+    found = next((child for child in root.children if child.name == "_types_" and child.tag_type == "Folder"), None)
+    if found is None:
+        found = IgnitionNode(name="_types_", tag_type="Folder")
+        root.children.append(found)
+    return found
 
 
 def _folder(node: IgnitionNode, path: str, create: bool) -> IgnitionNode:

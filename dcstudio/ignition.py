@@ -62,7 +62,10 @@ def parse_node(value: Any) -> IgnitionNode:
 
 
 def load_document(path: Path) -> IgnitionNode:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    return parse_document(json.loads(path.read_text(encoding="utf-8")))
+
+
+def parse_document(data: Any) -> IgnitionNode:
     if isinstance(data, list):
         return IgnitionNode(name="", tag_type="Folder", children=[parse_node(item) for item in data])
     if isinstance(data, dict) and "tagType" not in data and "tags" in data:
@@ -101,12 +104,12 @@ def index_types(root: IgnitionNode) -> dict[str, IgnitionNode]:
     found: dict[str, IgnitionNode] = {}
 
     def walk(node: IgnitionNode, folders: list[str], skip_root_name: bool) -> None:
-        if node.tag_type == "Folder":
+        if node.tag_type == "Folder" or (skip_root_name and node.tag_type == "Provider"):
             next_folders = folders
-            if not (skip_root_name and node.name == "_types_"):
+            if not (skip_root_name and (node.name in {"", "_types_"} or node.tag_type == "Provider")):
                 next_folders = folders + [node.name]
             for child in node.children:
-                walk(child, next_folders, False)
+                walk(child, next_folders, skip_root_name and (node.name == "" or node.tag_type == "Provider"))
             return
         if node.tag_type == "UdtType":
             type_id = "/".join([*folders, node.name]) if folders else node.name
