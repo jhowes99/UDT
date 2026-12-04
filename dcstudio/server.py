@@ -30,6 +30,7 @@ from dcstudio.approvals import ApprovalError, decide, history
 from dcstudio.diff import diff_documents, summarize
 from dcstudio.drift import drift
 from dcstudio.mib import MibError, parse as parse_mib, suggest as suggest_oids
+from dcstudio.perspective import build as build_faceplates
 from dcstudio.sim import SimError, prove as prove_with_simulator
 from dcstudio.standards import load_standards
 from dcstudio.ignition import effective_node, index_types, load_document, parse_document
@@ -226,6 +227,24 @@ def make_handler(
                     self._json(self._mib(body))
                 except MibError as exc:
                     self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            if url.path == "/api/v1/faceplates":
+                body = body if isinstance(body, dict) else {}
+                with lock:
+                    types = index_types(copy.deepcopy(workspace.root))
+                gateway = None
+                if body.get("sandbox", True):
+                    try:
+                        gateway = gateway_for(SANDBOX_URL)
+                    except GatewayError:
+                        gateway = None
+                try:
+                    report = build_faceplates(types, ROOT / "work" / "faceplates" / datetime.now().strftime("%Y%m%d-%H%M%S"), gateway, str(body.get("typeId") or ""))
+                except ValueError as exc:
+                    self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                    return
+                report["data"] = base64.b64encode(Path(report["zip"]).read_bytes()).decode("ascii")
+                self._json(report)
                 return
             if url.path == "/api/v1/sim/prove":
                 try:

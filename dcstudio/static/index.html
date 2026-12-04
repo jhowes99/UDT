@@ -336,6 +336,7 @@
       <button id="exportType"><b>This UDT</b><span>The selected UDT, plus the parent and nested UDTs it needs</span></button>
       <button id="exportAll"><b>Everything</b><span>Every UDT in the list, as one file</span></button>
       <div class="hint">In the Designer: Tag Browser, UDT Definitions, right-click, Import Tags, then pick the file.</div>
+      <button id="exportFaceplates"><b>Perspective faceplates</b><span>One read-only view per equipment class, as a project zip. Also proven in the sandbox.</span></button>
     </div>
   </details>
   <button id="buildBtn" class="primary" title="Check the UDTs against every rule, prove them in the sandbox gateway, and write files ready for the Designer">Verify &amp; build</button>
@@ -1602,6 +1603,25 @@ function renderAddresses() {
   $("adPending").textContent = Object.keys(addrPending).length ? Object.keys(addrPending).length + " not saved yet" : "";
 }
 $("addrBtn").onclick = openAddresses;
+$("exportFaceplates").onclick = async () => {
+  $("exportMenu").open = false;
+  log("Making faceplates and checking them in the sandbox...");
+  try {
+    const r = await call("POST", "/api/v1/faceplates", { typeId: detail ? detail.id : "" });
+    const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+    const link = el("a", { href: URL.createObjectURL(new Blob([bytes], { type: "application/zip" })), download: "StudioFaceplates.zip" });
+    link.click();
+    URL.revokeObjectURL(link.href);
+    log("Downloaded StudioFaceplates.zip with " + r.views.length + " faceplate view(s). Gateway web page: Projects, Import, pick the zip. Views take one parameter, tagPath, the path of a UDT instance.");
+    if (r.sandbox.status === "pass") {
+      log(r.sandbox.summary + " Live preview of " + r.sandbox.previewClass.split("/").pop() + ": " + r.sandbox.previewUrl);
+    } else {
+      log(r.sandbox.summary, r.sandbox.status === "fail");
+    }
+  } catch (error) {
+    log(error.message, true);
+  }
+};
 $("simBtn").onclick = () => { $("simOut").replaceChildren(); $("simState").textContent = ""; $("simDlg").showModal(); };
 $("simClose").onclick = () => $("simDlg").close();
 $("simRun").onclick = async () => {

@@ -75,6 +75,23 @@ class SandboxGateway:
         query = {"provider": provider, "type": "json", "collisionPolicy": collision_policy}
         return json.loads(self._request("POST", "/data/api/v1/tags/import", query, data))
 
+    def project_names(self) -> list[str]:
+        body = json.loads(self._request("GET", "/data/api/v1/projects/names"))
+        items = body.get("items", body) if isinstance(body, dict) else body
+        return [str(item.get("name") if isinstance(item, dict) else item) for item in items or []]
+
+    def create_project(self, name: str, title: str, description: str) -> None:
+        body = json.dumps({"name": name, "title": title, "description": description, "enabled": True}).encode("utf-8")
+        self._request("POST", "/data/api/v1/projects", body=body, content_type="application/json")
+
+    def export_project(self, name: str) -> bytes:
+        return self._request("GET", f"/data/api/v1/projects/export/{name}")
+
+    def import_project(self, name: str, archive: bytes, overwrite: bool = False) -> dict[str, Any]:
+        query = {"overwrite": "true"} if overwrite else None
+        answer = self._request("POST", f"/data/api/v1/projects/import/{name}", query, archive, "application/zip")
+        return json.loads(answer) if answer.strip() else {}
+
 
 def provider_is_empty(export: dict[str, Any]) -> bool:
     return all(child.get("name") == TYPES_FOLDER and not child.get("tags") for child in export.get("tags", []))
