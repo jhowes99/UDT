@@ -343,7 +343,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_sim.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plan and bindings, MIB reader and catalog, faceplates, Docker guardrails |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (316 of 316 points Good).
+Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good, run through the Docker studio on 2026-12-03).
 
 ### Extending
 
