@@ -29,6 +29,7 @@ from dcstudio.addresses import AddressError
 from dcstudio.approvals import ApprovalError, decide, history
 from dcstudio.diff import diff_documents, summarize
 from dcstudio.drift import drift
+from dcstudio.mib import MibError, parse as parse_mib, suggest as suggest_oids
 from dcstudio.sim import SimError, prove as prove_with_simulator
 from dcstudio.standards import load_standards
 from dcstudio.ignition import effective_node, index_types, load_document, parse_document
@@ -48,6 +49,7 @@ STATIC = Path(__file__).resolve().parent / "static"
 LIBRARY = ROOT / "library" / "equipment"
 STANDARDS = ROOT / "library" / "standards"
 SIM_REGISTERS = ROOT / "work" / "sim" / "modbus-registers.json"
+OEM_SOURCES = ROOT / "library" / "oem" / "ups.sources.json"
 MAX_BODY = 1_000_000
 MAX_UPLOAD = 40_000_000
 MAX_BACKUP_UPLOAD = 700_000_000
@@ -145,6 +147,8 @@ def make_handler(
                     elif url.path == "/api/v1/udts/export":
                         type_id = parse_qs(url.query).get("id", [""])[0]
                         self._json(workspace.export_type(type_id) if type_id else workspace.export())
+                    elif url.path == "/api/v1/oem/sources":
+                        self._json(json.loads(OEM_SOURCES.read_text(encoding="utf-8")))
                     elif url.path == "/api/v1/library":
                         self._json({"files": [{k: v for k, v in item.items() if k != "path"} for item in udt_files(sources)]})
                     elif url.path == "/api/v1/gateway/providers":
@@ -193,7 +197,7 @@ def make_handler(
                 self._error(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send application/json.")
                 return
             length = int(self.headers.get("Content-Length") or 0)
-            limit = MAX_BACKUP_UPLOAD if url.path == "/api/v1/import-backup" else MAX_UPLOAD if url.path in {"/api/v1/import", "/api/v1/extract", "/api/v1/instances", "/api/v1/sparkplug"} else MAX_BODY
+            limit = MAX_BACKUP_UPLOAD if url.path == "/api/v1/import-backup" else MAX_UPLOAD if url.path in {"/api/v1/import", "/api/v1/extract", "/api/v1/instances", "/api/v1/sparkplug", "/api/v1/mib"} else MAX_BODY
             if length > limit:
                 self._error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request is too large.")
                 return
@@ -215,6 +219,12 @@ def make_handler(
                 try:
                     self._json(self._instances(body))
                 except (EditError, BulkError) as exc:
+                    self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            if url.path == "/api/v1/mib":
+                try:
+                    self._json(self._mib(body))
+                except MibError as exc:
                     self._error(HTTPStatus.BAD_REQUEST, str(exc))
                 return
             if url.path == "/api/v1/sim/prove":
@@ -463,6 +473,24 @@ def make_handler(
                 except GatewayError as exc:
                     plan["sandbox"] = {"status": "skipped", "summary": f"Sandbox not checked: {exc}"}
             return plan
+
+        def _mib(self, body: Any) -> dict[str, Any]:
+            files = body.get("files") if isinstance(body, dict) else None
+            if not isinstance(files, list) or not files:
+                raise MibError("Send {typeId, files: [{name, data}]} with data as base64.")
+            decoded = []
+            for item in files:
+                try:
+                    decoded.append((str(item.get("name") or "mib.txt")[:120], base64.b64decode(item.get("data") or "", validate=True)))
+                except (binascii.Error, ValueError, AttributeError) as exc:
+                    raise MibError("A file's data is not base64.") from exc
+            parsed = parse_mib(decoded)
+            with lock:
+                types = index_types(copy.deepcopy(workspace.root))
+            return {
+                "modules": parsed["modules"], "unresolved": parsed["unresolved"], "objects": len(parsed["objects"]),
+                "rows": suggest_oids(types, str(body.get("typeId") or ""), parsed),
+            }
 
         def _extract(self, body: Any) -> None:
             if not isinstance(body, dict) or not isinstance(body.get("data"), str):

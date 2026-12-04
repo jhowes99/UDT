@@ -466,6 +466,9 @@
     <div class="row">
       <button id="adRead">Read a register map (PDF, scan, screenshot)</button>
       <input type="file" id="adFile" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp" hidden>
+      <button id="adMib" title="SNMP UDTs: read the vendor's MIB file(s). Add any MIB it imports, for example the vendor's root OID file.">Load MIB files (SNMP)</button>
+      <input type="file" id="adMibFile" multiple hidden>
+      <button id="adSources">Where do I get the map or MIB?</button>
       <label>Source document <input id="adDoc" size="34" spellcheck="false" placeholder="for example Eaton 9PX Modbus map rev C.pdf"></label>
       <span class="busy" id="adBusy" hidden></span>
     </div>
@@ -486,6 +489,10 @@
       </div>
     </div>
   </div>
+</dialog>
+<dialog id="srcDlg">
+  <div class="dhead"><h3>Where to get UPS register maps and MIBs</h3><button id="srcClose">Close</button></div>
+  <div class="dbody" id="srcOut"></div>
 </dialog>
 <dialog id="bulkDlg">
   <div class="dhead"><h3>Make tags from a device list</h3><button id="bkClose">Close</button></div>
@@ -1157,8 +1164,7 @@ function renderHeader() {
   $("saved").textContent = summary.autosaveError ? "Auto-save failed" : (savedAt ? "Saved " + savedAt : every);
   $("saved").title = (summary.autosaveError ? summary.autosaveError + "\n" : "") + every + ".\nWorking copy: " + summary.savePath + "\nThe source file is never overwritten.";
   $("saved").style.color = summary.autosaveError ? "var(--bad)" : "";
-  const total = counts(summary.validation);
-  $("totals").replaceChildren(...(total.length ? total : [pill("ok", "No errors")]));
+  $("totals").replaceChildren();
   $("undo").disabled = !summary.canUndo;
   $("redo").disabled = !summary.canRedo;
 }
@@ -1224,7 +1230,6 @@ function renderTree() {
     },
       el("span", { className: "name", textContent: t.id.split("/").pop() }),
       proto ? el("span", { className: "proto", textContent: proto }) : null,
-      ...counts(t.issues).map(p => { p.textContent = p.textContent.split(" ")[0]; return p; }),
       el("span", { className: "count", textContent: t.memberCount }),
     ));
   }
@@ -1518,6 +1523,7 @@ const ADDR_STATUS = {
   empty: ["info", "Empty"],
 };
 let addrDoc = null;
+let addrMib = null;
 let addrPending = {};
 function words(text) {
   return String(text).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1);
@@ -1565,7 +1571,21 @@ function renderAddresses() {
     });
     const page = el("input", { type: "text", size: 3, value: pending ? pending.source.page || "" : (record?.source?.page ?? ""), placeholder: "page", oninput: () => { if (addrPending[row.key]) addrPending[row.key].source.page = page.value; } });
     const options = suggestionsFor(row);
-    const pick = options.length ? el("select", {
+    const mibRow = addrMib && addrMib.typeId === detail.id && addrMib.rows[row.key];
+    const pick = mibRow ? (mibRow.candidates.length ? el("select", {
+      onchange: e => {
+        const c = mibRow.candidates[Number(e.target.value)];
+        if (!c) return;
+        const module = addrMib.modules.find(m => m.file === c.file) || {};
+        value.value = c.address;
+        page.value = "";
+        addrPending[row.key] = { value: c.address, source: { document: c.file + " (" + c.module + ")", sha256: module.sha256 || "", line: c.definition + (c.syntax ? "  SYNTAX " + c.syntax : "") + (c.units ? "  UNITS " + c.units : ""), kind: "mib" } };
+        tr.classList.add("pending");
+        $("adPending").textContent = Object.keys(addrPending).length + " not saved yet";
+        if (c.notes.length) log(row.point.replace(/_/g, "/") + ": " + c.notes.join(" "), true);
+      },
+    }, el("option", { value: "", textContent: "pick from the MIB" }), ...mibRow.candidates.map((c, i) => el("option", { value: i, title: c.description, textContent: c.name + "  " + c.address + (c.units ? "  (" + c.units + ")" : "") + (c.notes.length > (c.units ? 1 : 0) ? "  ⚠" : "") })))
+      : el("span", { className: "muted", textContent: "not in this MIB" })) : options.length ? el("select", {
       onchange: e => {
         const chosen = options[Number(e.target.value)]?.p;
         if (!chosen) return;
@@ -1647,6 +1667,48 @@ $("adFile").onchange = async e => {
   }
   $("adBusy").hidden = true;
 };
+$("adMib").onclick = () => $("adMibFile").click();
+$("adMibFile").onchange = async e => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (!files.length) return;
+  $("adBusy").hidden = false;
+  $("adBusy").textContent = "Reading " + files.map(f => f.name).join(", ") + "...";
+  try {
+    const r = await call("POST", "/api/v1/mib", { typeId: detail.id, files: await Promise.all(files.map(async f => ({ name: f.name, data: await base64Of(f) }))) });
+    addrMib = { typeId: detail.id, modules: r.modules, rows: Object.fromEntries(r.rows.map(row => [row.key, row])) };
+    $("adDoc").value = r.modules.map(m => m.file + " (" + m.module + ")").join(", ");
+    const found = r.rows.filter(row => row.candidates.length).length;
+    log("Read " + r.modules.map(m => m.module).join(", ") + ": " + r.objects + " readable objects. " + found + " of " + r.rows.length + " points have a likely match. Pick one per row; nothing is filled in for you."
+      + (r.unresolved.length ? " Some OIDs could not be placed because a parent is defined in another MIB (" + r.unresolved.slice(0, 4).join(", ") + "). Load that MIB file together with this one." : ""), r.unresolved.length > 0);
+    renderAddresses();
+  } catch (error) {
+    log("Could not read the MIB: " + error.message, true);
+  }
+  $("adBusy").hidden = true;
+};
+$("adSources").onclick = async () => {
+  try {
+    const s = await call("GET", "/api/v1/oem/sources");
+    $("srcOut").replaceChildren(
+      el("p", { className: "muted", textContent: s.note }),
+      ...s.vendors.map(v => el("details", {},
+        el("summary", {}, el("b", { textContent: v.vendor }), el("span", { className: "muted", textContent: "  " + v.families })),
+        v.sources.length ? el("ul", {}, ...v.sources.map(src => el("li", {},
+          el("span", { className: "pill info", textContent: { mib: "MIB", modbus: "Modbus map", guide: "Guide" }[src.kind] || src.kind }), " ",
+          el("a", { href: src.url, target: "_blank", rel: "noopener noreferrer", textContent: src.title }),
+          src.ref ? el("span", { className: "muted", textContent: "  " + src.ref }) : null,
+          src.note ? el("div", { className: "muted", textContent: src.note }) : null))) : null,
+        v.rfc1628 ? el("p", {}, el("b", { textContent: "Standard UPS-MIB (RFC 1628): " }), v.rfc1628) : null,
+        v.note ? el("p", { className: "muted", textContent: v.note }) : null)),
+      el("p", {}, el("a", { href: s.standard.url, target: "_blank", rel: "noopener noreferrer", textContent: s.standard.title }), el("span", { className: "muted", textContent: "  " + s.standard.note })),
+    );
+    $("srcDlg").showModal();
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("srcClose").onclick = () => $("srcDlg").close();
 $("adSave").onclick = async () => {
   const rows = Object.entries(addrPending).filter(([, p]) => p.value.trim() !== "").map(([key, p]) => ({
     typeId: detail.id, key, value: p.value.trim(), source: { ...p.source, document: p.source.document || $("adDoc").value.trim() },

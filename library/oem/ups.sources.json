@@ -1,0 +1,117 @@
+{
+  "format": "dcstudio-oem-sources/1",
+  "class": "DataCenter/Electrical/UPS/UPS",
+  "note": "Links only. Every register map and MIB below is the manufacturer's copyrighted document. Download it yourself from the link, under the vendor's terms, then use Device addresses (register maps) or Load a MIB (SNMP) in the studio. Nothing here is copied into this repo. Checked 2026-12-03; vendors move pages, so if a link breaks search the vendor's site for the document reference shown.",
+  "vendors": [
+    {
+      "vendor": "APC by Schneider Electric",
+      "families": "Smart-UPS SMT, SMX, SRT, SURTD; Symmetra; Galaxy (NMC 2 and NMC 3 cards)",
+      "sources": [
+        {"kind": "mib", "title": "APC PowerNet MIB", "ref": "APC_POWERNETMIB_EN", "url": "https://www.se.com/us/en/download/document/APC_POWERNETMIB_EN/", "note": "One MIB for all APC network-enabled products except most NetBotz."},
+        {"kind": "modbus", "title": "Modbus Register Map, Smart-UPS SMT, SMX, SURTD, SRT", "ref": "990-9840B (SPD_LFLG-A32G3L_EN)", "url": "https://download.se.com/files?p_Doc_Ref=SPD_LFLG-A32G3L_EN", "note": "Big-endian. Its address column is zero based (register 40001 = address 0)."},
+        {"kind": "modbus", "title": "NMC 2 and NMC 3 Modbus Documentation Addendum", "ref": "990-5701C (SPD_LFLG-A2WGT4_EN)", "url": "https://www.se.com/us/en/download/document/SPD_LFLG-A2WGT4_EN/", "note": "Card settings for Modbus TCP and RTU."},
+        {"kind": "guide", "title": "Application Note 176, Modbus Implementation in APC Smart-UPS", "ref": "SPD_MPAO-98KJ7F_EN", "url": "https://download.schneider-electric.com/files?p_Doc_Ref=SPD_MPAO-98KJ7F_EN"}
+      ],
+      "rfc1628": "Supported on NMC firmware 5.1.7 and later for Smart-UPS (per Schneider FAQ FA156048)."
+    },
+    {
+      "vendor": "Eaton",
+      "families": "5PX, 9PX, 9SX, 93PM, 9355, 9395 and others (Network-M2, Network-M3, INDGW cards)",
+      "sources": [
+        {"kind": "mib", "title": "Eaton network connectivity SNMP MIB files (XUPS-MIB, EATON sensor MIB)", "url": "https://www.eaton.com/us/en-us/products/backup-power-ups-surge-it-power-distribution/firmware-downloads.html", "note": "Under Network connectivity firmware."},
+        {"kind": "modbus", "title": "Device-specific Modbus map from the card", "url": "https://eaton.my.site.com/publicknowledge/s/article/UPS-Modbus-Point-map", "note": "On Network-M2: Settings > Industrial Protocols > Supported Maps. The file lists only registers marked Available for that UPS. Temperatures are in kelvin."},
+        {"kind": "modbus", "title": "INDGW Modbus Map UID 244 (93PM, 9355, 9395 and others)", "url": "https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/eaton-INDGW-modbus-map-UID244.pdf", "note": "Zero-based addresses."},
+        {"kind": "guide", "title": "Network-M2 user guide", "url": "https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/ups-network-management-card-network-m2-user-guide.pdf"}
+      ],
+      "rfc1628": "Supported by Eaton network cards alongside XUPS-MIB."
+    },
+    {
+      "vendor": "Vertiv (Liebert)",
+      "families": "GXT5, EXL, APM, NXL, Trinergy and others (IntelliSlot RDU101, RDU120, IS-UNITY cards)",
+      "sources": [
+        {"kind": "mib", "title": "Liebert Global Products MIB (LGPMIB)", "url": "https://www.vertiv.com/en-us/support/software-download/monitoring/management-information-bases-mibs-for-liebert-products/"},
+        {"kind": "modbus", "title": "IntelliSlot Modbus and BACnet Protocols Reference Guide", "ref": "SL-28170", "url": "https://www.vertiv.com/4ad7c2/globalassets/products/monitoring-control-and-management/monitoring/vertiv-liebert-is-unity-communications-card/vertiv-liebert-intellislot-modbus-and-bacnet-protocols_reference-guide-global-english_sl-28170.pdf", "note": "Large guide covering every supported Liebert product."},
+        {"kind": "modbus", "title": "ModbusDataMap.txt from the card", "url": "https://www.vertiv.com/globalassets/shared/liebert-intellislot-rdu101-communications-card-installeruser-guide.pdf", "note": "Managed Device > Summary > Downloads on the card gives the map for the exact unit."}
+      ],
+      "rfc1628": "Can be turned on in the card's SNMP settings."
+    },
+    {
+      "vendor": "ABB",
+      "families": "Conceptpower DPA, MegaFlex, DPA UPScale, PowerWave (ANC and CS121 cards)",
+      "sources": [
+        {"kind": "guide", "title": "Connect to your UPS with the ABB ANC Network Card", "url": "https://library.e.abb.com/public/7d9ecbe559c749a5a60d655a84031f2e/4NWP107146R0001_EN.pdf", "note": "States RFC 1628 plus an ABB extension for single-module data."},
+        {"kind": "modbus", "title": "Modbus address list, ABB/NEWAVE Conceptpower (CS121 card, by Generex)", "url": "https://support.generex.de/hc/en-us/articles/38877785981457-Modbus-Adress-List-for-Section-OEM-ABB-NEWAVE-UPS-Type-Concept-Power", "note": "Published by Generex, the maker of the CS121 card."}
+      ],
+      "rfc1628": "Supported by the ANC card."
+    },
+    {
+      "vendor": "Mitsubishi Electric",
+      "families": "9900 series, AEGIS, SUMMIT, 7011B, 1100 (LookUPS and CS141 boards)",
+      "sources": [
+        {"kind": "modbus", "title": "Web/SNMP/Modbus Board (LookUPS) for 9900A/B/C/CX/AEGIS, SUMMIT", "ref": "U-ENM00017", "url": "https://mitsubishicritical.com/wp-content/uploads/2025/02/U-ENM00017.pdf"},
+        {"kind": "modbus", "title": "LookUPS (N003) Web/SNMP/Modbus Communication Board", "ref": "U-ENM00062", "url": "https://www.mitsubishicritical.com/wp-content/uploads/2025/02/u-enm00062-lookups-n003-tech-manual.pdf"},
+        {"kind": "modbus", "title": "Web/SNMP/Modbus Communications Adapter (CS141)", "ref": "U-ENM00061", "url": "https://mitsubishicritical.com/wp-content/uploads/2025/02/U-ENM00061.pdf"},
+        {"kind": "modbus", "title": "MUCM Modbus/Mitsubishi UPS", "ref": "U-ENM00031", "url": "https://mitsubishicritical.com/wp-content/uploads/2025/02/u-enm00031-mucm-manual.pdf"}
+      ],
+      "rfc1628": "The LookUPS board answers the standard UPS-MIB; some objects return a fixed 0 (see U-ENM00017)."
+    },
+    {
+      "vendor": "Riello UPS",
+      "families": "Sentinel, Multi Sentry, Master and others (NetMan 204 card)",
+      "sources": [
+        {"kind": "modbus", "title": "NetMan 204 manual with Modbus TCP tables", "url": "https://www.riello-ups.com/uploads/file/768/2768/0MNACCSA4ENUL__MAN_ACC_NETMAN_204_EN_.pdf", "note": "Register and bit number n is sent as n-1."},
+        {"kind": "mib", "title": "NetMan 204 downloads (private MIB, RFC 1628 MIB)", "url": "https://www.riello-ups.com/downloads/25-netman-204"}
+      ],
+      "rfc1628": "Supported."
+    },
+    {
+      "vendor": "Socomec",
+      "families": "MASTERYS, MODULYS, DELPHYS, ITYS, NETYS (NET VISION card)",
+      "sources": [
+        {"kind": "modbus", "title": "NET VISION 8.3 installation and operating manual (JBUSP and VU-MAP tables)", "ref": "552370E", "url": "https://www.socomec.co.uk/sites/default/files/2025-03/NET-VISION-8.3_INSTALLATION-AND-OPERATING-MANUAL_2025-03_552370E_EN_0.pdf", "note": "Which table applies depends on the UPS model."},
+        {"kind": "mib", "title": "NET VISION MIB", "url": "https://www.socomec.co.uk/sites/default/files/2025-03/NET-VISION-8.3_INSTALLATION-AND-OPERATING-MANUAL_2025-03_552370E_EN_0.pdf", "note": "Download from the card itself: Configuration > Download MIB file."}
+      ],
+      "rfc1628": "Supported."
+    },
+    {
+      "vendor": "CyberPower",
+      "families": "OL, PR and other models with RMCARD205 or RMCARD305",
+      "sources": [
+        {"kind": "mib", "title": "CyberPower MIB files", "url": "https://www.cyberpowersystems.com/product/software/mib-files/mib/"},
+        {"kind": "modbus", "title": "RMCARD205 / 305 Modbus TCP register map", "url": "https://www.cyberpowersystems.com/product/ups/hardware/rmcard205/", "note": "Under Downloads on the product page."}
+      ],
+      "rfc1628": "Supported by RMCARD205."
+    },
+    {
+      "vendor": "Delta Electronics",
+      "families": "Modulon, Ultron, Amplon (InsightPower SNMP cards)",
+      "sources": [
+        {"kind": "guide", "title": "InsightPower G3 Mini SNMP Card manual", "url": "https://www.deltapowersolutions.com/media/download/Manual-Connectivity-G3-Mini-SNMP-for-UPS_en-us_501328830000.pdf"},
+        {"kind": "guide", "title": "SNMP IPv6 Card (Modbus TCP, UPSv4 and UPSv5 MIBs)", "url": "https://www.delta-americas.com/en-US/products/Connectivity/ups-connectivity-snmp-ipv6-card", "note": "Ask Delta support for the UPSv4/UPSv5 MIB and Modbus map for your model."}
+      ],
+      "rfc1628": "Supported."
+    },
+    {
+      "vendor": "Huawei Digital Power",
+      "families": "UPS5000",
+      "sources": [
+        {"kind": "modbus", "title": "UPS5000 Modbus communication protocol (Chinese)", "ref": "EDOC1000067767", "url": "https://support.huawei.com/enterprise/zh/doc/EDOC1000067767", "note": "Modbus TCP on port 502 and RTU. Ask Huawei for the English edition."}
+      ]
+    },
+    {
+      "vendor": "Toshiba",
+      "families": "G9000, G8000 and others",
+      "sources": [],
+      "note": "No public register map found. Ask Toshiba International for the Modbus or SNMP map for your model and card."
+    }
+  ],
+  "standard": {
+    "title": "RFC 1628, UPS Management Information Base (UPS-MIB)",
+    "url": "https://www.rfc-editor.org/rfc/rfc1628",
+    "note": "Public standard most UPS network cards answer. The library's UPS_SNMP_RFC1628 already uses it."
+  },
+  "faceplates": {
+    "note": "Ignition Exchange has community Perspective resources, each under its own license. Read the license before importing one. IA forum staff advise indirect tag bindings over script transforms for faceplate performance.",
+    "url": "https://inductiveautomation.com/exchange/"
+  }
+}

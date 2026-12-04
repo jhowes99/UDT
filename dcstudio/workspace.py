@@ -95,6 +95,8 @@ class Workspace:
         self.autosave_seconds = 0
         self.autosave_error: str | None = None
         self.addresses = AddressBook(sidecar(save_path), sidecar(source))
+        self.bound_on_load = sum(_bind_all(node) for node in index_types(self.root).values())
+        self.dirty = bool(self.bound_on_load)
 
     def types(self) -> dict[str, IgnitionNode]:
         return index_types(self.root)
@@ -266,6 +268,8 @@ class Workspace:
             raise EditError(f"{name} is not an Ignition tag export: {exc}") from exc
         if not incoming_types:
             raise EditError(f"{name} has no UDT definitions.")
+        for node in incoming_types.values():
+            _bind_all(node)
         before = copy.deepcopy(self.root)
         if mode == "replace":
             self.root = incoming
@@ -481,15 +485,7 @@ class Workspace:
         """Plain-text {Parameter} addresses become parameter bindings, on one UDT or every UDT ("*")."""
         types = self.types()
         targets = list(types) if edit.get("typeId") == "*" else [edit.get("typeId")]
-        changed = 0
-        for type_id in targets:
-            node = self._type(types, type_id)
-            for tag in _atomic_tags(node):
-                for key in BOUND_PROPERTIES:
-                    bound = bind_parameters(tag.props.get(key))
-                    if bound is not tag.props.get(key):
-                        tag.props[key] = bound
-                        changed += 1
+        changed = sum(_bind_all(self._type(types, type_id)) for type_id in targets)
         if not changed:
             raise EditError("Nothing to fix: every {parameter} address is already a parameter binding.")
         self.last_result = {"bound": changed}
@@ -529,6 +525,22 @@ def _modbus_device(effective: IgnitionNode) -> bool:
     return "DeviceName" in parameter_keys(effective) and any(
         (member.opc_item_path or "").startswith("ns=1;s=[{DeviceName}]{Addr_") for member in members_of(effective)
     )
+
+
+def _bind_all(node: IgnitionNode) -> int:
+    """Turn every plain-text {parameter} address under node into a parameter binding.
+
+    The address text does not change, only how it is stored, so this runs on
+    every load and import without asking.
+    """
+    changed = 0
+    for tag in _atomic_tags(node):
+        for key in BOUND_PROPERTIES:
+            bound = bind_parameters(tag.props.get(key))
+            if bound is not tag.props.get(key):
+                tag.props[key] = bound
+                changed += 1
+    return changed
 
 
 def _atomic_tags(node: IgnitionNode) -> list[IgnitionNode]:
