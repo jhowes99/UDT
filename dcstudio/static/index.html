@@ -4,76 +4,128 @@
 <meta charset="utf-8">
 <title>UDT Studio</title>
 <style>
-  :root { --line: #d0d5dd; --muted: #5b6472; --bg: #f6f7f9; --bad: #b42318; --warn: #b54708; --ok: #067647; }
+  :root {
+    --line: #d0d5dd; --soft: #eaecf0; --muted: #5b6472; --bg: #f6f7f9; --panel: #fff; --text: #101828;
+    --accent: #1849a9; --accent-bg: #eef4ff; --bad: #b42318; --bad-bg: #fef3f2; --warn: #b54708; --warn-bg: #fffaeb;
+    --ok: #067647; --ok-bg: #ecfdf3; --mono: Consolas, "Cascadia Mono", monospace;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #101828; background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto 1fr 220px; }
-  header { display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 15px; margin: 0 12px 0 0; }
-  .env { padding: 2px 8px; border-radius: 4px; background: #eef4ff; color: #1849a9; font-weight: 600; }
+  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) 210px; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+  header h1 { font-size: 15px; margin: 0 6px 0 0; white-space: nowrap; }
+  .source { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+  #state { white-space: nowrap; }
+  #state.dirty { color: var(--warn); font-weight: 600; }
+  .spacer { flex: 1; }
+  .note { padding: 5px 12px; background: var(--accent-bg); color: var(--accent); border-bottom: 1px solid var(--line); font-size: 12px; }
+  .note code { font-family: var(--mono); }
   .muted { color: var(--muted); }
-  button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; }
+  kbd { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 4px; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: #98a2b3; }
   button:disabled { opacity: .45; cursor: default; }
-  button.primary { background: #1849a9; color: #fff; border-color: #1849a9; }
-  main { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) minmax(240px, 340px); min-height: 0; }
-  #dirty { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  @media (max-width: 1000px) {
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary kbd { color: #c7d7fe; }
+  button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; }
+  main { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr) minmax(260px, 340px); min-height: 0; }
+  section { overflow: auto; border-right: 1px solid var(--line); background: var(--panel); min-width: 0; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; padding: 10px 12px 6px; }
+  section > h2:first-child { position: sticky; top: 0; background: var(--panel); z-index: 2; }
+  .pad { padding: 6px 12px; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  input, select { font: inherit; }
+  .row input, .row select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; min-width: 0; }
+  .grow { flex: 1; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+  .pill.error, .pill.blocking { background: var(--bad-bg); color: var(--bad); }
+  .pill.warning { background: var(--warn-bg); color: var(--warn); }
+  .pill.info { background: var(--soft); color: var(--muted); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+
+  /* Tag browser */
+  #filter { width: calc(100% - 24px); margin: 0 12px 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; }
+  .tree .root { padding: 2px 12px 4px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .tree .folder { padding: 6px 12px 2px 20px; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .tree button { display: flex; gap: 6px; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 3px 12px 3px 32px; background: none; }
+  .tree button:hover { background: var(--bg); }
+  .tree button.active { background: var(--accent-bg); font-weight: 600; }
+  .tree .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .tree .count { color: var(--muted); font-size: 11px; }
+
+  /* Type editor */
+  .path { display: flex; gap: 6px; align-items: center; padding: 10px 12px 4px; position: sticky; top: 0; background: var(--panel); z-index: 2; border-bottom: 1px solid var(--soft); }
+  .path code { font-family: var(--mono); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--soft); padding: 2px 6px; text-align: left; vertical-align: middle; }
+  th { font-weight: 600; font-size: 12px; color: var(--muted); background: #f9fafb; position: sticky; top: 41px; z-index: 1; white-space: nowrap; }
+  #members-table { min-width: 960px; }
+  #members-table td:first-child { border-left: 3px solid transparent; }
+  #members-table tr.error td:first-child, #members-table tr.blocking td:first-child { border-left-color: var(--bad); }
+  #members-table tr.warning td:first-child { border-left-color: var(--warn); }
+  td input[type=text], td select { width: 100%; border: 1px solid transparent; background: transparent; padding: 2px 4px; border-radius: 3px; }
+  td input.mono { font-family: var(--mono); font-size: 12px; }
+  td input[type=text]:hover, td select:hover { border-color: var(--soft); }
+  td input[type=text]:focus, td select:focus { border-color: #84adff; background: #fff; outline: none; }
+  td input:disabled { color: var(--muted); }
+  td.center { text-align: center; }
+  .sub { font-size: 11px; color: var(--muted); padding-left: 5px; }
+  .issues { display: flex; gap: 3px; flex-wrap: wrap; }
+
+  /* Side panel */
+  #params td { padding: 3px 4px; }
+  #params .key { font-family: var(--mono); font-size: 12px; }
+  .issue { padding: 5px 0; border-bottom: 1px solid var(--soft); }
+  .issue .head { display: flex; gap: 6px; align-items: center; }
+  .issue code { font-family: var(--mono); font-size: 12px; }
+  .issue .msg { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  ul.reasons { margin: 4px 0 0 18px; padding: 0; }
+
+  footer { display: grid; grid-template-columns: 3fr 2fr; border-top: 1px solid var(--line); min-height: 0; background: var(--panel); }
+  footer > div { overflow: auto; border-right: 1px solid var(--line); min-width: 0; }
+  footer .bar { display: flex; align-items: center; position: sticky; top: 0; background: var(--panel); }
+  footer .bar h2 { flex: 1; }
+  pre { margin: 0; padding: 4px 12px 8px; font: 12px/1.35 var(--mono); white-space: pre; }
+  #log div { padding: 1px 12px; font-size: 12px; }
+  #log .error { color: var(--bad); }
+
+  @media (max-width: 1100px) {
     body { height: auto; display: block; }
     main { grid-template-columns: 1fr; }
-    section { border-right: 0; border-bottom: 1px solid var(--line); max-height: 60vh; }
-    footer { grid-template-columns: 1fr; height: auto; }
+    section { border-right: 0; border-bottom: 1px solid var(--line); max-height: 70vh; }
+    footer { grid-template-columns: 1fr; }
     footer > div { max-height: 40vh; }
   }
-  section { overflow: auto; border-right: 1px solid var(--line); background: #fff; }
-  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 10px 12px 6px; position: sticky; top: 0; background: #fff; }
-  .tree button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 4px 12px 4px 26px; background: none; }
-  .tree .folder { padding: 8px 12px 2px; color: var(--muted); font-size: 12px; }
-  #members-table { min-width: 820px; }
-  .tree button.active { background: #eef4ff; font-weight: 600; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border-bottom: 1px solid #eaecf0; padding: 3px 6px; text-align: left; vertical-align: top; }
-  th { font-weight: 600; color: var(--muted); background: #f9fafb; position: sticky; top: 30px; }
-  td input, td select { width: 100%; font: inherit; border: 1px solid transparent; background: transparent; padding: 2px 4px; }
-  td input:focus, td select:focus { border-color: #84adff; background: #fff; outline: none; }
-  .pad { padding: 8px 12px; }
-  .row { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
-  .row input, .row select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
-  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 12px; font-weight: 600; }
-  .tag.block { background: #fef3f2; color: var(--bad); }
-  .tag.ok { background: #ecfdf3; color: var(--ok); }
-  .tag.warn { background: #fffaeb; color: var(--warn); }
-  ul.reasons { margin: 4px 0 0 18px; padding: 0; }
-  footer { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); min-height: 0; background: #fff; }
-  footer > div { overflow: auto; border-right: 1px solid var(--line); }
-  pre { margin: 0; padding: 8px 12px; font: 12px/1.35 Consolas, monospace; white-space: pre; }
-  #log div { padding: 2px 12px; }
-  #log .error { color: var(--bad); }
 </style>
 </head>
 <body>
 <header>
   <h1>UDT Studio</h1>
-  <span class="env">Local</span>
-  <span id="dirty" class="muted"></span>
-  <button id="undo">Undo</button>
-  <button id="redo">Redo</button>
-  <button id="save" class="primary">Save working copy</button>
+  <span class="source" id="source"></span>
+  <span id="state" class="muted"></span>
+  <span id="totals"></span>
+  <span class="spacer"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">Undo<kbd>Ctrl+Z</kbd></button>
+  <button id="redo" title="Redo (Ctrl+Y)">Redo<kbd>Ctrl+Y</kbd></button>
+  <button id="save" class="primary" title="Save working copy (Ctrl+S)">Save working copy<kbd>Ctrl+S</kbd></button>
 </header>
+<div class="note">Offline editor for a Designer tag export of <code>_types_</code>. It never talks to a gateway, and the source export is never overwritten. Gateway behavior is checked per package with <code>dcstudio sandbox verify</code>.</div>
 <main>
   <section>
-    <h2>UDT types</h2>
+    <h2>UDT Definitions</h2>
+    <input id="filter" placeholder="Filter types" spellcheck="false">
     <div class="tree" id="tree"></div>
   </section>
   <section>
-    <h2 id="title">Members</h2>
+    <div class="path"><code id="tagPath"></code><span class="spacer"></span><button class="link" id="copyPath">Copy path</button><button class="link" id="copyJson">Copy JSON</button></div>
     <div class="pad" id="inherit"></div>
     <table id="members-table">
-      <thead><tr><th>Path</th><th>Data type</th><th>Source</th><th>OPC item path</th><th>Expression / value</th><th>Unit</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Data Type</th><th>Value Source</th><th>OPC Item Path</th><th>Value / Expression</th><th>Eng Unit</th><th title="readOnly">Read Only</th><th>Issues</th><th></th></tr></thead>
       <tbody id="members"></tbody>
     </table>
     <div class="pad">
       <div class="row">
-        <input id="newFolder" placeholder="Folder (optional)">
-        <input id="newName" placeholder="New member name">
+        <input id="newFolder" placeholder="Folder (optional)" spellcheck="false">
+        <input id="newName" placeholder="New member name" spellcheck="false">
         <select id="newType"></select>
         <select id="newSource"></select>
         <button id="addMember">Add member</button>
@@ -85,27 +137,31 @@
     <div class="pad">
       <table><tbody id="params"></tbody></table>
       <div class="row">
-        <input id="paramKey" placeholder="Parameter">
-        <input id="paramValue" placeholder="Default value">
+        <input id="paramKey" class="grow" placeholder="Parameter" spellcheck="false">
+        <input id="paramValue" class="grow" placeholder="Default value" spellcheck="false">
         <button id="addParam">Set</button>
       </div>
+      <div class="muted" id="inheritedParams"></div>
     </div>
-    <h2>Equipment match</h2>
-    <div class="pad" id="match"></div>
     <h2>Validation</h2>
     <div class="pad" id="validation"></div>
+    <h2>Equipment match</h2>
+    <div class="pad" id="match"></div>
   </section>
 </main>
 <footer>
-  <div><h2 class="pad" style="margin:0;font-size:12px">Native JSON for this type</h2><pre id="native"></pre></div>
-  <div><h2 class="pad" style="margin:0;font-size:12px">Log</h2><div id="log"></div></div>
+  <div><div class="bar"><h2>Native JSON for this type</h2><button class="link" id="copyJson2">Copy</button></div><pre id="native"></pre></div>
+  <div><div class="bar"><h2>Log</h2></div><div id="log"></div></div>
 </footer>
 <script>
 const DATA_TYPES = ["Boolean","Int1","Int2","Int4","Int8","Float4","Float8","String","DateTime","DataSet","Document",
   "Int1Array","Int2Array","Int4Array","Int8Array","Float4Array","Float8Array","BooleanArray","StringArray","DateTimeArray","ByteArray"];
 const SOURCES = ["memory","opc","expr","reference","derived","db"];
+const RANK = { blocking: 3, error: 2, warning: 1, info: 0 };
+const PROVIDER = "[default]_types_/";
 let summary = null;
 let selected = null;
+let detail = null;
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs = {}, ...children) {
@@ -114,11 +170,19 @@ function el(tag, attrs = {}, ...children) {
     if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
     else if (v !== undefined && v !== null) node[k] = v;
   }
-  for (const child of children) node.append(child);
+  for (const child of children) if (child !== null && child !== undefined) node.append(child);
   return node;
 }
+function pill(severity, text, title) { return el("span", { className: "pill " + severity, textContent: text, title: title || "" }); }
 function log(message, error = false) {
   $("log").prepend(el("div", { className: error ? "error" : "", textContent: new Date().toLocaleTimeString() + "  " + message }));
+}
+function counts(c) {
+  const out = [];
+  const bad = (c.blocking || 0) + (c.error || 0);
+  if (bad) out.push(pill("error", bad + (bad === 1 ? " error" : " errors")));
+  if (c.warning) out.push(pill("warning", c.warning + (c.warning === 1 ? " warning" : " warnings")));
+  return out;
 }
 async function call(method, url, body) {
   const response = await fetch(url, {
@@ -134,11 +198,22 @@ async function edit(change, note) {
   try {
     summary = await call("POST", "/api/v1/udts/edit", change);
     log(note);
+  } catch (error) {
+    log(error.message, true);
+  }
+  await render();
+}
+async function command(path, note) {
+  try {
+    summary = await call("POST", path, {});
+    log(typeof note === "function" ? note() : note);
     await render();
   } catch (error) {
     log(error.message, true);
-    await render();
   }
+}
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); log("Copied " + what); } catch { log("Clipboard is not available here.", true); }
 }
 function options(values, current) {
   const list = values.includes(current) || !current ? values : [current, ...values];
@@ -152,92 +227,138 @@ async function load() {
   log("Loaded " + summary.loadedFrom + ". No gateway is contacted.");
 }
 
-async function render() {
+function renderHeader() {
+  const name = summary.loadedFrom.split(/[\\/]/).pop();
+  $("source").textContent = name;
+  $("source").title = "Loaded from " + summary.loadedFrom + "\nSource export " + summary.source + "\nSaves to " + summary.savePath;
+  $("state").textContent = summary.dirty ? "Unsaved edits" : (summary.loadedFrom === summary.source ? "Source export, no edits" : "Working copy, saved");
+  $("state").className = summary.dirty ? "dirty" : "muted";
+  const total = counts(summary.validation);
+  $("totals").replaceChildren(...(total.length ? total : [pill("ok", "No errors")]));
   $("undo").disabled = !summary.canUndo;
   $("redo").disabled = !summary.canRedo;
-  $("dirty").textContent = summary.dirty ? "Unsaved edits" : "Saved: " + summary.loadedFrom;
+}
 
-  const treeItems = [];
+function renderTree() {
+  const filter = $("filter").value.trim().toLowerCase();
+  const items = [el("div", { className: "root", textContent: PROVIDER })];
   let lastFolder = null;
   for (const t of summary.types) {
+    if (filter && !t.id.toLowerCase().includes(filter)) continue;
     const folder = t.id.split("/").slice(0, -1).join("/");
     if (folder !== lastFolder) {
-      treeItems.push(el("div", { className: "folder", textContent: folder || "(root)" }));
+      items.push(el("div", { className: "folder", textContent: (folder || "(root)") + "/" }));
       lastFolder = folder;
     }
-    treeItems.push(el("button", {
+    items.push(el("button", {
       className: t.id === selected ? "active" : "",
-      textContent: t.id.split("/").pop() + "  (" + t.memberCount + ")",
-      title: t.id + (t.parent ? "\ninherits " + t.parent : ""),
+      title: PROVIDER + t.id + (t.parent ? "\nInherits " + t.parent : ""),
       onclick: async () => { selected = t.id; await render(); },
-    }));
+    },
+      el("span", { className: "name", textContent: t.id.split("/").pop() }),
+      ...counts(t.issues).map(p => { p.textContent = p.textContent.split(" ")[0]; return p; }),
+      el("span", { className: "count", textContent: t.memberCount }),
+    ));
   }
-  $("tree").replaceChildren(...treeItems);
+  $("tree").replaceChildren(...items);
+}
 
-  const v = [];
-  for (const c of summary.inheritanceCycles) v.push(el("div", {}, el("span", { className: "tag block", textContent: "Blocking" }), " Inheritance cycle " + c));
-  for (const m of summary.missingTypeReferences) v.push(el("div", {}, el("span", { className: "tag warn", textContent: "Warning" }), " Missing type " + m));
-  v.push(el("div", { className: "muted", textContent: "Gateway import has not been run. A clean check here is not Ignition behavior." }));
-  $("validation").replaceChildren(...v);
-
+async function render() {
+  renderHeader();
+  renderTree();
   if (!selected) return;
-  let detail;
   try {
     detail = await call("GET", "/api/v1/udts/detail?id=" + encodeURIComponent(selected));
   } catch (error) {
     log(error.message, true);
     return;
   }
-  $("title").textContent = "Members of " + detail.id;
+  $("tagPath").textContent = PROVIDER + detail.id;
 
   const parentSelect = el("select", {
     onchange: e => edit({ op: "setParent", typeId: detail.id, parent: e.target.value }, "Parent of " + detail.id + " set to " + (e.target.value || "none")),
   }, el("option", { value: "", textContent: "(no parent)" }), ...summary.types.filter(t => t.id !== detail.id).map(t => el("option", { value: t.id, textContent: t.id, selected: t.id === detail.parent })));
   $("inherit").replaceChildren(
-    el("div", { className: "row" }, el("strong", { textContent: "Inherits from" }), parentSelect),
-    el("div", { className: "muted", textContent: detail.ancestors.length ? "Chain: " + [detail.id, ...detail.ancestors].join(" → ") : "Root definition" }),
-    el("div", { className: "muted", textContent: detail.children.length ? "Used as parent by: " + detail.children.join(", ") : "" }),
+    el("div", { className: "row" }, el("strong", { textContent: "Parent Data Type" }), parentSelect),
+    el("div", { className: "muted", textContent: detail.ancestors.length
+      ? "Chain: " + [detail.id, ...detail.ancestors].join(" → ") + ". " + detail.inheritedMemberCount + " inherited members not shown."
+      : "Root definition." }),
+    detail.children.length ? el("div", { className: "muted", textContent: "Parent of: " + detail.children.join(", ") }) : null,
   );
+
+  const byMember = {};
+  for (const issue of detail.issues) (byMember[issue.where] ||= []).push(issue);
 
   $("members").replaceChildren(...detail.members.map(m => {
     const atomic = m.tagType === "AtomicTag";
-    const field = (name, value, placeholder) => el("input", {
+    const issues = byMember[detail.id + "/" + m.path] || [];
+    const worst = issues.reduce((w, i) => RANK[i.severity] > RANK[w] ? i.severity : w, "info");
+    const field = (name, value, placeholder, mono) => el("input", {
+      type: "text",
+      className: mono ? "mono" : "",
       value: value ?? "",
       placeholder: placeholder || "",
+      spellcheck: false,
       disabled: !atomic,
       onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: name, value: e.target.value }, m.path + " " + name + " changed"),
     });
-    const valueField = m.valueSource === "expr" ? field("expression", m.expression, "expression") : field("value", typeof m.value === "object" && m.value !== null ? JSON.stringify(m.value) : m.value, "value");
-    return el("tr", {},
-      el("td", {}, el("input", {
-        value: m.path.split("/").pop(),
-        title: m.path,
-        onchange: e => edit({ op: "renameMember", typeId: detail.id, path: m.path, name: e.target.value }, m.path + " renamed to " + e.target.value),
-      }), el("div", { className: "muted", textContent: m.path.includes("/") ? m.path : (atomic ? "" : "UDT instance of " + m.typeId) })),
+    const valueField = m.valueSource === "expr"
+      ? field("expression", m.expression, "expression", true)
+      : field("value", typeof m.value === "object" && m.value !== null ? JSON.stringify(m.value) : m.value, "value");
+    const folder = m.path.includes("/") ? m.path.split("/").slice(0, -1).join("/") + "/" : "";
+    return el("tr", { className: issues.length ? worst : "" },
+      el("td", {},
+        el("input", {
+          type: "text", value: m.path.split("/").pop(), title: m.path, spellcheck: false,
+          onchange: e => edit({ op: "renameMember", typeId: detail.id, path: m.path, name: e.target.value }, m.path + " renamed to " + e.target.value),
+        }),
+        folder || !atomic ? el("div", { className: "sub", textContent: folder + (atomic ? "" : "UDT instance of " + m.typeId) }) : null),
       el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "dataType", value: e.target.value }, m.path + " data type changed") }, ...options(DATA_TYPES, m.dataType)) : ""),
-      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " source changed") }, ...options(SOURCES, m.valueSource)) : m.valueSource),
-      el("td", {}, field("opcItemPath", m.opcItemPath, m.valueSource === "opc" ? "unresolved" : "")),
+      el("td", {}, atomic ? el("select", { onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "valueSource", value: e.target.value }, m.path + " value source changed") }, ...options(SOURCES, m.valueSource)) : m.valueSource),
+      el("td", {}, field("opcItemPath", m.opcItemPath, m.valueSource === "opc" ? "not set" : "", true)),
       el("td", {}, valueField),
       el("td", {}, field("engUnit", m.engUnit, "")),
-      el("td", {}, el("button", { textContent: "Remove", onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + " removed") })),
+      el("td", { className: "center" }, atomic ? el("input", {
+        type: "checkbox", checked: m.readOnly,
+        title: m.writePermissions ? "writePermissions is set on this member" : "readOnly",
+        onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "readOnly", value: e.target.checked }, m.path + " readOnly " + e.target.checked),
+      }) : ""),
+      el("td", {}, el("div", { className: "issues" }, ...issues.map(i => pill(i.severity, i.code, i.message)))),
+      el("td", {}, el("button", { className: "link", textContent: "Remove", onclick: () => edit({ op: "removeMember", typeId: detail.id, path: m.path }, m.path + " removed") })),
     );
   }));
 
   $("params").replaceChildren(...Object.entries(detail.parameters).map(([key, p]) => el("tr", {},
-    el("td", { textContent: key }),
+    el("td", { className: "key", textContent: "{" + key + "}", title: (p && p.dataType) || "String" }),
     el("td", {}, el("input", {
+      type: "text",
       value: p && p.value !== undefined ? p.value : "",
       placeholder: "no default",
+      spellcheck: false,
       onchange: e => edit({ op: "setParameter", typeId: detail.id, key, dataType: (p && p.dataType) || "String", value: e.target.value }, "Parameter " + key + " changed"),
     })),
-    el("td", {}, el("button", { textContent: "Remove", onclick: () => edit({ op: "removeParameter", typeId: detail.id, key }, "Parameter " + key + " removed") })),
+    el("td", {}, el("button", { className: "link", textContent: "Remove", onclick: () => edit({ op: "removeParameter", typeId: detail.id, key }, "Parameter " + key + " removed") })),
   )));
+  const inheritedKeys = Object.keys(detail.effectiveParameters).filter(k => !(k in detail.parameters));
+  $("inheritedParams").textContent = inheritedKeys.length ? "Inherited: " + inheritedKeys.map(k => "{" + k + "}").join(", ") : "";
+
+  const v = [];
+  for (const c of summary.inheritanceCycles) v.push(el("div", { className: "issue" }, el("div", { className: "head" }, pill("blocking", "blocking"), el("code", { textContent: "inheritance-cycle" })), el("div", { className: "msg", textContent: c })));
+  const sorted = [...detail.issues].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
+  for (const i of sorted) {
+    const where = i.where === detail.id ? "(type)" : i.where.slice(detail.id.length + 1);
+    v.push(el("div", { className: "issue" },
+      el("div", { className: "head" }, pill(i.severity, i.severity), el("code", { textContent: i.code }), el("span", { className: "muted", textContent: where })),
+      el("div", { className: "msg", textContent: i.message })));
+  }
+  if (!sorted.length && !summary.inheritanceCycles.length) v.push(el("div", {}, pill("ok", "No issues on this type")));
+  v.push(el("div", { className: "muted", style: "margin-top:6px", textContent: "Studio checks against the Ignition 8.3.6 Standard rules. Not a gateway result." }));
+  $("validation").replaceChildren(...v);
 
   if (detail.match) {
     const allowed = detail.match.productionExportAllowed;
     $("match").replaceChildren(
-      el("div", {}, el("span", { className: "tag " + (allowed ? "ok" : "block"), textContent: allowed ? "Production export allowed" : "Production export blocked" })),
-      el("div", { className: "row" }, el("strong", { textContent: detail.match.classification.replaceAll("_", " ") })),
+      el("div", { className: "row" }, pill(allowed ? "ok" : "error", allowed ? "Production export allowed" : "Production export blocked"), el("strong", { textContent: detail.match.classification.replaceAll("_", " ") })),
       el("div", { className: "muted", textContent: "Compared with " + (detail.match.definitionId || "no definition") }),
       el("ul", { className: "reasons" }, ...detail.match.reasons.map(r => el("li", { textContent: r }))),
     );
@@ -255,9 +376,24 @@ $("addMember").onclick = () => edit({
   dataType: $("newType").value, valueSource: $("newSource").value,
 }, "Added " + $("newName").value);
 $("addParam").onclick = () => edit({ op: "setParameter", typeId: selected, key: $("paramKey").value, dataType: "String", value: $("paramValue").value }, "Parameter " + $("paramKey").value + " set");
-$("undo").onclick = async () => { try { summary = await call("POST", "/api/v1/undo", {}); log("Undo"); await render(); } catch (e) { log(e.message, true); } };
-$("redo").onclick = async () => { try { summary = await call("POST", "/api/v1/redo", {}); log("Redo"); await render(); } catch (e) { log(e.message, true); } };
-$("save").onclick = async () => { try { summary = await call("POST", "/api/v1/save", {}); log("Saved to " + summary.savePath); await render(); } catch (e) { log(e.message, true); } };
+$("undo").onclick = () => command("/api/v1/undo", "Undo");
+$("redo").onclick = () => command("/api/v1/redo", "Redo");
+$("save").onclick = () => command("/api/v1/save", () => "Saved to " + summary.savePath);
+$("filter").oninput = renderTree;
+$("copyPath").onclick = () => detail && copy(PROVIDER + detail.id, "tag path");
+$("copyJson").onclick = $("copyJson2").onclick = () => detail && copy(JSON.stringify(detail.native, null, 2), "native JSON for " + detail.id);
+
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const key = e.key.toLowerCase();
+  const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName) && document.activeElement.type !== "checkbox";
+  if (key === "s") { e.preventDefault(); document.activeElement?.blur(); $("save").click(); }
+  else if (typing) return;
+  else if (key === "z" && !e.shiftKey && !$("undo").disabled) { e.preventDefault(); $("undo").click(); }
+  else if ((key === "y" || (key === "z" && e.shiftKey)) && !$("redo").disabled) { e.preventDefault(); $("redo").click(); }
+});
+window.addEventListener("beforeunload", e => { if (summary?.dirty) e.preventDefault(); });
+
 load().catch(error => log(error.message, true));
 </script>
 </body>

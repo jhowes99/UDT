@@ -88,6 +88,25 @@ class WorkspaceTest(unittest.TestCase):
         self.ws.redo()
         self.assertEqual(self.ws.types()["UPS/UPS_Base"].children[0].name, "VoltageIn")
 
+    def test_validation_issues_follow_members_and_read_only_clears_them(self):
+        detail = self.ws.type_detail("UPS/UPS_Base")
+        self.assertEqual(
+            [(i["code"], i["where"]) for i in detail["issues"]],
+            [("opc-path-missing", "UPS/UPS_Base/InputVoltage"), ("write-open", "UPS/UPS_Base/InputVoltage")],
+        )
+        self.assertEqual(self.ws.type_detail("UPS/UPS_Child")["issues"], [])
+        counts = {t["id"]: t["issues"]["error"] for t in self.ws.summary()["types"]}
+        self.assertEqual(counts, {"UPS/UPS_Base": 1, "UPS/UPS_Child": 0})
+
+        self.ws.apply({"op": "setMember", "typeId": "UPS/UPS_Base", "path": "InputVoltage", "field": "readOnly", "value": True})
+        self.assertEqual([i["code"] for i in self.ws.type_detail("UPS/UPS_Base")["issues"]], ["opc-path-missing"])
+        self.assertTrue(self.ws.type_detail("UPS/UPS_Base")["members"][0]["readOnly"])
+
+        self.ws.apply({"op": "setMember", "typeId": "UPS/UPS_Base", "path": "InputVoltage", "field": "readOnly", "value": False})
+        self.assertNotIn("readOnly", self.ws.export()["tags"][0]["tags"][0]["tags"][0])
+        with self.assertRaises(EditError):
+            self.ws.apply({"op": "setMember", "typeId": "UPS/UPS_Base", "path": "InputVoltage", "field": "readOnly", "value": "yes"})
+
     def test_save_writes_working_copy_not_source(self):
         before = self.source.read_text(encoding="utf-8")
         self.ws.apply({"op": "removeMember", "typeId": "UPS/UPS_Base", "path": "InputVoltage"})
@@ -141,6 +160,11 @@ class ServerTest(unittest.TestCase):
         source = Path(self.dir.name) / "udts.json"
         with self.assertRaises(ValueError):
             build_server(source, source, 0)
+
+    def test_second_editor_cannot_share_the_port(self):
+        source = Path(self.dir.name) / "udts.json"
+        with self.assertRaises(OSError):
+            build_server(source, Path(self.dir.name) / "other.json", self.server.server_address[1])
 
 
 if __name__ == "__main__":

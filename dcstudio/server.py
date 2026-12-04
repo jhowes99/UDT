@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import socket
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,6 +26,17 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).resolve().parent / "static"
 LIBRARY = ROOT / "library" / "equipment"
 MAX_BODY = 1_000_000
+
+
+class EditorServer(ThreadingHTTPServer):
+    # Windows lets a second SO_REUSEADDR socket share a listening port, so two
+    # editors could answer on the same address. Claim the port exclusively.
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 def make_handler(workspace: Workspace) -> type[BaseHTTPRequestHandler]:
@@ -117,7 +129,7 @@ def build_server(source: Path, save: Path | None, port: int, library: Path = LIB
     if save_path.resolve() == source.resolve():
         raise ValueError("The editor does not overwrite the source export. Choose another --save path.")
     workspace = Workspace(source, save_path, load_library(library))
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(workspace))
+    server = EditorServer(("127.0.0.1", port), make_handler(workspace))
     return server, workspace
 
 

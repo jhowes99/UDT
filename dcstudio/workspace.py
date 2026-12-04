@@ -24,9 +24,11 @@ from dcstudio.ignition import (
     parameter_keys,
 )
 from dcstudio.match import match_type
+from dcstudio.validation import Issue, summary as issue_summary, validate_types
 
 
 EDITABLE_MEMBER_FIELDS = {
+    "readOnly",
     "dataType",
     "valueSource",
     "opcItemPath",
@@ -82,8 +84,17 @@ class Workspace:
     def types(self) -> dict[str, IgnitionNode]:
         return index_types(self.root)
 
+    def issues(self, types: dict[str, IgnitionNode]) -> list[Issue]:
+        return validate_types(self.root, types, "standard")
+
     def summary(self) -> dict[str, Any]:
         types = self.types()
+        issues = self.issues(types)
+        by_type: dict[str, list[Issue]] = {}
+        for issue in issues:
+            owner = _owner(issue.where, types)
+            if owner:
+                by_type.setdefault(owner, []).append(issue)
         return {
             "source": str(self.source),
             "loadedFrom": str(self.loaded_from),
@@ -92,9 +103,15 @@ class Workspace:
             "canUndo": bool(self.history),
             "canRedo": bool(self.redo_stack),
             "types": [
-                {"id": type_id, "parent": node.type_id or None, "memberCount": len(members_of(node))}
+                {
+                    "id": type_id,
+                    "parent": node.type_id or None,
+                    "memberCount": len(members_of(node)),
+                    "issues": issue_summary(by_type.get(type_id, [])),
+                }
                 for type_id, node in types.items()
             ],
+            "validation": issue_summary(issues),
             "inheritanceCycles": inheritance_cycles(types),
             "missingTypeReferences": missing_type_refs(self.root, types),
             "gatewayVerified": False,
@@ -113,6 +130,7 @@ class Workspace:
         children = [other for other, item in types.items() if item.type_id == type_id]
         match = match_type(type_id, effective_node(types, type_id), self.definitions).as_dict() if self.definitions else None
         inherited = len(members_of(effective_node(types, type_id))) - len(members_of(node))
+        issues = [issue for issue in self.issues(types) if _owner(issue.where, types) == type_id]
         return {
             "id": type_id,
             "parent": node.type_id or None,
@@ -132,9 +150,12 @@ class Workspace:
                     "value": member.props.get("value"),
                     "engUnit": _text(member.props.get("engUnit")),
                     "typeId": _text(member.props.get("typeId")),
+                    "readOnly": member.props.get("readOnly") is True,
+                    "writePermissions": bool(member.props.get("writePermissions")),
                 }
                 for member in members_of(node)
             ],
+            "issues": [issue.as_dict() for issue in issues],
             "match": match,
             "native": export_node(node),
         }
@@ -260,6 +281,10 @@ class Workspace:
             raise EditError(f"Unsupported data type {value!r}.")
         if field == "valueSource" and value not in VALUE_SOURCES:
             raise EditError(f"Unsupported value source {value!r}.")
+        if field == "readOnly":
+            if not isinstance(value, bool):
+                raise EditError("readOnly must be true or false.")
+            value = value or None
         if value is None or value == "":
             member.props.pop(field, None)
         else:
@@ -294,6 +319,15 @@ class Workspace:
         if cycles:
             node.props["typeId"] = previous
             raise EditError("That parent would create an inheritance cycle: " + "; ".join(cycles))
+
+
+def _owner(where: str, types: dict[str, IgnitionNode]) -> str | None:
+    """The type an issue location belongs to: the longest type id that prefixes it."""
+    best = None
+    for type_id in types:
+        if (where == type_id or where.startswith(type_id + "/")) and (best is None or len(type_id) > len(best)):
+            best = type_id
+    return best
 
 
 def _folder(node: IgnitionNode, path: str, create: bool) -> IgnitionNode:
