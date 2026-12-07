@@ -16,7 +16,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus only, against a simulator whose values are labeled DEMONSTRATION.
 
-**What has been shown on the sandbox.** The previous library import came back from Ignition 8.3.6 with no differences, all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and the UPS faceplate rendered live against that simulator. 206 automated tests pass. The current library adds a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class ([library/README.md](library/README.md)). That newer library has not been imported back into the sandbox yet. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. 208 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -543,7 +543,7 @@ UDT/
 ├─ sim/modbus/                the Modbus simulator
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     206 automated tests
+├─ tests/                     208 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

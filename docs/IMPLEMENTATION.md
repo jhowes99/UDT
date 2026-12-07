@@ -24,5 +24,5 @@ Status after the graph workspace was added. This is not a claim that the whole p
 - Graph layout is a simple movable canvas. It is not an electrical one-line tool.
 - Customer graph schemas, Central, production deploy, and SNMP or BACnet simulation are not implemented.
 - The evidence zip is not pushed to GitHub.
-- The library with member tooltips has not been imported back into the sandbox since that change.
-- The 40-step live workflow in the platform directive was not run against the sandbox in this session. Graph behavior is covered by `tests/test_graph.py`. UDT evidence is covered by `tests/test_evidence.py`.
+- The 40-step live workflow in the platform directive was not run against the sandbox. Graph behavior is covered by `tests/test_graph.py`. UDT evidence is covered by `tests/test_evidence.py`.
+- The 17-step vertical slice (directive section 32) was checked on 2026-12-07: steps 1 to 12 by the offline tests, and the sandbox steps live. The live steps were the import and round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and communication loss with the simulator stopped (no point read Good). A Perspective page was not opened in a browser during that run. A device that is reachable but stops answering was not tested; stopping the simulator removes its host name, which Ignition reports as `Error_Configuration`.

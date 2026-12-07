@@ -121,6 +121,7 @@ flowchart TB
 | Boundary | Rule | Where it is enforced |
 |---|---|---|
 | Browser to studio | Bound to 127.0.0.1. Another address only inside a container, which Docker publishes on 127.0.0.1. | `server.build_server`, `compose.yaml` ports |
+| Browser Host header | Every request must name `127.0.0.1`, `localhost` or `[::1]` (any port); anything else gets 403. This stops a web page that rebinds its own domain to 127.0.0.1 from calling the API. | `server.loopback_host_header`, `Handler.parse_request` |
 | Studio to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container | `gateway.allowed_host` |
 | Studio to anything else | No other network calls. OCR runs with `--network none` (or inside the studio container) | `extract.read_document` |
 | Studio to git | Commits only files under `library/`. Never pushes. | `repo.library_target`, `repo.commit` |
@@ -332,7 +333,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 206 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 208 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -343,7 +344,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_sim.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plan and bindings, MIB reader and catalog, faceplates, Docker guardrails |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good, run through the Docker studio on 2026-12-03).
+Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good). The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good).
 
 ### Extending
 

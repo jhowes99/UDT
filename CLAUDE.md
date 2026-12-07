@@ -40,13 +40,14 @@ UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data cen
 ## Check your work
 
 ```powershell
-python -m unittest discover -s tests   # 206 tests, no gateway needed
+python -m unittest discover -s tests   # 208 tests, no gateway needed
 ```
 
 A passing unit test is not a gateway test. If you did not run something against the sandbox, say so.
 
 ## Current state
 
-- Ready for test: the previous library imported into the sandbox with 0 differences, and all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good. The current library adds member tooltips and readable equipment names. That JSON has not been re-imported yet.
+- Ready for test: on 2026-12-07 the current library (member tooltips, readable equipment names) imported into the sandbox with 0 differences across 74 UDTs, all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and 19 of 19 faceplate views read back unchanged.
+- The studio refuses any request whose Host header is not 127.0.0.1, localhost or [::1] (DNS-rebinding guard).
 - Not built: symbol library, topology editor, SNMP and BACnet simulators (the sandbox has a BACnet driver and no SNMP driver), live Central, and deploy or rollback to a real gateway.
 - GitHub: the remote is `jhowes99/UDT`, branch `main`. The studio never pushes. A person runs `git push`. The login needs the `workflow` permission because the test file lives in `.github/workflows/`.
