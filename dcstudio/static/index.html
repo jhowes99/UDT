@@ -12,7 +12,7 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) 180px; }
-  button.menu { font-size: 18px; line-height: 1; padding: 3px 9px; }
+  .menu { cursor: pointer; font-size: 18px; line-height: 1; padding: 3px 9px; }
   .dropdown { position: relative; }
   .dropdown summary { list-style: none; }
   .dropdown summary::-webkit-details-marker { display: none; }
@@ -22,7 +22,15 @@
   .menuList button { display: block; width: 100%; text-align: left; border: 0; padding: 6px 8px; white-space: normal; }
   .menuList button:hover { background: var(--accent-bg); }
   .menuList button span { display: block; color: var(--muted); font-size: 12px; }
-  .menuList .hint { border-top: 1px solid var(--soft); margin-top: 4px; padding: 6px 8px 2px; color: var(--muted); font-size: 12px; }
+  .menuList .hint { padding: 2px 8px 4px; color: var(--muted); font-size: 12px; }
+  .menuList.main { right: 0; left: auto; width: 320px; max-height: calc(100vh - 70px); overflow: auto; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .menuList .group { border-top: 1px solid var(--soft); margin-top: 4px; padding: 8px 8px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .menuList .group:first-child { border-top: 0; margin-top: 0; }
+  .menuList button:disabled { color: var(--muted); opacity: .6; }
+  .menuList a.item { display: block; padding: 6px 8px; color: inherit; text-decoration: none; border-radius: 4px; }
+  .menuList a.item:hover { background: var(--accent-bg); }
+  .menuList a.item span { display: block; color: var(--muted); font-size: 12px; }
+  .menuList kbd { float: right; }
   #saved { color: var(--muted); font-size: 12px; white-space: nowrap; }
   dialog.small { width: min(560px, 94vw); }
   .verdict { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; border: 1px solid var(--soft); }
@@ -44,12 +52,19 @@
   .tree .folder .caret { width: 10px; display: inline-block; }
   .tree .folder .n { margin-left: auto; padding-right: 12px; font-size: 11px; }
   .tree button .proto { font-size: 10px; color: var(--muted); border: 1px solid var(--soft); border-radius: 3px; padding: 0 3px; }
-  .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 12px 0; font-size: 12px; }
+  .typehead { padding: 8px 12px 6px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--soft); }
+  .lineage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+  .parentpick { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
+  .parentpick label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .parentpick select { padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; max-width: 320px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; }
+  .toolbar .grow { flex: 1; }
   .chip { font-family: var(--mono); font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; white-space: nowrap; }
   .chip:hover { border-color: var(--accent); color: var(--accent); }
   .chip.current { background: var(--accent-bg); border-color: #b2ccff; color: var(--accent); font-weight: 600; cursor: default; }
   .crumbs .sep { color: var(--muted); }
-  .doc { padding: 4px 12px 2px; color: var(--muted); font-size: 12px; max-width: 980px; }
+  .doc { color: var(--muted); font-size: 12px; font-style: italic; max-width: 980px; }
+  .doc:empty { display: none; }
   .toolbar { display: flex; gap: 8px; align-items: center; padding: 6px 12px; flex-wrap: wrap; }
   .toolbar label { font-size: 12px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
   tr.inherited td { background: #fafbfc; color: var(--muted); }
@@ -155,7 +170,8 @@
   .step code { font-family: var(--mono); font-size: 11px; }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 10px; color: var(--muted); font-size: 12px; }
   th[title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
-  .status { margin: 4px 12px 2px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--soft); }
+  .status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--soft); font-size: 12.5px; }
+  .status .why + .why::before { content: "· "; color: var(--muted); }
   .status.ready { background: var(--ok-bg); border-color: #abefc6; }
   .status.notready { background: var(--warn-bg); border-color: #fedf89; }
   .status ul { margin: 4px 0 0 18px; padding: 0; }
@@ -319,7 +335,6 @@
 </head>
 <body>
 <header>
-  <button id="menuBtn" class="menu" title="How it works, and data center resources" aria-label="Menu">&#9776;</button>
   <h1 class="brand"><img src="/logo.png" alt="" width="28" height="28">UDT Studio</h1>
   <span id="totals"></span>
   <span id="saved"></span>
@@ -327,22 +342,27 @@
   <button id="paletteBtn" title="Jump to a UDT or run a command (Ctrl+K)">Go to <span class="kbdhint">Ctrl+K</span></button>
   <button id="importBtn" title="Import a UDT export (.json) or gateway backup (.gwbk), or read a PDF, scan, or screenshot with OCR. You can also drag files onto the page.">Import files</button>
   <input type="file" id="fileInput" multiple hidden accept=".json,.gwbk,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp">
-  <button id="undo" title="Undo (Ctrl+Z)">Undo<kbd>Ctrl+Z</kbd></button>
-  <button id="redo" title="Redo (Ctrl+Y)">Redo<kbd>Ctrl+Y</kbd></button>
-  <button id="changesBtn" title="See what you changed, member by member, and commit it to the repository">Changes</button>
-  <button id="save" title="Save the working copy now (Ctrl+S). Unsaved edits are also saved automatically.">Save<kbd>Ctrl+S</kbd></button>
-  <details class="dropdown" id="exportMenu">
-    <summary class="btn" title="Download Ignition JSON to import in the Designer">Export</summary>
-    <div class="menuList">
+  <button id="buildBtn" class="primary" title="Check the UDTs against every rule, prove them in the sandbox gateway, and write files ready for the Designer">Verify &amp; build</button>
+  <details class="dropdown" id="mainMenu">
+    <summary class="btn menu" title="Save, undo, export, evidence, graph, and help" aria-label="Menu">&#9776;</summary>
+    <div class="menuList main">
+      <div class="group">Edit</div>
+      <button id="save" title="Save the working copy now. Unsaved edits are also saved automatically.">Save<kbd>Ctrl+S</kbd></button>
+      <button id="undo">Undo<kbd>Ctrl+Z</kbd></button>
+      <button id="redo">Redo<kbd>Ctrl+Y</kbd></button>
+      <button id="changesBtn"><b>Changes</b><span>See what you changed, member by member, and commit it</span></button>
+      <div class="group">Export for the Designer</div>
       <button id="exportType"><b>This UDT</b><span>The selected UDT, plus the parent and nested UDTs it needs</span></button>
       <button id="exportAll"><b>Everything</b><span>Every UDT in the list, as one file</span></button>
-      <div class="hint">In the Designer: Tag Browser, UDT Definitions, right-click, Import Tags, then pick the file.</div>
       <button id="exportFaceplates"><b>Perspective faceplates</b><span>One read-only view per equipment class, as a project zip. Also proven in the sandbox.</span></button>
+      <div class="hint">In the Designer: Tag Browser, UDT Definitions, right-click, Import Tags, then pick the file.</div>
+      <div class="group">Review</div>
+      <button id="evidenceBtn"><b>Evidence</b><span>What Verify &amp; build wrote. It stays on this PC.</span></button>
+      <a class="item" href="/graph.html"><b>Graph</b><span>Create a local graph, associate UDTs, and check it</span></a>
+      <div class="group">Help</div>
+      <button id="menuBtn">How it works, and resources</button>
     </div>
   </details>
-  <button id="buildBtn" class="primary" title="Check the UDTs against every rule, prove them in the sandbox gateway, and write files ready for the Designer">Verify &amp; build</button>
-  <button id="evidenceBtn" title="Open the evidence written by Verify and build. It stays on this PC.">Evidence</button>
-  <a class="btn" href="/graph.html" title="Create a local graph, associate UDTs, and check it. A baseline graph is not edited in place.">Graph</a>
 </header>
 <dialog id="menu">
   <div class="dhead">
@@ -391,16 +411,18 @@
   </section>
   <section>
     <div class="path"><code id="tagPath"></code></div>
-    <div id="status"></div>
-    <div class="crumbs" id="crumbs"></div>
-    <div class="doc" id="typeDoc"></div>
-    <div class="pad" id="inherit"></div>
+    <div class="typehead">
+      <div id="status"></div>
+      <div class="lineage"><div class="crumbs" id="crumbs"></div><div class="parentpick" id="inherit"></div></div>
+      <div class="doc" id="typeDoc"></div>
+    </div>
     <div class="toolbar">
       <button id="newChild" title="Make a UDT that inherits everything from this one, for example one per OEM model">+ New child UDT</button>
       <button id="bulkBtn" title="Turn a spreadsheet of devices into Ignition tags made from your UDTs">Make tags from a device list</button>
       <button id="addrBtn" hidden title="Fill the device addresses from a register map and sign them off">Device addresses</button>
       <button id="simBtn" hidden title="Check in the sandbox that every address of this UDT reads Good from the Modbus simulator">Prove addresses (simulator)</button>
       <button id="stdBtn" hidden title="Add the alarms and tag history this kind of equipment should have, from library/standards. You can undo it.">Add standard alarms &amp; history</button>
+      <span class="grow"></span>
       <label title="Show the members this UDT gets from its parents, grayed out"><input type="checkbox" id="showInherited" checked> Show inherited members</label>
       <input id="memberFilter" placeholder="Filter members" spellcheck="false" size="22">
     </div>
@@ -1270,7 +1292,7 @@ async function render() {
   const ready = !bad && detail.match && detail.match.productionExportAllowed;
   $("status").replaceChildren(el("div", { className: "status " + (ready ? "ready" : "notready") },
     el("strong", { textContent: ready ? "Ready for production export." : "Not ready for production export yet." }),
-    ...(reasons.length ? [el("ul", {}, ...reasons.map(r => el("li", { textContent: r })))] : []),
+    ...reasons.map(r => el("span", { className: "why", textContent: r })),
   ));
 
   const parentSelect = el("select", {
@@ -1291,8 +1313,8 @@ async function render() {
   );
   $("typeDoc").textContent = detail.documentation || "";
   $("inherit").replaceChildren(
-    el("div", { className: "row" }, el("strong", { textContent: "Parent Data Type" }), parentSelect,
-      el("span", { className: "muted", textContent: detail.members.length + " set here, " + detail.inheritedMemberCount + " inherited" })),
+    el("span", { className: "muted", textContent: detail.members.length + " set here, " + detail.inheritedMemberCount + " inherited" }),
+    el("label", { title: "The Parent Data Type this UDT inherits from" }, "Parent", parentSelect),
   );
 
   const byMember = {};
@@ -1623,7 +1645,7 @@ function renderAddresses() {
 }
 $("addrBtn").onclick = openAddresses;
 $("exportFaceplates").onclick = async () => {
-  $("exportMenu").open = false;
+  $("mainMenu").open = false;
   log("Making faceplates and checking them in the sandbox...");
   try {
     const r = await call("POST", "/api/v1/faceplates", { typeId: detail ? detail.id : "" });
@@ -2202,13 +2224,15 @@ async function download(url, filename) {
   } catch (error) {
     log("Export failed: " + error.message, true);
   }
-  $("exportMenu").open = false;
+  $("mainMenu").open = false;
 }
 $("exportType").onclick = () => selected
   ? download("/api/v1/udts/export?id=" + encodeURIComponent(selected), selected.split("/").pop() + ".udt.json")
   : log("Pick a UDT first.", true);
 $("exportAll").onclick = () => download("/api/v1/udts/export", (summary.source.split(/[\\/]/).pop().replace(/\.json$/i, "") || "udts") + ".export.json");
-document.addEventListener("click", e => { if (!$("exportMenu").contains(e.target)) $("exportMenu").open = false; });
+document.addEventListener("click", e => { if (!$("mainMenu").contains(e.target)) $("mainMenu").open = false; });
+$("mainMenu").querySelector(".menuList").addEventListener("click", e => { if (e.target.closest("button:not(:disabled), a")) $("mainMenu").open = false; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("mainMenu").open = false; });
 
 load().catch(error => log(error.message, true));
 </script>
