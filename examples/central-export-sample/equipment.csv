@@ -1,0 +1,14 @@
+Tag,Description,Equipment Type,System,Fed From,Site,Manufacturer,Model,UDT
+GEN-1,Standby generator 1 (synthetic),Generator,Electrical,,DEMO-1,,,DataCenter/Electrical/Generator/Generator
+UTIL-1,Utility service (synthetic),Utility,Electrical,,DEMO-1,,,
+ATS-1,Main transfer switch (synthetic),ATS,Electrical,UTIL-1; GEN-1,DEMO-1,,,DataCenter/Electrical/Transfer/ATS
+SWGR-1,Main switchgear (synthetic),Switchgear,Electrical,ATS-1,DEMO-1,,,
+UPS-1A,UPS A (synthetic),UPS,Electrical,SWGR-1,DEMO-1,,,DataCenter/Electrical/UPS/UPS_Modbus
+UPS-1B,UPS B (synthetic),UPS,Electrical,SWGR-1,DEMO-1,,,DataCenter/Electrical/UPS/UPS_Modbus
+PDU-1A,Hall 1 PDU A (synthetic),PDU,Electrical,UPS-1A,DEMO-1,,,DataCenter/Electrical/PDU/PDU_Modbus
+PDU-1B,Hall 1 PDU B (synthetic),PDU,Electrical,UPS-1B,DEMO-1,,,DataCenter/Electrical/PDU/PDU_Modbus
+CHLR-1,Chiller 1 (synthetic),Chiller,Cooling,SWGR-1,DEMO-1,,,DataCenter/Mechanical/Plant/Chiller_BACnet
+CHWP-1,Chilled water pump 1 (synthetic),Pump,Cooling,SWGR-1,DEMO-1,,,DataCenter/Mechanical/Plant/Pump_BACnet
+CRAH-01,Hall 1 CRAH 1 (synthetic),CRAH,Cooling,PDU-1A,DEMO-1,,,DataCenter/Mechanical/Cooling/CRAH_BACnet
+CRAH-02,Hall 1 CRAH 2 (synthetic),CRAH,Cooling,PDU-1B,DEMO-1,,,DataCenter/Mechanical/Cooling/CRAH_BACnet
+CDU-1,Liquid cooling CDU 1 (synthetic),CDU,Cooling,PDU-9Z,DEMO-1,,,DataCenter/Mechanical/Liquid/CDU_Modbus

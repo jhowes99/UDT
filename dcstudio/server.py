@@ -14,6 +14,7 @@ import argparse
 import base64
 import binascii
 import copy
+import hashlib
 import json
 import os
 import socket
@@ -41,6 +42,10 @@ from dcstudio.sparkplug import SparkplugError, as_document, plan_udt, read_metri
 from dcstudio.backup import BackupError, read_backup_types
 from dcstudio.bulk import BulkError, plan_instances, read_table, sandbox_check, template_for
 from dcstudio.build import verify_and_build
+from dcstudio.evidence import EngineeringStore, export_zip, git_metadata, impact, reuse_suggestions, write_evidence
+from dcstudio.graph import TEMPLATES, GraphError, GraphStore, compare_graphs, generate_instances, to_csv, validate as validate_graph
+from dcstudio.graph_ocr import DEMO_SOURCE as OCR_DEMO_SOURCE, DEMO_TEXT as OCR_DEMO_TEXT, build_graph as build_ocr_graph, propose as propose_graph
+from dcstudio.graph_table import FIELDS as EXPORT_FIELDS, LABELS as EXPORT_LABELS, columns as export_columns, guess_mapping as guess_export_mapping, propose as propose_from_export, read_rows as read_export_rows
 from dcstudio.equipment import load_library
 from dcstudio.gateway import IN_CONTAINER, LOOPBACK, GatewayError, SandboxGateway
 from dcstudio.workspace import EditError, Workspace
@@ -140,6 +145,9 @@ def make_handler(
             if url.path == "/logo.png":
                 self._file(STATIC / "logo.png", "image/png")
                 return
+            if url.path == "/graph.html":
+                self._file(STATIC / "graph.html", "text/html; charset=utf-8")
+                return
             with lock:
                 try:
                     if url.path == "/api/v1/workspace":
@@ -160,6 +168,48 @@ def make_handler(
                             self._json({"url": target, "providers": [p for p in gateway_for(target).providers() if p != "System"]})
                         except GatewayError as exc:
                             self._error(HTTPStatus.BAD_GATEWAY, str(exc))
+                    elif url.path == "/api/v1/evidence":
+                        store = EngineeringStore(builds_dir.parent / "engineering")
+                        self._json({"runs": store.list_runs(), "snapshots": store.list_snapshots()})
+                    elif url.path == "/api/v1/evidence/export":
+                        folder = Path(parse_qs(url.query).get("build", [""])[0]).name
+                        path = builds_dir / folder
+                        if not folder or not (path / "manifest.json").is_file():
+                            self._error(HTTPStatus.NOT_FOUND, "No evidence for that build.")
+                        else:
+                            payload = export_zip(path)
+                            self._json({"name": f"{folder}-evidence.zip", "data": base64.b64encode(payload).decode("ascii")})
+                    elif url.path == "/api/v1/graphs":
+                        self._json({"graphs": GraphStore(builds_dir.parent / "engineering" / "graphs").list_graphs(), "templates": [{"id": item["id"], "label": item["label"], "generic": True, "synthetic": True} for item in TEMPLATES.values()]})
+                    elif url.path == "/api/v1/graphs/one":
+                        graph_id = parse_qs(url.query).get("id", [""])[0]
+                        try:
+                            graph = GraphStore(builds_dir.parent / "engineering" / "graphs").load(graph_id)
+                        except GraphError as exc:
+                            self._error(HTTPStatus.NOT_FOUND, str(exc))
+                            return
+                        self._json({"graph": graph, "findings": validate_graph(graph, set(workspace.types()))})
+                    elif url.path == "/api/v1/graphs/compare":
+                        query = parse_qs(url.query)
+                        store = GraphStore(builds_dir.parent / "engineering" / "graphs")
+                        try:
+                            self._json(compare_graphs(store.load(query.get("left", [""])[0]), store.load(query.get("right", [""])[0])))
+                        except GraphError as exc:
+                            self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                    elif url.path == "/api/v1/graphs/csv":
+                        graph_id = parse_qs(url.query).get("id", [""])[0]
+                        try:
+                            self._json(to_csv(GraphStore(builds_dir.parent / "engineering" / "graphs").load(graph_id)))
+                        except GraphError as exc:
+                            self._error(HTTPStatus.NOT_FOUND, str(exc))
+                    elif url.path == "/api/v1/engineering/search":
+                        query = parse_qs(url.query).get("q", [""])[0]
+                        types = index_types(copy.deepcopy(workspace.root))
+                        self._json({"query": query, "suggestions": reuse_suggestions(types, query)})
+                    elif url.path == "/api/v1/engineering/impact":
+                        type_id = parse_qs(url.query).get("type", [""])[0]
+                        types = index_types(copy.deepcopy(workspace.root))
+                        self._json(impact(types, type_id))
                     elif url.path == "/api/v1/build/file":
                         query = parse_qs(url.query)
                         folder = Path(query.get("build", [""])[0]).name
@@ -200,7 +250,7 @@ def make_handler(
                 self._error(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send application/json.")
                 return
             length = int(self.headers.get("Content-Length") or 0)
-            limit = MAX_BACKUP_UPLOAD if url.path == "/api/v1/import-backup" else MAX_UPLOAD if url.path in {"/api/v1/import", "/api/v1/extract", "/api/v1/instances", "/api/v1/sparkplug", "/api/v1/mib"} else MAX_BODY
+            limit = MAX_BACKUP_UPLOAD if url.path == "/api/v1/import-backup" else MAX_UPLOAD if url.path in {"/api/v1/import", "/api/v1/extract", "/api/v1/instances", "/api/v1/sparkplug", "/api/v1/mib", "/api/v1/graphs/ocr", "/api/v1/graphs/table-columns", "/api/v1/graphs/table"} else MAX_BODY
             if length > limit:
                 self._error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request is too large.")
                 return
@@ -211,6 +261,24 @@ def make_handler(
                 return
             if url.path == "/api/v1/extract":
                 self._extract(body)
+                return
+            if url.path.startswith("/api/v1/graphs/"):
+                self._graph(url.path.rsplit("/", 1)[-1], body if isinstance(body, dict) else {})
+                return
+            if url.path == "/api/v1/engineering/snapshot":
+                role = str((body or {}).get("role") or "baseline")
+                if role not in {"baseline", "candidate"}:
+                    self._error(HTTPStatus.BAD_REQUEST, "Role must be baseline or candidate.")
+                    return
+                with lock:
+                    document = workspace.export()
+                    source = str(workspace.source)
+                try:
+                    saved = EngineeringStore(builds_dir.parent / "engineering").save_snapshot(document, source=source, role=role, git=git_metadata(ROOT))
+                except (ValueError, FileExistsError) as exc:
+                    self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                    return
+                self._json(saved)
                 return
             if url.path == "/api/v1/build":
                 try:
@@ -381,6 +449,122 @@ def make_handler(
             self._keep_import(f"gateway-{provider}.udts.json", types_only)
             return {**result, "provider": provider}
 
+        def _graph(self, action: str, body: dict[str, Any]) -> None:
+            store = GraphStore(builds_dir.parent / "engineering" / "graphs")
+            try:
+                if action == "create":
+                    graph = store.create(str(body.get("id") or ""), str(body.get("role") or "candidate"))
+                elif action == "op":
+                    graph = store.apply(str(body.get("id") or ""), body.get("op") if isinstance(body.get("op"), dict) else {})
+                elif action == "undo":
+                    graph = store.undo(str(body.get("id") or ""))
+                elif action == "redo":
+                    graph = store.redo(str(body.get("id") or ""))
+                elif action == "clone":
+                    graph = store.clone(str(body.get("id") or ""), str(body.get("newId") or ""))
+                elif action == "import":
+                    graph = store.import_graph(body.get("document") if isinstance(body.get("document"), dict) else {})
+                elif action == "template":
+                    graph = store.instantiate(str(body.get("id") or ""), str(body.get("template") or ""), str(body.get("prefix") or ""))
+                elif action == "validate":
+                    graph = store.load(str(body.get("id") or ""))
+                    with lock:
+                        known = set(workspace.types())
+                    findings = validate_graph(graph, known)
+                    state = "validation_failed" if any(item["status"] == "failed" for item in findings) else "review_required"
+                    run_id = f"graph-{graph['id']}-v{graph['version']}-{datetime.now().strftime('%H%M%S%f')}"
+                    EngineeringStore(builds_dir.parent / "engineering").record_run({
+                        "format": "dcstudio-engineering/1",
+                        "id": run_id,
+                        "builtAt": datetime.now().isoformat(timespec="seconds"),
+                        "state": state,
+                        "stateLabel": "Validation failed" if state == "validation_failed" else "Review required",
+                        "typeCount": len(graph.get("nodes") or []),
+                        "checksum": None,
+                        "git": git_metadata(ROOT),
+                        "folder": str(store.folder),
+                        "graph": graph["id"],
+                        "checks": [{"id": "graph", "status": "fail" if state == "validation_failed" else "warn", "summary": f"{sum(1 for item in findings if item['status'] == 'failed')} graph error(s)."}],
+                    })
+                    self._json({"graph": graph, "findings": findings, "evidence": run_id})
+                    return
+                elif action == "ocr":
+                    if not isinstance(body.get("data"), str):
+                        self._error(HTTPStatus.BAD_REQUEST, "Send {name, data} with data as base64.")
+                        return
+                    try:
+                        data = base64.b64decode(body["data"], validate=True)
+                    except (binascii.Error, ValueError):
+                        self._error(HTTPStatus.BAD_REQUEST, "data is not base64.")
+                        return
+                    name = Path(str(body.get("name") or "document")).name
+                    try:
+                        read = extractor(data, name)
+                    except extract.ExtractError as exc:
+                        self._error(HTTPStatus.BAD_GATEWAY, str(exc))
+                        return
+                    with lock:
+                        known = set(workspace.types())
+                    proposal = propose_graph(read.get("pages") or [], known, name)
+                    proposal["sha256"] = read.get("sha256") or ""
+                    proposal["pageCount"] = len(read.get("pages") or [])
+                    self._json(proposal)
+                    return
+                elif action in {"table-columns", "table"}:
+                    if not isinstance(body.get("data"), str):
+                        self._error(HTTPStatus.BAD_REQUEST, "Send {name, data} with data as base64.")
+                        return
+                    try:
+                        data = base64.b64decode(body["data"], validate=True)
+                    except (binascii.Error, ValueError):
+                        self._error(HTTPStatus.BAD_REQUEST, "data is not base64.")
+                        return
+                    name = Path(str(body.get("name") or "export.csv")).name
+                    try:
+                        rows = read_export_rows(data, name)
+                        if action == "table-columns":
+                            headers = export_columns(rows)
+                            self._json({"name": name, "rows": len(rows), "columns": headers, "sample": rows[:5], "mapping": guess_export_mapping(headers), "fields": [{"id": key, "label": EXPORT_LABELS[key]} for key in EXPORT_FIELDS]})
+                            return
+                        mapping = {key: str(value) for key, value in (body.get("mapping") or {}).items() if key in EXPORT_FIELDS and value}
+                        with lock:
+                            known = set(workspace.types())
+                        proposal = propose_from_export(rows, mapping, known, name)
+                    except BulkError as exc:
+                        self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                        return
+                    proposal["sha256"] = hashlib.sha256(data).hexdigest()
+                    proposal["pageCount"] = len(rows)
+                    self._json(proposal)
+                    return
+                elif action == "ocr-demo":
+                    with lock:
+                        known = set(workspace.types())
+                    proposal = propose_graph([{"page": 1, "text": OCR_DEMO_TEXT}], known, OCR_DEMO_SOURCE)
+                    proposal.update(sha256="", pageCount=1, synthetic=True, text=OCR_DEMO_TEXT)
+                    self._json(proposal)
+                    return
+                elif action == "from-ocr":
+                    built = build_ocr_graph(str(body.get("id") or ""), body.get("picked") if isinstance(body.get("picked"), dict) else {}, str(body.get("source") or "document"), str(body.get("sha256") or ""))
+                    graph = store.save_new(built["graph"])
+                    with lock:
+                        known = set(workspace.types())
+                    self._json({"graph": graph, "findings": validate_graph(graph, known), "skipped": built["skipped"]})
+                    return
+                elif action == "generate":
+                    graph = store.load(str(body.get("id") or ""))
+                    with lock:
+                        known = set(workspace.types())
+                    self._json(generate_instances(graph, known))
+                    return
+                else:
+                    self._error(HTTPStatus.NOT_FOUND, "No such graph action.")
+                    return
+            except GraphError as exc:
+                self._error(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            self._json({"graph": graph, "findings": validate_graph(graph)})
+
         def _build(self, body: Any) -> dict[str, Any]:
             body = body if isinstance(body, dict) else {}
             type_id = body.get("typeId") or ""
@@ -399,7 +583,15 @@ def make_handler(
             report = verify_and_build(document, workspace.definitions, folder, stamp.isoformat(timespec="seconds"), gateway, label=label, addresses=workspace.addresses, standards=workspace.standards)
             if sandbox_note:
                 report["checks"][-1]["summary"] = "Sandbox not checked: " + sandbox_note
+                report["checks"][-1]["status"] = "skipped"
+                report["readyForTest"] = False
+                report["productionReady"] = False
+                report["sandboxPassed"] = None
             report["build"] = folder.name
+            evidence = write_evidence(report, document, folder, EngineeringStore(builds_dir.parent / "engineering"), source=str(workspace.source), git=git_metadata(ROOT))
+            report["localVerification"] = evidence["state"]
+            report["localVerificationLabel"] = evidence["stateLabel"]
+            report["evidence"] = {"id": evidence["id"], "state": evidence["state"], "stateLabel": evidence["stateLabel"], "publishing": evidence["publishing"]}
             return report
 
         def _diff(self, against: str, path: str) -> dict[str, Any]:
