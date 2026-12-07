@@ -87,6 +87,22 @@ def sandbox_gateway(url: str = SANDBOX_URL, token_file: Path = SANDBOX_TOKEN, ti
     return SandboxGateway(url, token_file.read_text(encoding="utf-8").strip(), timeout)
 
 
+def loopback_host_header(value: str | None) -> bool:
+    """True when a Host header names this PC: 127.0.0.1, localhost or [::1], any port.
+
+    The browser sends the name from the address bar. A page that rebinds its
+    own domain to 127.0.0.1 still sends that domain, so it is refused here.
+    """
+    if not value:
+        return False
+    host = value.strip().lower()
+    if host.startswith("["):
+        host = host[1:host.find("]")] if "]" in host else ""
+    else:
+        host = host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+    return host in LOOPBACK
+
+
 class EditorServer(ThreadingHTTPServer):
     # Windows lets a second SO_REUSEADDR socket share a listening port, so two
     # editors could answer on the same address. Claim the port exclusively.
@@ -136,6 +152,15 @@ def make_handler(
 
         def log_message(self, format: str, *args: Any) -> None:
             return
+
+        def parse_request(self) -> bool:
+            if not super().parse_request():
+                return False
+            if not loopback_host_header(self.headers.get("Host")):
+                self.close_connection = True
+                self._error(HTTPStatus.FORBIDDEN, "Open the studio as http://127.0.0.1 or http://localhost.")
+                return False
+            return True
 
         def do_GET(self) -> None:
             url = urlparse(self.path)

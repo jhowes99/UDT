@@ -1,3 +1,4 @@
+import http.client
 import json
 import tempfile
 import threading
@@ -155,6 +156,31 @@ class ServerTest(unittest.TestCase):
             self.request("/api/v1/udts/edit", {"op": "setParent", "typeId": "UPS/UPS_Base", "parent": "UPS/UPS_Child"})
         self.assertEqual(caught.exception.code, 400)
         caught.exception.close()
+
+    def test_foreign_host_header_is_refused(self):
+        port = self.server.server_address[1]
+        for host in ("evil.example", f"evil.example:{port}", "127.0.0.1.evil.example", "", None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.putrequest("GET", "/api/v1/workspace", skip_host=True)
+            if host is not None:
+                conn.putheader("Host", host)
+            conn.endheaders()
+            response = conn.getresponse()
+            response.read()
+            conn.close()
+            self.assertEqual(response.status, 403, host)
+
+    def test_loopback_host_headers_are_allowed(self):
+        port = self.server.server_address[1]
+        for host in (f"127.0.0.1:{port}", f"localhost:{port}", "localhost", f"[::1]:{port}", "LOCALHOST:8420"):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.putrequest("GET", "/api/v1/workspace", skip_host=True)
+            conn.putheader("Host", host)
+            conn.endheaders()
+            response = conn.getresponse()
+            response.read()
+            conn.close()
+            self.assertEqual(response.status, 200, host)
 
     def test_refuses_to_overwrite_source(self):
         source = Path(self.dir.name) / "udts.json"
