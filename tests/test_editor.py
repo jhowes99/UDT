@@ -1,5 +1,6 @@
 import http.client
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -156,6 +157,29 @@ class ServerTest(unittest.TestCase):
             self.request("/api/v1/udts/edit", {"op": "setParent", "typeId": "UPS/UPS_Base", "parent": "UPS/UPS_Child"})
         self.assertEqual(caught.exception.code, 400)
         caught.exception.close()
+
+    def test_pages_and_their_assets_are_served(self):
+        port = self.server.server_address[1]
+
+        def get(path):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("GET", path)
+            response = conn.getresponse()
+            body = response.read()
+            conn.close()
+            return response.status, response.getheader("Content-Type") or "", body
+
+        for page in ("/", "/graph.html"):
+            status, _, body = get(page)
+            self.assertEqual(status, 200, page)
+            assets = re.findall(r'(?:src|href)="(/(?:css|js)/[^"]+)"', body.decode("utf-8"))
+            self.assertTrue(assets, page)
+            for asset in assets:
+                status, kind, _ = get(asset)
+                self.assertEqual(status, 200, asset)
+                self.assertIn("text/css" if asset.endswith(".css") else "text/javascript", kind, asset)
+        for path in ("/js/../server.py", "/js/%2e%2e/server.py", "/js/studio.css", "/css/theme.js", "/js/Studio.js", "/js/missing.js", "/static/js/studio.js"):
+            self.assertNotEqual(get(path)[0], 200, path)
 
     def test_foreign_host_header_is_refused(self):
         port = self.server.server_address[1]

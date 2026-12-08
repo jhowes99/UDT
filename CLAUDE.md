@@ -6,7 +6,7 @@ Read this first. It is the short version. The rules are in [AGENTS.md](AGENTS.md
 
 UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data center equipment, such as UPS, PDU, CRAH and chiller. It edits Ignition tag JSON, checks it, and proves it by importing into a private Ignition gateway in Docker (the **sandbox**) and reading it back.
 
-- Studio: http://127.0.0.1:8420. Python 3.12, standard library only. Server `dcstudio/server.py`, whole UI `dcstudio/static/index.html`.
+- Studio: http://127.0.0.1:8420. Python 3.12, standard library only. Server `dcstudio/server.py`. UI: `dcstudio/static/index.html` for markup, `static/css/` for styles, `static/js/` with one script per feature. Plain script tags, no build step.
 - Sandbox: Ignition 8.3.6 in trial mode at http://127.0.0.1:18088. Its API token is `sandbox/secrets/gateway-api-token`.
 - Modbus simulator `sim-modbus`, read-only, serving DEMONSTRATION values. Only the sandbox can reach it.
 - Start all of it with `.\start.ps1`. The setup is the root `compose.yaml`, which includes `sandbox/docker-compose.yml`.
@@ -40,7 +40,7 @@ UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data cen
 ## Check your work
 
 ```powershell
-python -m unittest discover -s tests   # 208 tests, no gateway needed
+python -m unittest discover -s tests   # 209 tests, no gateway needed
 ```
 
 A passing unit test is not a gateway test. If you did not run something against the sandbox, say so.

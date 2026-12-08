@@ -16,7 +16,7 @@ Using the app (not changing it) is in the [README](../README.md).
 
 ## Layer 0: one paragraph
 
-UDT Studio is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
+UDT Studio is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
 
 ---
 
@@ -241,7 +241,13 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `ignition.py` | Tag JSON ⇄ `IgnitionNode`; `index_types`, `members_of`, `parameter_keys`, `ancestors`, `effective_node`, `needed_types`; `bind_parameters` / `binding_text` |
 | `workspace.py` | The editable model: edit ops, undo/redo, import, save, detail and summary views, auto-binding on load and import |
 | `server.py` | HTTP routes, the lock, autosave, sandbox client factory, bind address rule |
-| `static/index.html` | The whole UI: tree, member grid, dialogs, Ctrl+K palette, plain-English issue help (`ISSUE_HELP`) |
+| `static/index.html` | The studio page: layout and the markup of every dialog. No script or style inside. |
+| `static/css/` | `theme.css` (colours shared by both pages), `studio.css`, `graph.css` |
+| `static/js/common.js` | Helpers both pages use: `$`, `el`, `log`, `call` |
+| `static/js/studio.js` | Editor core: shared state, `load`, `render`, the tree, members, parameters, validation and equipment match panels |
+| `static/js/help-text.js` | Plain-English issue help (`ISSUE_HELP`), Ignition doc links, resources |
+| `static/js/<feature>.js` | One file per feature: `import`, `build`, `addresses` (with the simulator proof), `changes`, `sparkplug`, `approvals`, `bulk`, `new-child`, `palette` (with keyboard shortcuts), `evidence`, `menu` |
+| `static/graph.html`, `static/js/graph.js` | The Graph page |
 | `validation.py` | Issues and severities (`info`, `warning`, `error`, `blocking`); Ignition 8.3 rule checks including `parameter-not-bound` |
 | `standards.py` | Alarm and history standards: load, check, apply |
 | `equipment.py` | Equipment contracts (the studio's model, `schemas/equipment-1.0.json`) |
@@ -353,7 +359,7 @@ Live checks against the sandbox are scripts in `work/` (not committed), for exam
 | An equipment class | Add it in `tools/build_udt_library.py`, run it, commit `library/udts`. Add a standard in `library/standards` and an equipment definition in `library/equipment`. Faceplates pick it up automatically. |
 | An OEM model | In the studio: select the protocol UDT, **+ New child UDT**, **Device addresses**, read the vendor's map, save with source, sign off. Commit. |
 | A UPS vendor source | Add an entry to `library/oem/ups.sources.json` (official links only; `test_mib.CatalogTests` checks the shape). |
-| A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `index.html`; add a test. |
+| A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js`; add a test. |
 | An edit operation | Add a handler in `Workspace.apply`; snapshot for undo happens in `apply`. |
 | A sandbox call | Add a method on `SandboxGateway`; find the route in the gateway's `/openapi.json`; prove it on the sandbox before relying on it. |
 | A protocol simulator | Follow `sim/modbus`: a profile-gated service with no host port, demonstration-only data, and a `prove` that reads back through the gateway. |

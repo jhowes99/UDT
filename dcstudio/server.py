@@ -17,6 +17,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import socket
 import threading
 from datetime import datetime
@@ -53,6 +54,18 @@ from dcstudio.workspace import EditError, Workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).resolve().parent / "static"
+# The pages' style sheets and scripts: /css/<name>.css and /js/<name>.js, plain names only.
+ASSET = re.compile(r"/(css|js)/([a-z0-9-]+)\.(css|js)")
+ASSET_TYPES = {"css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}
+
+
+def static_asset(path: str) -> tuple[Path, str] | None:
+    """The file behind an asset URL, or None. Only static/css/*.css and static/js/*.js are served."""
+    found = ASSET.fullmatch(path)
+    if not found or found.group(1) != found.group(3):
+        return None
+    file = STATIC / found.group(1) / (found.group(2) + "." + found.group(3))
+    return (file, ASSET_TYPES[found.group(3)]) if file.is_file() else None
 LIBRARY = ROOT / "library" / "equipment"
 STANDARDS = ROOT / "library" / "standards"
 SIM_REGISTERS = ROOT / "work" / "sim" / "modbus-registers.json"
@@ -172,6 +185,10 @@ def make_handler(
                 return
             if url.path == "/graph.html":
                 self._file(STATIC / "graph.html", "text/html; charset=utf-8")
+                return
+            asset = static_asset(url.path)
+            if asset:
+                self._file(*asset)
                 return
             with lock:
                 try:

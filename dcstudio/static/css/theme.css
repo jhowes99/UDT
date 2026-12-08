@@ -1,0 +1,9 @@
+/* Colours and fonts shared by the studio and the Graph page: Ignition's gray chrome, navy top bar, orange main action. */
+:root {
+  --bg: #dfe4ea; --panel: #f3f5f8; --field: #ffffff; --line: #c4ccd5; --soft: #dbe1e8;
+  --text: #1d2733; --muted: #5b6878; --accent: #1f6fb2; --accent-bg: #dcebf8;
+  --nav: #26394b; --nav-2: #31495f; --nav-line: #44607a; --nav-text: #e7eef5; --brand: #f6b324;
+  --bad: #b42318; --bad-bg: #fef3f2; --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --ok-bg: #ecfdf3;
+  --mono: Consolas, "Cascadia Mono", monospace;
+}
+* { box-sizing: border-box; }
