@@ -2,7 +2,7 @@
 
 Each step is done only when its check is true. A screen that does not change the model does not count.
 
-1. **Baseline.** Done. Repository instructions, the equipment schema, and tests. Check: `python -m unittest discover -s tests` passes (208 tests, also on Linux in CI).
+1. **Baseline.** Done. Repository instructions, the equipment schema, and tests. Check: `python -m unittest discover -s tests` passes (218 tests, also on Linux in CI).
 2. **Import UDTs engineers already have.** Done. Tag exports, gateway backups (`.gwbk`), gateway pull from the sandbox, Sparkplug B birth messages, register maps by OCR, and SNMP MIB files.
 3. **Visual UDT editor.** Done. Members, parameters, inheritance, child UDTs, Ctrl+K, undo/redo, autosave, plain-English validation, alarm and history standards, bulk instances from a device list, semantic diff, commit, and drift against the sandbox.
 4. **Equipment matching.** Done for the library. Exact, mapping, extension, inherited, and insufficient, with reasons; a name-only similarity cannot match. Approval of definitions by a named person.

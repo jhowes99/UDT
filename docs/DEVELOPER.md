@@ -339,7 +339,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 208 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 218 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|

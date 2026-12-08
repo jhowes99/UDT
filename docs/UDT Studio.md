@@ -7,13 +7,13 @@ Saved as the working copy for the Data Center Engineering Studio. The existing d
 
 # 0. Status, December 2026
 
-The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, proven against a real Ignition gateway in Docker. Start it with `.\start.ps1` and open http://127.0.0.1:8420. How to use it is in [README.md](README.md). How the code works is in [docs/DEVELOPER.md](docs/DEVELOPER.md). The build order and what remains is in [ROADMAP.md](ROADMAP.md).
+The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, proven against a real Ignition gateway in Docker. Start it with `.\start.ps1` and open http://127.0.0.1:8420. How to use it is in [README.md](../README.md). How the code works is in [docs/DEVELOPER.md](DEVELOPER.md). The build order and what remains is in [ROADMAP.md](../ROADMAP.md).
 
 ## Built and proven
 
 | Directive area | What exists | Proof |
 |---|---|---|
-| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 208 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
+| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 218 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
 | Visual UDT Studio (section 11) | Three-panel editor: UDT tree, member grid, parameters, validation, equipment match, native JSON, log. Undo, redo, autosave, Ctrl+K. | Running at http://127.0.0.1:8420. |
 | Equipment matching (section 10) | Seven classifications with reasons. A matching name is never evidence. | Tests. Production-ready requires an exact match to an approved definition. |
 | Manufacturer mapping (section 10) | Addresses come from the manufacturer's document: OCR of a register map, or a MIB file for SNMP. Each records its source and needs a named sign-off. Official links for 11 UPS vendors. | Tests, including a parser check against the public RFC 1628 MIB. |
