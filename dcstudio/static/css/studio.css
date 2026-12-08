@@ -131,6 +131,8 @@ th { font-weight: 600; font-size: 12px; color: var(--muted); background: #f9fafb
 #members-table tr.error td:first-child, #members-table tr.blocking td:first-child { border-left-color: var(--bad); }
 #members-table tr.warning td:first-child { border-left-color: var(--warn); }
 td input[type=text], td select { width: 100%; border: 1px solid transparent; background: transparent; padding: 2px 4px; border-radius: 3px; }
+/* Data Type and Value Source: as wide as their longest choice, so the full name always shows */
+#members-table td:nth-child(2) select, #members-table td:nth-child(3) select { width: auto; }
 td input.mono { font-family: var(--mono); font-size: 12px; }
 td input[type=text]:hover, td select:hover { border-color: var(--soft); }
 td input[type=text]:focus, td select:focus { border-color: #84adff; background: #fff; outline: none; }
