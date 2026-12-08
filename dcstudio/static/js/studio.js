@@ -44,6 +44,23 @@ function options(values, current, labels = {}) {
   return list.map(v => el("option", { value: v, textContent: labels[v] || v, selected: v === current }));
 }
 function rowId(path) { return "member-" + encodeURIComponent(path); }
+function issueId(issue) { return "issue-" + encodeURIComponent(issue.where + "|" + issue.code); }
+
+// A short badge for the members table. Hover shows the full title and message; a click opens it in the Issues tab.
+function issueBadge(issue) {
+  const help = ISSUE_HELP[issue.code] || {};
+  const badge = pill(issue.severity, help.short || help.title || issue.code, (help.title || issue.code) + "\n" + issue.message + "\nClick for why it matters and how to fix it.");
+  badge.classList.add("jump");
+  badge.onclick = () => {
+    showPane("issues");
+    const card = document.getElementById(issueId(issue));
+    if (!card) return;
+    card.scrollIntoView({ block: "center", behavior: "smooth" });
+    card.classList.add("flash");
+    setTimeout(() => card.classList.remove("flash"), 1500);
+  };
+  return badge;
+}
 function showRow(path) {
   const row = document.getElementById(rowId(path));
   if (!row) return;
@@ -265,7 +282,7 @@ async function render() {
         title: m.writePermissions ? "writePermissions is set on this member" : "readOnly",
         onchange: e => edit({ op: "setMember", typeId: detail.id, path: m.path, field: "readOnly", value: e.target.checked }, m.path + " readOnly " + e.target.checked),
       }) : ""),
-      el("td", {}, el("div", { className: "issues" }, ...issues.map(i => pill(i.severity, (ISSUE_HELP[i.code] || {}).title || i.code, i.message)))),
+      el("td", {}, el("div", { className: "issues" }, ...issues.map(issueBadge))),
       el("td", {}, el("button", {
         className: "link",
         textContent: m.overrides ? "Revert" : "Remove",
@@ -339,6 +356,7 @@ async function render() {
     const member = i.where === detail.id ? "" : i.where.slice(detail.id.length + 1);
     const help = ISSUE_HELP[i.code];
     v.push(el("div", {
+      id: issueId(i),
       className: "issue" + (member ? " clickable" : ""),
       title: member ? "Click to show this member" : "",
       onclick: member ? () => showRow(member) : undefined,

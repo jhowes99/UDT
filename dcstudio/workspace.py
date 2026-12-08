@@ -19,6 +19,7 @@ from dcstudio.ignition import (
     BOUND_PROPERTIES,
     IgnitionNode,
     bind_parameters,
+    binding_text,
     effective_node,
     export_node,
     filter_document,
@@ -608,4 +609,5 @@ def _name(value: Any, label: str) -> str:
 
 
 def _text(value: Any) -> str | None:
-    return None if value is None else str(value)
+    """A property as text. A parameter binding shows as its text, the same form an edit sends back."""
+    return None if value is None else str(binding_text(value))

@@ -62,6 +62,20 @@ class WorkspaceTest(unittest.TestCase):
         folder = next(child for child in base.children if child.name == "Meters")
         self.assertEqual(folder.children[0].name, "LoadPercent")
 
+    def test_bound_source_path_shows_as_text_and_stays_bound(self):
+        path = "[{Provider}]Devices/{DeviceName}/Status"
+        self.ws.apply({"op": "addMember", "typeId": "UPS/UPS_Base", "name": "Status", "dataType": "Boolean", "valueSource": "reference"})
+        self.ws.apply({"op": "setMember", "typeId": "UPS/UPS_Base", "path": "Status", "field": "sourceTagPath", "value": path})
+        stored = index_types(parse_node(self.ws.export()))["UPS/UPS_Base"]
+        self.assertEqual(next(c for c in stored.children if c.name == "Status").props["sourceTagPath"], {"bindType": "parameter", "binding": path})
+        own = next(m for m in self.ws.type_detail("UPS/UPS_Base")["members"] if m["path"] == "Status")
+        inherited = next(m for m in self.ws.type_detail("UPS/UPS_Child")["inherited"] if m["path"] == "Status")
+        self.assertEqual((own["sourceTagPath"], inherited["sourceTagPath"]), (path, path))
+        # Sending the shown text back keeps the binding, not a printed dict.
+        self.ws.apply({"op": "setMember", "typeId": "UPS/UPS_Base", "path": "Status", "field": "sourceTagPath", "value": own["sourceTagPath"]})
+        stored = index_types(parse_node(self.ws.export()))["UPS/UPS_Base"]
+        self.assertEqual(next(c for c in stored.children if c.name == "Status").props["sourceTagPath"], {"bindType": "parameter", "binding": path})
+
     def test_editor_match_matches_cli_match(self):
         detail = self.ws.type_detail("UPS/UPS_Base")
         self.assertEqual(detail["match"]["classification"], "insufficient_information")

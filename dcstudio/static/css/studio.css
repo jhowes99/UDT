@@ -133,6 +133,10 @@ th { font-weight: 600; font-size: 12px; color: var(--muted); background: #f9fafb
 td input[type=text], td select { width: 100%; border: 1px solid transparent; background: transparent; padding: 2px 4px; border-radius: 3px; }
 /* Data Type and Value Source: as wide as their longest choice, so the full name always shows */
 #members-table td:nth-child(2) select, #members-table td:nth-child(3) select { width: auto; }
+/* Long addresses and expressions wrap instead of pushing the Issues column off screen */
+#members-table td:nth-child(4) code, #members-table td:nth-child(5) code { white-space: normal; overflow-wrap: anywhere; }
+#members-table td:nth-child(4) { min-width: 240px; }
+#members-table td:nth-child(8) { white-space: nowrap; }
 td input.mono { font-family: var(--mono); font-size: 12px; }
 td input[type=text]:hover, td select:hover { border-color: var(--soft); }
 td input[type=text]:focus, td select:focus { border-color: #84adff; background: #fff; outline: none; }
@@ -182,6 +186,9 @@ th[title] { cursor: help; text-decoration: underline dotted; text-underline-offs
 .issue .why b { color: var(--muted); font-weight: 600; }
 .issue .tech { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
 .issue .fix { margin-top: 4px; }
+.issues .pill.jump { cursor: pointer; }
+.issues .pill.jump:hover { filter: brightness(.95); text-decoration: underline; }
+.issue.flash { background: #fff4c2; transition: background .3s; }
 .issue.clickable { cursor: pointer; }
 .issue.clickable:hover { background: var(--bg); }
 tr.flash td { background: var(--accent-bg); }
