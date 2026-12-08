@@ -344,6 +344,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | File | Covers |
 |---|---|
 | `test_udt.py`, `test_editor.py`, `test_library_import.py` | Model, edits, import, OCR parsing, server routes |
+| `test_pages.py` | The web pages without a browser: every element id a script looks up exists, every script and style sheet is loaded, ids are unique, tabs have panes, and every issue code has help |
 | `test_addresses.py`, `test_approvals.py`, `test_standards.py` | Provenance, approvals, standards |
 | `test_bulk.py`, `test_sparkplug.py`, `test_diff_repo.py` | Device lists, MQTT, diff, drift, commit |
 | `test_gateway_build.py`, `test_sandbox.py` | Verify & build, sandbox client and comparison (recorded fixture) |
@@ -359,7 +360,7 @@ Live checks against the sandbox are scripts in `work/` (not committed), for exam
 | An equipment class | Add it in `tools/build_udt_library.py`, run it, commit `library/udts`. Add a standard in `library/standards` and an equipment definition in `library/equipment`. Faceplates pick it up automatically. |
 | An OEM model | In the studio: select the protocol UDT, **+ New child UDT**, **Tools > Device addresses**, read the vendor's map, save with source, sign off. Commit. |
 | A UPS vendor source | Add an entry to `library/oem/ups.sources.json` (official links only; `test_mib.CatalogTests` checks the shape). |
-| A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js`; add a test. |
+| A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js` (title, short, why, fix; `test_pages.py` fails without it); add a test. |
 | An edit operation | Add a handler in `Workspace.apply`; snapshot for undo happens in `apply`. |
 | A sandbox call | Add a method on `SandboxGateway`; find the route in the gateway's `/openapi.json`; prove it on the sandbox before relying on it. |
 | A protocol simulator | Follow `sim/modbus`: a profile-gated service with no host port, demonstration-only data, and a `prove` that reads back through the gateway. |

@@ -40,7 +40,7 @@ UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data cen
 ## Check your work
 
 ```powershell
-python -m unittest discover -s tests   # 212 tests, no gateway needed
+python -m unittest discover -s tests   # 218 tests, no gateway needed
 ```
 
 A passing unit test is not a gateway test. If you did not run something against the sandbox, say so.
