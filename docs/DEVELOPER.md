@@ -357,7 +357,7 @@ Live checks against the sandbox are scripts in `work/` (not committed), for exam
 | To add | Do this |
 |---|---|
 | An equipment class | Add it in `tools/build_udt_library.py`, run it, commit `library/udts`. Add a standard in `library/standards` and an equipment definition in `library/equipment`. Faceplates pick it up automatically. |
-| An OEM model | In the studio: select the protocol UDT, **+ New child UDT**, **Device addresses**, read the vendor's map, save with source, sign off. Commit. |
+| An OEM model | In the studio: select the protocol UDT, **+ New child UDT**, **Tools > Device addresses**, read the vendor's map, save with source, sign off. Commit. |
 | A UPS vendor source | Add an entry to `library/oem/ups.sources.json` (official links only; `test_mib.CatalogTests` checks the shape). |
 | A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js`; add a test. |
 | An edit operation | Add a handler in `Workspace.apply`; snapshot for undo happens in `apply`. |

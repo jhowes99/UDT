@@ -126,7 +126,7 @@ The studio talks to the sandbox with an API key. Ignition 8.3 only lets a person
 3. Copy the key it shows (it is shown **once**) into a new file: `sandbox\secrets\gateway-api-token`.
 4. Give the key permission to read and write tags. Follow step 2 of [sandbox/README.md](sandbox/README.md#api-key): it adds a `StudioApi` security level and grants it to the key.
 
-Check it worked: in the studio, open **Library & import > Pull UDTs from a gateway on this PC > Find providers**. You should see `default`.
+Check it worked: in the studio, open **Import > Pull UDTs from a gateway on this PC > Find providers**. You should see `default`.
 
 ---
 
@@ -153,22 +153,30 @@ Your edits are saved automatically every two minutes. A fresh start saves to `wo
 | Button | What it does |
 |---|---|
 | **Go to** (Ctrl+K) | Search box for UDTs and every command. |
-| **Import files** | Bring in a UDT export (`.json`), a gateway backup (`.gwbk`), or a PDF/scan/screenshot of a register map. You can also drag files onto the page. |
-| **Undo / Redo** | The last 100 edits. |
-| **Changes** | What changed, member by member, compared with: the file you started from, your last save, the last commit, or **a gateway on this PC** (drift). **Commit** writes a local git commit on the branch that is checked out. It does not push, and it does not switch branches. |
-| **Save** | Save now. |
-| **Export** | Download Ignition JSON for **this UDT** or **everything**, or **Perspective faceplates** (a project zip). |
+| **Import** | One window for every way in: drop or choose a UDT export (`.json`), a gateway backup (`.gwbk`), or a PDF/scan/screenshot of a register map; open a file from the library; **Pull UDTs from a gateway on this PC**; or make an **MQTT UDT from a Sparkplug birth message**. Choose **Merge in** or **Replace all** there. You can also drag files anywhere onto the page. |
 | **Verify & build** | Runs every check, proves the UDTs in the sandbox, and writes files ready for the Designer. |
+| **☰** (far right) | **Save**, **Undo / Redo** (the last 100 edits), **Changes**, **Export**, **Evidence**, **Graph**, and **How it works**. |
 
-### Buttons above the members table
+**Changes** shows what changed, member by member, compared with: the file you started from, your last save, the last commit, or **a gateway on this PC** (drift). **Commit** writes a local git commit on the branch that is checked out. It does not push, and it does not switch branches.
 
-| Button | When you see it | What it does |
+**Export** downloads Ignition JSON for **this UDT** or **everything**, or **Perspective faceplates** (a project zip).
+
+### Around the members table
+
+**+ New child UDT** makes a UDT that inherits everything from this one. Use it for one UDT per OEM model, for example `UPS_Modbus` > `UPS_Modbus_Eaton9PX`.
+
+**Tools** holds the rest. It only lists what fits the selected UDT:
+
+| Tool | When you see it | What it does |
 |---|---|---|
-| **+ New child UDT** | Always | Makes a UDT that inherits everything from this one. Use it for one UDT per OEM model, for example `UPS_Modbus` > `UPS_Modbus_Eaton9PX`. |
-| **Make tags from a device list** | Always | Download a spreadsheet template, fill one row per device, upload it, and get Ignition tag JSON for every instance. It can also prove them in the sandbox. |
 | **Device addresses** | Protocol UDTs (`_Modbus`, `_SNMP`, `_BACnet`) | Fill each address from the manufacturer's document, record which document, and have a person sign it off. See below. |
 | **Prove addresses (simulator)** | `_Modbus` UDTs only | Imports the UDT into the sandbox, points it at the Modbus simulator, and shows every address reading **Good** with the expected demonstration value. SNMP and BACnet UDTs have no live proof in this sandbox. |
 | **Add standard alarms & history** | UDTs with a standard | Adds the alarms and tag history your site standard says this equipment should have (from `library/standards`). One undo removes it. |
+| **Make tags from a device list** | Always | Download a spreadsheet template, fill one row per device, upload it, and get Ignition tag JSON for every instance. It can also prove them in the sandbox. |
+
+The right column has three tabs: **Parameters**, **Issues** (what the checks found, why it matters, and how to fix it; the badge counts them), and **Equipment** (how this UDT compares with the approved equipment definitions). The reasons in the yellow "Not ready" line open the matching tab.
+
+The strip along the bottom shows the newest log line. **Native JSON** and **Log** open above it; click again to fold them away.
 
 ### Device addresses: where every address comes from
 
@@ -224,9 +232,8 @@ To use them on a gateway: gateway web page > **Projects > Import**, pick the zip
 
 | Where | Tool |
 |---|---|
-| **Library & import** (left, click to open) | Load another UDT file from the library, drop files, **Make an MQTT UDT from a Sparkplug birth message**, **Pull UDTs from a gateway on this PC**, and choose **Merge in** or **Replace all** for imports. |
-| **Right panel, bottom** | **Review & approve equipment definitions**: a person approves or revokes a definition with their name and reason. The studio never approves anything by itself. |
-| **Menu** (top-left ☰) | How it works, and links to Inductive Automation and vendor pages. |
+| **Equipment** tab (right) | **Review & approve equipment definitions**: a person approves or revokes a definition with their name and reason. The studio never approves anything by itself. |
+| **☰ > How it works** | How it works, and links to Inductive Automation and vendor pages. |
 
 ---
 

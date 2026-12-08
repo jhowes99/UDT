@@ -87,6 +87,7 @@ async function renderLibrary() {
       const load = async mode => {
         try {
           summary = await call("POST", "/api/v1/library/load", { id: f.id, mode });
+          $("importDlg").close();
           afterImport(summary.import, "Loaded " + f.name);
           await render();
         } catch (error) { log(error.message, true); }
@@ -170,8 +171,13 @@ async function addPoints(rows) {
   await render();
 }
 
-$("importBtn").onclick = $("drop").onclick = () => $("fileInput").click();
-$("fileInput").onchange = async () => { const files = [...$("fileInput").files]; $("fileInput").value = ""; await handleFiles(files); };
+// The Import window holds every way in: files, library, gateway pull, Sparkplug. It closes once a choice is made.
+$("importBtn").onclick = () => { $("importDlg").showModal(); renderLibrary(); };
+$("imClose").onclick = () => $("importDlg").close();
+$("importDlg").onclick = e => { if (e.target === $("importDlg")) $("importDlg").close(); };
+$("drop").onclick = () => $("fileInput").click();
+for (const id of ["pullBtn", "spBtn"]) $(id).addEventListener("click", () => $("importDlg").close());
+$("fileInput").onchange = async () => { const files = [...$("fileInput").files]; $("fileInput").value = ""; $("importDlg").close(); await handleFiles(files); };
 let dragDepth = 0;
 window.addEventListener("dragenter", e => { if ([...e.dataTransfer.types].includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
 window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
@@ -180,7 +186,7 @@ window.addEventListener("drop", async e => {
   e.preventDefault();
   dragDepth = 0;
   document.body.classList.remove("dragging");
-  if (e.dataTransfer.files.length) await handleFiles([...e.dataTransfer.files]);
+  if (e.dataTransfer.files.length) { $("importDlg").close(); await handleFiles([...e.dataTransfer.files]); }
 });
 $("exClose").onclick = () => $("extract").close();
 $("pullBtn").onclick = () => { $("pull").showModal(); loadProviders(); };$("pullClose").onclick = () => $("pull").close();

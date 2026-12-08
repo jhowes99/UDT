@@ -166,17 +166,17 @@ async function render() {
   const bad = detail.issues.filter(i => RANK[i.severity] >= RANK.error).length;
   const warn = detail.issues.filter(i => i.severity === "warning").length;
   const reasons = [];
-  if (bad) reasons.push(bad + (bad === 1 ? " problem" : " problems") + " must be fixed. See Validation.");
+  if (bad) reasons.push([bad + (bad === 1 ? " problem" : " problems") + " must be fixed.", "issues"]);
   if (detail.match && !detail.match.productionExportAllowed) {
-    reasons.push(detail.match.classification === "exact_match"
+    reasons.push([detail.match.classification === "exact_match"
       ? "The equipment definition it matches is not approved yet."
-      : "It is not an exact match to an approved equipment definition. See Equipment match.");
+      : "It is not an exact match to an approved equipment definition.", "match"]);
   }
-  if (warn) reasons.push(warn + (warn === 1 ? " warning" : " warnings") + " to check.");
+  if (warn) reasons.push([warn + (warn === 1 ? " warning" : " warnings") + " to check.", "issues"]);
   const ready = !bad && detail.match && detail.match.productionExportAllowed;
   $("status").replaceChildren(el("div", { className: "status " + (ready ? "ready" : "notready") },
     el("strong", { textContent: ready ? "Ready for production export." : "Not ready for production export yet." }),
-    ...reasons.map(r => el("span", { className: "why", textContent: r })),
+    ...reasons.map(([text, pane]) => el("a", { className: "why", textContent: text, title: "Show it in the " + PANE_NAMES[pane] + " tab", onclick: () => showPane(pane) })),
   ));
 
   const parentSelect = el("select", {
@@ -307,9 +307,9 @@ async function render() {
   $("addrBtn").hidden = !addr.length;
   const empty = addr.filter(a => a.status === "empty").length;
   const signed = addr.filter(a => a.status === "verified").length;
-  $("addrBtn").textContent = "Device addresses (" + signed + "/" + addr.length + " signed off)";
+  $("addrBtn").querySelector("b").textContent = "Device addresses (" + signed + "/" + addr.length + " signed off)";
   $("inheritedParams").textContent = addr.length
-    ? addr.length + " device addresses: " + signed + " signed off, " + (addr.length - signed - empty) + " filled but not signed off, " + empty + " empty. Use Device addresses to fill them from the register map."
+    ? addr.length + " device addresses: " + signed + " signed off, " + (addr.length - signed - empty) + " filled but not signed off, " + empty + " empty. Use Tools, Device addresses to fill them from the register map."
     : "";
 
   const v = [];
@@ -363,6 +363,9 @@ async function render() {
   if (!sorted.length && !summary.inheritanceCycles.length) v.push(el("div", {}, pill("ok", "No issues on this type")));
   v.push(el("div", { className: "muted", style: "margin-top:6px", textContent: "Studio checks against the Ignition 8.3.6 Standard rules. Not a gateway result." }));
   $("validation").replaceChildren(...v);
+  const errors = sorted.filter(i => RANK[i.severity] >= RANK.error).length + summary.inheritanceCycles.length;
+  $("issueCount").replaceChildren(...(errors ? [pill("error", String(errors))] : sorted.length ? [pill("warning", String(sorted.length))] : []));
+  $("matchMark").replaceChildren(...(detail.match ? [pill(detail.match.productionExportAllowed ? "ok" : "warning", detail.match.productionExportAllowed ? "✓" : "!")] : []));
 
   if (detail.match) {
     const allowed = detail.match.productionExportAllowed;
@@ -410,8 +413,29 @@ $("save").onclick = () => command("/api/v1/save", () => "Saved to " + summary.sa
 $("filter").oninput = renderTree;
 $("memberFilter").oninput = () => render();
 $("paramFilter").oninput = () => render();
-$("libFold").open = localStorage.getItem("dcstudio.libOpen") === "1";
-$("libFold").ontoggle = () => localStorage.setItem("dcstudio.libOpen", $("libFold").open ? "1" : "0");
+
+// Right column: one tab at a time. The choice is remembered.
+const PANE_NAMES = { params: "Parameters", issues: "Issues", match: "Equipment" };
+function showPane(name) {
+  if (!PANE_NAMES[name]) name = "params";
+  for (const tab of document.querySelectorAll(".ptab")) tab.classList.toggle("active", tab.dataset.pane === name);
+  for (const key of Object.keys(PANE_NAMES)) $("pane-" + key).hidden = key !== name;
+  localStorage.setItem("dcstudio.pane", name);
+}
+for (const tab of document.querySelectorAll(".ptab")) tab.onclick = () => showPane(tab.dataset.pane);
+showPane(localStorage.getItem("dcstudio.pane"));
+
+// Bottom strip: native JSON and the log stay folded until asked for. Clicking the open one folds it again.
+function showFoot(name) {
+  const open = ["native", "log"].includes(name) && $(name).hidden ? name : "";
+  for (const tab of document.querySelectorAll(".ftab")) tab.classList.toggle("active", tab.dataset.pane === open);
+  for (const pane of document.querySelectorAll(".fpane")) pane.hidden = pane.id !== open;
+  $("foot").classList.toggle("open", !!open);
+  localStorage.setItem("dcstudio.foot", open);
+}
+for (const tab of document.querySelectorAll(".ftab")) tab.onclick = () => showFoot(tab.dataset.pane);
+$("lastLog").onclick = () => { if ($("log").hidden) showFoot("log"); };
+showFoot(localStorage.getItem("dcstudio.foot") || "");
 $("showInherited").checked = localStorage.getItem("dcstudio.showInherited") !== "0";
 $("showInherited").onchange = e => { localStorage.setItem("dcstudio.showInherited", e.target.checked ? "1" : "0"); render(); };
 

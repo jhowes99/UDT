@@ -10,7 +10,7 @@ The sandbox API key is created once, in the gateway web page. Until it exists, e
 
 ## One pass
 
-1. Open the studio. It loads the data center library, or use Library & import to open a UDT export you already made in Designer.
+1. Open the studio. It loads the data center library, or use Import to open a UDT export you already made in Designer.
 2. Click **Evidence**, then search for a name such as `UPS`. A hit means that definition is already in the file you opened. A miss means it is not in this file. It does not mean Central has nothing like it.
 3. In **Verify & build**, click **Save baseline**. That writes a snapshot on this PC. Later edits do not change it.
 4. Change a UDT, or import a changed file.

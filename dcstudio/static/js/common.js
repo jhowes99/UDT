@@ -17,7 +17,10 @@ function el(tag, attrs = {}, ...children) {
 }
 
 function log(message, error = false) {
-  $("log").prepend(el("div", { className: error ? "error" : "", textContent: new Date().toLocaleTimeString() + "  " + message }));
+  const line = new Date().toLocaleTimeString() + "  " + message;
+  $("log").prepend(el("div", { className: error ? "error" : "", textContent: line }));
+  const last = $("lastLog");  // the studio's folded log strip shows the newest line
+  if (last) { last.textContent = line; last.title = line; last.classList.toggle("error", error); }
 }
 
 async function call(method, url, body) {

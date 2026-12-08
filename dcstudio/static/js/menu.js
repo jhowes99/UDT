@@ -1,4 +1,4 @@
-// The main menu: exports for the Designer, and closing the menu after a pick.
+// The main menu: exports for the Designer, and how every dropdown closes.
 
 $("exportFaceplates").onclick = async () => {
   $("mainMenu").open = false;
@@ -35,6 +35,11 @@ $("exportType").onclick = () => selected
   ? download("/api/v1/udts/export?id=" + encodeURIComponent(selected), selected.split("/").pop() + ".udt.json")
   : log("Pick a UDT first.", true);
 $("exportAll").onclick = () => download("/api/v1/udts/export", (summary.source.split(/[\\/]/).pop().replace(/\.json$/i, "") || "udts") + ".export.json");
-document.addEventListener("click", e => { if (!$("mainMenu").contains(e.target)) $("mainMenu").open = false; });
-$("mainMenu").querySelector(".menuList").addEventListener("click", e => { if (e.target.closest("button:not(:disabled), a")) $("mainMenu").open = false; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") $("mainMenu").open = false; });
+
+// Every dropdown (the main menu, Tools): close it after a pick, on a click outside it, and on Esc.
+const dropdowns = [...document.querySelectorAll("details.dropdown")];
+document.addEventListener("click", e => { for (const menu of dropdowns) if (!menu.contains(e.target)) menu.open = false; });
+for (const menu of dropdowns) {
+  menu.querySelector(".menuList").addEventListener("click", e => { if (e.target.closest("button:not(:disabled), a")) menu.open = false; });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") for (const menu of dropdowns) menu.open = false; });

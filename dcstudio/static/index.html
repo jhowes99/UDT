@@ -14,7 +14,7 @@
   <span id="saved"></span>
   <span class="spacer"></span>
   <button id="paletteBtn" title="Jump to a UDT or run a command (Ctrl+K)">Go to <span class="kbdhint">Ctrl+K</span></button>
-  <button id="importBtn" title="Import a UDT export (.json) or gateway backup (.gwbk), or read a PDF, scan, or screenshot with OCR. You can also drag files onto the page.">Import files</button>
+  <button id="importBtn" title="Import a UDT export or gateway backup, read a document with OCR, pull from a gateway, or open a library file. You can also drag files onto the page.">Import</button>
   <input type="file" id="fileInput" multiple hidden accept=".json,.gwbk,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp">
   <button id="buildBtn" class="primary" title="Check the UDTs against every rule, prove them in the sandbox gateway, and write files ready for the Designer">Verify &amp; build</button>
   <details class="dropdown" id="mainMenu">
@@ -49,7 +49,7 @@
     <div class="steps">
       <div class="step"><b>1. Bring in UDTs</b>The data center library is already loaded. Import a Designer export or a gateway backup, or pull from a gateway on this PC. PDFs and screenshots are read with OCR so you can pull points out of them.</div>
       <div class="step"><b>2. Pick a UDT</b>A UDT is a template for one kind of equipment. Children inherit from a parent, so UPS_Modbus gets every UPS point and only adds the device addresses.</div>
-      <div class="step"><b>3. Fix what is flagged</b>The Validation panel says what is wrong, why it matters, and how to fix it. Click a problem to jump to its row.</div>
+      <div class="step"><b>3. Fix what is flagged</b>The Issues tab on the right says what is wrong, why it matters, and how to fix it. Click a problem to jump to its row.</div>
       <div class="step"><b>4. Verify &amp; build</b>Checks every rule, imports into the sandbox gateway to prove Ignition keeps it unchanged, and writes a file ready for the Designer plus a report. Edits auto-save every 2 minutes. The source file is never overwritten.</div>
     </div>
     <div class="legend">
@@ -67,17 +67,6 @@
 </dialog>
 <main>
   <section>
-    <details class="fold" id="libFold">
-      <summary title="Open to load other UDT files, drop in documents, or pull from a gateway">Library &amp; import <span class="foldHint">click to open</span></summary>
-      <div class="lib" id="library"></div>
-      <div class="drop" id="drop"><b>Drop files here or click</b>.json UDT export, .gwbk gateway backup<br>PDF, scan, screenshot: read with OCR</div>
-      <div class="modeRow"><button class="link" id="spBtn" title="Build an MQTT UDT from the metrics a device announces in its Sparkplug B birth message">Make an MQTT UDT from a Sparkplug birth message</button></div>
-      <div class="modeRow"><button class="link" id="pullBtn" title="Read the UDT definitions from a gateway running on this PC, such as the sandbox">Pull UDTs from a gateway on this PC</button></div>
-      <div class="modeRow" title="Merge adds new UDTs and skips any that already exist. Replace swaps the whole list. Both can be undone.">
-        <label><input type="radio" name="mode" value="merge" checked> Merge in</label>
-        <label><input type="radio" name="mode" value="replace"> Replace all</label>
-      </div>
-    </details>
     <div class="busy" id="busy" hidden></div>
     <h2>UDT definitions</h2>
     <input id="filter" placeholder="Filter, for example UPS or Modbus" spellcheck="false">
@@ -92,10 +81,15 @@
     </div>
     <div class="toolbar">
       <button id="newChild" title="Make a UDT that inherits everything from this one, for example one per OEM model">+ New child UDT</button>
-      <button id="bulkBtn" title="Turn a spreadsheet of devices into Ignition tags made from your UDTs">Make tags from a device list</button>
-      <button id="addrBtn" hidden title="Fill the device addresses from a register map and sign them off">Device addresses</button>
-      <button id="simBtn" hidden title="Check in the sandbox that every address of this UDT reads Good from the Modbus simulator">Prove addresses (simulator)</button>
-      <button id="stdBtn" hidden title="Add the alarms and tag history this kind of equipment should have, from library/standards. You can undo it.">Add standard alarms &amp; history</button>
+      <details class="dropdown" id="toolsMenu">
+        <summary class="btn" title="Addresses, simulator proof, standard alarms, and tags from a device list">Tools &#9662;</summary>
+        <div class="menuList tools">
+          <button id="addrBtn" hidden><b>Device addresses</b><span>Fill them from the register map or MIB, then sign them off</span></button>
+          <button id="simBtn" hidden><b>Prove addresses (simulator)</b><span>Check in the sandbox that every address reads Good from the Modbus simulator</span></button>
+          <button id="stdBtn" hidden><b>Add standard alarms &amp; history</b><span>What this kind of equipment should have, from library/standards. You can undo it.</span></button>
+          <button id="bulkBtn"><b>Make tags from a device list</b><span>Turn a spreadsheet of devices into Ignition tags made from your UDTs</span></button>
+        </div>
+      </details>
       <span class="grow"></span>
       <label title="Show the members this UDT gets from its parents, grayed out"><input type="checkbox" id="showInherited" checked> Show inherited members</label>
       <input id="memberFilter" placeholder="Filter members" spellcheck="false" size="22">
@@ -109,7 +103,7 @@
         <th title="For memory tags, the starting value. For expr tags, the formula.">Value / Expression</th>
         <th title="The unit shown on screens, such as V or %.">Eng Unit</th>
         <th title="When ticked, nothing can write to this tag from a screen or script. Ignition allows writes from anyone by default.">Read Only</th>
-        <th title="Problems found on this member. Hover a badge for the short version. The Validation panel has the full explanation.">Issues</th>
+        <th title="Problems found on this member. Hover a badge for the short version. The Issues tab has the full explanation.">Issues</th>
         <th></th>
       </tr></thead>
       <tbody id="members"></tbody>
@@ -124,9 +118,13 @@
       </div>
     </div>
   </section>
-  <section>
-    <h2>Parameters</h2>
-    <div class="pad">
+  <section class="side">
+    <div class="ptabs" role="tablist">
+      <button class="ptab" data-pane="params" role="tab">Parameters</button>
+      <button class="ptab" data-pane="issues" role="tab" title="What the studio's checks found on this UDT, why it matters, and how to fix it">Issues <span id="issueCount"></span></button>
+      <button class="ptab" data-pane="match" role="tab" title="How this UDT compares with the approved equipment definitions">Equipment <span id="matchMark"></span></button>
+    </div>
+    <div class="pad pane" id="pane-params">
       <input id="paramFilter" placeholder="Filter parameters" spellcheck="false" hidden>
       <table><tbody id="params"></tbody></table>
       <div class="row">
@@ -136,17 +134,45 @@
       </div>
       <div class="muted" id="inheritedParams"></div>
     </div>
-    <h2>Validation</h2>
-    <div class="pad" id="validation"></div>
-    <h2>Equipment match</h2>
-    <div class="pad" id="match"></div>
-    <div class="pad"><button id="apprBtn" title="See every equipment definition and approve or revoke one, with your name and reason">Review &amp; approve equipment definitions</button></div>
+    <div class="pad pane" id="pane-issues" hidden><div id="validation"></div></div>
+    <div class="pad pane" id="pane-match" hidden>
+      <div id="match"></div>
+      <div class="row"><button id="apprBtn" title="See every equipment definition and approve or revoke one, with your name and reason">Review &amp; approve equipment definitions</button></div>
+    </div>
   </section>
 </main>
-<footer>
-  <div><div class="bar"><h2>Native JSON for this type</h2><button class="link" id="copyJson2">Copy</button></div><pre id="native"></pre></div>
-  <div><div class="bar"><h2>Log</h2></div><div id="log"></div></div>
+<footer id="foot">
+  <div class="footbar">
+    <button class="ftab" data-pane="native" title="The Ignition tag JSON for this UDT, exactly as it will be exported">Native JSON</button>
+    <button class="ftab" data-pane="log" title="Everything the studio did in this session">Log</button>
+    <span class="lastlog" id="lastLog"></span>
+    <button class="link" id="copyJson2" title="Copy the native JSON of this UDT">Copy JSON</button>
+  </div>
+  <pre id="native" class="fpane" hidden></pre>
+  <div id="log" class="fpane" hidden></div>
 </footer>
+<dialog id="importDlg">
+  <div class="dhead"><h3>Import UDTs</h3><button id="imClose">Close</button></div>
+  <div class="dbody">
+    <div class="drop" id="drop"><b>Drop files here or click to choose</b>.json UDT export, .gwbk gateway backup<br>PDF, scan, screenshot: read with OCR. You can also drop files anywhere on the page.</div>
+    <div class="modeRow" title="Merge adds new UDTs and skips any that already exist. Replace swaps the whole list. Both can be undone.">
+      <b>When importing:</b>
+      <label><input type="radio" name="mode" value="merge" checked> Merge in</label>
+      <label><input type="radio" name="mode" value="replace"> Replace all</label>
+    </div>
+    <div class="imGrid">
+      <div>
+        <h4>Other sources</h4>
+        <button id="pullBtn"><b>Pull UDTs from a gateway on this PC</b><span>Read the definitions from the sandbox or another local gateway, read only</span></button>
+        <button id="spBtn"><b>MQTT UDT from a Sparkplug birth message</b><span>Use the names and types a device announces when it connects</span></button>
+      </div>
+      <div>
+        <h4>Library</h4>
+        <div class="lib" id="library"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <dialog id="palette">
   <input id="paletteInput" placeholder="Type a UDT name or a command, for example ups modbus or verify" spellcheck="false" autocomplete="off">
   <div id="paletteList"></div>
@@ -270,7 +296,7 @@
     <p class="muted">Reads the UDT definitions from a gateway on this PC, read only. Remote gateways are refused. For any other gateway, take a backup there and drop the .gwbk file here instead.</p>
     <div class="row"><label>Gateway <input id="pullUrl" value="http://127.0.0.1:18088" size="28" spellcheck="false"></label><button id="pullLoad">Find providers</button></div>
     <div class="row"><label>Tag provider <select id="pullProvider"><option>default</option></select></label><button id="pullGo" class="primary">Pull UDTs</button></div>
-    <div class="muted" id="pullNote">Uses the sandbox API token in sandbox/secrets. Merge or replace follows the choice under Add files.</div>
+    <div class="muted" id="pullNote">Uses the sandbox API token in sandbox/secrets. Merge or replace follows the choice in the Import window.</div>
   </div>
 </dialog>
 <dialog id="build">
