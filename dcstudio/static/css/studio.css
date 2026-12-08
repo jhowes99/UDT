@@ -95,7 +95,7 @@ button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.primary kbd { color: #c7d7fe; }
 button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; }
-main { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr) minmax(260px, 340px); min-height: 0; }
+main { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(260px, 290px); min-height: 0; }
 section { overflow: auto; border-right: 1px solid var(--line); background: var(--panel); min-width: 0; }
 h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; padding: 10px 12px 6px; }
 section > h2:first-child { position: sticky; top: 0; background: var(--panel); z-index: 2; }
@@ -135,7 +135,7 @@ td input[type=text], td select { width: 100%; border: 1px solid transparent; bac
 #members-table td:nth-child(2) select, #members-table td:nth-child(3) select { width: auto; }
 /* Long addresses and expressions wrap instead of pushing the Issues column off screen */
 #members-table td:nth-child(4) code, #members-table td:nth-child(5) code { white-space: normal; overflow-wrap: anywhere; }
-#members-table td:nth-child(4) { min-width: 240px; }
+#members-table td:nth-child(4) { min-width: 180px; }
 #members-table td:nth-child(8) { white-space: nowrap; }
 td input.mono { font-family: var(--mono); font-size: 12px; }
 td input[type=text]:hover, td select:hover { border-color: var(--soft); }
