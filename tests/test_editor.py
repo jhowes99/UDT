@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dcstudio.equipment import load_library
 from dcstudio.ignition import index_types, parse_node
-from dcstudio.server import build_server
+from dcstudio.server import GET_ROUTES, MAX_BODY, POST_ROUTES, build_server
 from dcstudio.workspace import EditError, Workspace
 
 
@@ -157,6 +157,56 @@ class ServerTest(unittest.TestCase):
             self.request("/api/v1/udts/edit", {"op": "setParent", "typeId": "UPS/UPS_Base", "parent": "UPS/UPS_Child"})
         self.assertEqual(caught.exception.code, 400)
         caught.exception.close()
+
+    def test_every_route_has_a_handler(self):
+        handler = self.server.RequestHandlerClass
+        for method, routes in (("get", GET_ROUTES), ("post", POST_ROUTES)):
+            for path, route in routes.items():
+                self.assertTrue(path.startswith("/api/v1/"), path)
+                self.assertTrue(callable(getattr(handler, route.handler, None)), f"{path} -> {route.handler}")
+                if method == "get":
+                    self.assertTrue(route.locked and route.handler.startswith("get_"), path)
+
+    def test_routes_answer_with_their_status_and_message(self):
+        port = self.server.server_address[1]
+
+        def send(method, path, body=None, length=None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            data = None if body is None else json.dumps(body).encode("utf-8")
+            conn.putrequest(method, path)
+            if method == "POST":
+                conn.putheader("Content-Type", "application/json")
+                conn.putheader("Content-Length", str(length if length is not None else len(data or b"")))
+            conn.endheaders()
+            if data and length is None:
+                conn.send(data)
+            response = conn.getresponse()
+            payload = json.loads(response.read() or b"null")
+            conn.close()
+            return response.status, payload
+
+        for path in ("/api/v1/workspace", "/api/v1/udts/detail?id=UPS%2FUPS_Base", "/api/v1/udts/export", "/api/v1/library",
+                     "/api/v1/equipment", "/api/v1/diff", "/api/v1/oem/sources", "/api/v1/engineering/search?q=ups",
+                     "/api/v1/instances/template?id=UPS%2FUPS_Base"):
+            self.assertEqual(send("GET", path)[0], 200, path)
+        self.assertEqual(send("GET", "/api/v1/evidence/export?build=missing"), (404, {"error": "No evidence for that build."}))
+        self.assertEqual(send("GET", "/api/v1/build/file?build=x&name=..%2Fsecret.json"), (404, {"error": "No such build file."}))
+        self.assertEqual(send("GET", "/api/v1/instances/template?id=Nope")[0], 400)
+        self.assertEqual(send("GET", "/api/v1/nothing"), (404, {"error": "Not found."}))
+
+        status, summary = send("POST", "/api/v1/udts/edit", {"op": "setMember", "typeId": "UPS/UPS_Base", "path": "InputVoltage", "field": "engUnit", "value": "A"})
+        self.assertEqual(status, 200)
+        self.assertTrue(summary["canUndo"])
+        self.assertTrue(send("POST", "/api/v1/undo", {})[1]["canRedo"])
+        self.assertEqual(send("POST", "/api/v1/udts/edit", ["not", "an", "object"]), (400, {"error": "Edit must be an object."}))
+        self.assertEqual(send("POST", "/api/v1/engineering/snapshot", {"role": "other"}), (400, {"error": "Role must be baseline or candidate."}))
+        self.assertEqual(send("POST", "/api/v1/extract", {"data": "%%%"}), (400, {"error": "data is not base64."}))
+        self.assertEqual(send("POST", "/api/v1/graphs/ocr-demo", {})[0], 200)
+        self.assertEqual(send("POST", "/api/v1/graphs/nothing", {}), (404, {"error": "No such graph action."}))
+        self.assertEqual(send("POST", "/api/v1/nothing", {}), (404, {"error": "Not found."}))
+        self.assertEqual(send("POST", "/api/v1/udts/edit", length=MAX_BODY + 1)[0], 413)
+        for upload in ("/api/v1/import", "/api/v1/import-backup", "/api/v1/extract", "/api/v1/graphs/ocr"):
+            self.assertGreater(POST_ROUTES[upload].limit, MAX_BODY, upload)
 
     def test_pages_and_their_assets_are_served(self):
         port = self.server.server_address[1]
