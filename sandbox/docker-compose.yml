@@ -21,12 +21,33 @@ services:
       -m 2048
 
   # Read-only Modbus TCP device that serves DEMONSTRATION values from
-  # work/sim/modbus-registers.json. Only the sandbox can reach it: no host port.
+  # work/sim/modbus-registers.json, with optional faults from
+  # work/sim/modbus-faults.json. Only the sandbox can reach it: no host port.
   sim-modbus:
     profiles: ["sim"]
     build: ../sim/modbus
     volumes:
       - ../work/sim:/data:ro
+    restart: unless-stopped
+
+  # Read-only BACnet/IP device (device instance 4194) that serves DEMONSTRATION
+  # values from work/sim/bacnet-objects.json. Only the sandbox can reach it.
+  sim-bacnet:
+    profiles: ["sim"]
+    build: ../sim/bacnet
+    volumes:
+      - ../work/sim:/data:ro
+    restart: unless-stopped
+
+  # Read-only OPC UA server (opc.tcp://sim-opcua:4840, no security, anonymous)
+  # that stands in for a third-party server. It serves DEMONSTRATION values from
+  # work/sim/opcua-nodes.json. Only the sandbox can reach it.
+  sim-opcua:
+    profiles: ["sim"]
+    build: ../sim/opcua
+    volumes:
+      - ../work/sim:/data:ro
+    restart: unless-stopped
 
 secrets:
   gateway-admin-password:

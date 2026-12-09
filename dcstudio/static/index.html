@@ -85,7 +85,7 @@
         <summary class="btn" title="Addresses, simulator proof, standard alarms, and tags from a device list">Tools &#9662;</summary>
         <div class="menuList tools">
           <button id="addrBtn" hidden><b>Device addresses</b><span>Fill them from the register map or MIB, then sign them off</span></button>
-          <button id="simBtn" hidden><b>Prove addresses (simulator)</b><span>Check in the sandbox that every address reads Good from the Modbus simulator</span></button>
+          <button id="simBtn" hidden><b>Prove addresses (simulator)</b><span>Check in the sandbox that every address reads Good from the Modbus or BACnet simulator</span></button>
           <button id="stdBtn" hidden><b>Add standard alarms &amp; history</b><span>What this kind of equipment should have, from library/standards. You can undo it.</span></button>
           <button id="bulkBtn"><b>Make tags from a device list</b><span>Turn a spreadsheet of devices into Ignition tags made from your UDTs</span></button>
         </div>
@@ -274,9 +274,25 @@
 <dialog id="simDlg">
   <div class="dhead"><h3>Prove addresses with the simulator</h3><button id="simClose">Close</button></div>
   <div class="dbody">
-    <p class="muted">Sandbox only. The studio gives every address of this UDT a DEMONSTRATION register on the Modbus simulator, makes a test device in the sandbox under _StudioVerify, and checks that Ignition reads each one with Good quality and the right value. It proves the UDT, the parameters, and the data types work in Ignition. It does not prove any real device's register map.</p>
-    <p class="muted">Needs the simulator running: <code>docker compose --profile sim up -d</code>.</p>
-    <div class="row"><button id="simRun" class="primary">Run the proof</button><span id="simState" class="muted"></span></div>
+    <p class="muted">Sandbox only. The studio gives every address of this UDT a DEMONSTRATION register on the Modbus simulator, or a DEMONSTRATION object on the BACnet simulator, makes a test device in the sandbox under _StudioVerify, and checks that Ignition reads each one with Good quality and the right value. It proves the UDT, the parameters, and the data types work in Ignition. It does not prove any real device's register map or points list.</p>
+    <p class="muted">Needs the simulators running: <code>docker compose --profile sim up -d</code>.</p>
+    <div class="row"><button id="simRun" class="primary">Run the proof</button><button id="simRunOpc" title="Serve the same demonstration points from the OPC UA simulator, a stand-in for a third-party OPC UA server, and point the test device's OPCServer parameter at it">Run through OPC UA</button><span id="simState" class="muted"></span></div>
+    <div id="simFaults" hidden>
+      <h4>Faults (Modbus only)</h4>
+      <p class="muted">The fault checks make two test devices, on unit 0 and unit 2, then make the simulator misbehave on purpose: an exception, no answer, slow answers, a dropped connection. Each time, the members must go Bad and CommOK false, then read Good again once the simulator is back to normal. Takes about 2 minutes.</p>
+      <div class="row"><button id="simFaultRun">Run the fault checks</button></div>
+      <div class="row">
+        <label>Leave the simulator in <select id="simFaultMode">
+          <option value="normal">Normal</option>
+          <option value="exception">Exception 04 on every read</option>
+          <option value="no-response">No answer</option>
+          <option value="delay">Answers 5 s late</option>
+          <option value="disconnect">Dropped connection</option>
+        </select></label>
+        <label>for <select id="simFaultUnit"><option value="">every unit</option><option value="2">unit 2 only</option></select></label>
+        <button id="simFaultSet">Apply</button><span id="simFaultNow" class="muted"></span>
+      </div>
+    </div>
     <div id="simOut"></div>
   </div>
 </dialog>

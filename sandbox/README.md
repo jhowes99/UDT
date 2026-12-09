@@ -42,9 +42,25 @@ python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
 
 `Install-PackageFiles.ps1 -PackageDir work\pkg` is the other route: it writes the files straight into the provider folders and restarts. It gives the same export. Both scripts refuse any container other than the sandbox's.
 
-## Simulator
+## Simulators
 
-`docker compose -f sandbox\docker-compose.yml --profile sim up -d` adds `sim-modbus`, a read-only Modbus TCP device that serves DEMONSTRATION values from `work\sim\modbus-registers.json`. It has no host port; only the gateway reaches it, as `sim-modbus:502`. The studio's **Prove addresses (simulator)** writes that file and creates the gateway device `StudioVerifySim`.
+`docker compose -f sandbox\docker-compose.yml --profile sim up -d` adds three read-only simulators. None has a host port; only the gateway reaches them. Every value they serve is DEMONSTRATION data, written by the studio into `work\sim\`.
+
+| Service | Gateway reaches it as | Serves from | The studio creates in the gateway |
+|---|---|---|---|
+| `sim-modbus` | `sim-modbus:502` (Modbus TCP) | `modbus-registers.json`, and faults from `modbus-faults.json` | Device `StudioVerifySim` |
+| `sim-bacnet` | `sim-bacnet:47808` (BACnet/IP, UDP), device instance 4194 | `bacnet-objects.json` | Local device `StudioVerifyLocal` and device `StudioVerifyBacnet` (COV off) |
+| `sim-opcua` | `opc.tcp://sim-opcua:4840` (no security, anonymous) | `opcua-nodes.json` | OPC connection `StudioVerifyOpcUa` |
+
+The studio's **Prove addresses (simulator)** writes those files and creates those resources once. It never changes any other device or connection, and the only device it restarts is its own `StudioVerifyBacnet`, so the BACnet driver rereads the object list.
+
+To make the Modbus simulator misbehave by hand, write `work\sim\modbus-faults.json`, or use **Leave the simulator in** in the studio:
+
+```json
+{"format": "dcstudio-sim-modbus-faults/1", "default": {"mode": "normal"}, "units": {"2": {"mode": "no-response"}}}
+```
+
+Modes are `normal`, `no-response`, `exception` (with `"exception": 4`), `delay` (with `"delayMs": 5000`) and `disconnect`. Delete the file to go back to normal.
 
 ## Wipe
 

@@ -99,14 +99,65 @@ function renderAddresses() {
   $("adPending").textContent = Object.keys(addrPending).length ? Object.keys(addrPending).length + " not saved yet" : "";
 }
 $("addrBtn").onclick = openAddresses;
-$("simBtn").onclick = () => { $("simOut").replaceChildren(); $("simState").textContent = ""; $("simDlg").showModal(); };
+$("simBtn").onclick = async () => {
+  $("simOut").replaceChildren();
+  $("simState").textContent = "";
+  $("simFaults").hidden = detail.simulator !== "Modbus";
+  $("simDlg").showModal();
+  if (detail.simulator === "Modbus") showFaultMode(await call("GET", "/api/v1/sim/faults").catch(() => null));
+};
+function showFaultMode(faults) {
+  if (!faults) return;
+  const units = Object.entries(faults.units || {}).filter(([, f]) => f.mode !== "normal").map(([u, f]) => "unit " + u + " " + f.mode);
+  $("simFaultNow").textContent = "Now: " + [faults.default.mode === "normal" ? "normal" : "every unit " + faults.default.mode, ...units].join(", ") + ".";
+}
+$("simFaultSet").onclick = async () => {
+  const mode = $("simFaultMode").value, unit = $("simFaultUnit").value;
+  try {
+    const faults = await call("POST", "/api/v1/sim/faults", unit ? { mode: "normal", units: { [unit]: mode } } : { mode });
+    showFaultMode(faults);
+    log("Modbus simulator: " + $("simFaultNow").textContent, mode !== "normal");
+  } catch (error) {
+    log(error.message, true);
+  }
+};
+$("simFaultRun").onclick = async () => {
+  $("simFaultRun").disabled = $("simRun").disabled = $("simRunOpc").disabled = true;
+  $("simState").textContent = "Running the fault checks. This takes about 2 minutes...";
+  $("simOut").replaceChildren();
+  try {
+    const r = await call("POST", "/api/v1/sim/faults/check", { typeId: detail.id });
+    $("simState").textContent = "";
+    const want = { good: "Good", bad: "Bad", any: "not judged" };
+    $("simOut").replaceChildren(
+      el("div", { className: "status " + (r.status === "pass" ? "ready" : "notready") }, el("strong", { textContent: r.summary })),
+      el("table", {},
+        el("thead", {}, el("tr", {}, ...["Scenario", "Unit 0", "Unit 2", "Recovered", ""].map(h => el("th", { textContent: h })))),
+        el("tbody", {}, ...(r.scenarios || []).map(s => el("tr", { className: s.ok ? "" : "error", title: s.meaning },
+          el("td", { textContent: s.scenario + " (" + s.seconds + " s)" }),
+          el("td", { textContent: "Want " + want[s.unit0.expected] + ". " + s.unit0.observed }),
+          el("td", { textContent: "Want " + want[s.unit2.expected] + ". " + s.unit2.observed }),
+          el("td", { textContent: s.recovered === undefined ? "" : s.recovered ? "Yes, " + s.recoverySeconds + " s" : "No" }),
+          el("td", { textContent: s.ok ? "✓" : "✗" }))))),
+      el("p", { className: "muted", textContent: r.note || "" }),
+    );
+    showFaultMode(await call("GET", "/api/v1/sim/faults").catch(() => null));
+    log(r.summary, r.status !== "pass");
+  } catch (error) {
+    $("simState").textContent = "";
+    log(error.message, true);
+  }
+  $("simFaultRun").disabled = $("simRun").disabled = $("simRunOpc").disabled = false;
+};
 $("simClose").onclick = () => $("simDlg").close();
-$("simRun").onclick = async () => {
-  $("simRun").disabled = true;
+$("simRun").onclick = () => runProof("");
+$("simRunOpc").onclick = () => runProof("opcua");
+async function runProof(via) {
+  $("simRun").disabled = $("simRunOpc").disabled = true;
   $("simState").textContent = "Running. This takes 5 to 45 seconds...";
   $("simOut").replaceChildren();
   try {
-    const r = await call("POST", "/api/v1/sim/prove", { typeId: detail.id });
+    const r = await call("POST", "/api/v1/sim/prove", { typeId: detail.id, via });
     $("simState").textContent = "";
     $("simOut").replaceChildren(
       el("div", { className: "status " + (r.status === "pass" ? "ready" : "notready") }, el("strong", { textContent: r.summary })),
@@ -123,8 +174,8 @@ $("simRun").onclick = async () => {
     $("simState").textContent = "";
     log(error.message, true);
   }
-  $("simRun").disabled = false;
-};
+  $("simRun").disabled = $("simRunOpc").disabled = false;
+}
 $("adClose").onclick = () => {
   if (Object.keys(addrPending).length && !confirm("Close without saving " + Object.keys(addrPending).length + " address(es)?")) return;
   $("addrDlg").close();

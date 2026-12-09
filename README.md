@@ -14,13 +14,13 @@ UDT Studio is a web page that runs on your computer. You use it to make the Igni
 
 Read this before the how-to. It is the state of this folder, not a wish list.
 
-**What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus only, against a simulator whose values are labeled DEMONSTRATION.
+**What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. 218 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). 234 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
-**What is not built.** A symbol library, a topology editor, a live SNMP or BACnet simulator, a live Central connection, and any command that applies or rolls back changes on a real gateway. The sandbox Ignition has a BACnet driver and no SNMP driver, so an SNMP address can be recorded from a MIB file and still cannot be read live here. Faceplates are proven in the sandbox. Putting them on a production gateway is a person's decision.
+**What is not built.** A symbol library, a topology editor, a live SNMP simulator, a live Central connection, and any command that applies or rolls back changes on a real gateway. The sandbox Ignition has a BACnet driver and no SNMP driver, so an SNMP address can be recorded from a MIB file and still cannot be read live here. Faceplates are proven in the sandbox. Putting them on a production gateway is a person's decision.
 
 **Where the commits are.** This folder's branch is `main`, and it tracks `https://github.com/jhowes99/UDT.git`. A commit, including one made from the **Changes** button, is saved on the branch that is checked out. Today that is `main`. A commit does not create a new branch, and the studio never pushes. Testers clone that GitHub repository. `git push` is a separate step a person runs.
 
@@ -49,19 +49,19 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 ## 1. The 30-second picture
 
-Three things run on your PC, all inside Docker:
+These run on your PC, all inside Docker:
 
 | Piece | What it is | Where you see it |
 |---|---|---|
 | **Studio** | The editor web page. Reads, edits, checks, and saves UDTs. | http://127.0.0.1:8420 |
 | **Sandbox gateway** | A real Ignition 8.3.6 gateway in trial mode. The studio imports UDTs here to prove Ignition accepts them. | http://127.0.0.1:18088 |
-| **Modbus simulator** | A pretend Modbus device that returns labeled demonstration values, so you can see addresses read **Good** without real hardware. | Only the sandbox can reach it |
+| **Simulators** | Pretend Modbus TCP, BACnet/IP and OPC UA devices that return labeled demonstration values, so you can see addresses read **Good** without real hardware. The Modbus one can also misbehave on purpose. | Only the sandbox can reach them |
 
 ```mermaid
 flowchart LR
     you([You, in a browser]) -->|127.0.0.1:8420| studio[UDT Studio]
     studio -->|imports and reads back UDTs| sandbox[(Sandbox<br/>Ignition 8.3.6)]
-    sandbox -->|Modbus TCP| sim[Modbus simulator<br/>DEMONSTRATION values]
+    sandbox -->|Modbus TCP, BACnet/IP, OPC UA| sim[Simulators<br/>DEMONSTRATION values]
     studio <-->|saves, commits| repo[(This folder<br/>git repository)]
     repo <-->|git push / pull<br/>when you choose| gh[(Private GitHub)]
     you -.->|127.0.0.1:18088<br/>gateway web page, Designer| sandbox
@@ -77,7 +77,7 @@ Everything listens on **127.0.0.1 only**. Nobody else on the network can open yo
 
 | Install | Why | Where |
 |---|---|---|
-| **Docker Desktop** | Runs the studio, the sandbox, and the simulator | https://www.docker.com/products/docker-desktop/ |
+| **Docker Desktop** | Runs the studio, the sandbox, and the simulators | https://www.docker.com/products/docker-desktop/ |
 | **Git** | Gets the code and shares changes | https://git-scm.com/download/win |
 
 After installing Docker Desktop, open it once and wait until the bottom-left corner says **Engine running**.
@@ -170,7 +170,7 @@ Your edits are saved automatically every two minutes. A fresh start saves to `wo
 | Tool | When you see it | What it does |
 |---|---|---|
 | **Device addresses** | Protocol UDTs (`_Modbus`, `_SNMP`, `_BACnet`) | Fill each address from the manufacturer's document, record which document, and have a person sign it off. See below. |
-| **Prove addresses (simulator)** | `_Modbus` UDTs only | Imports the UDT into the sandbox, points it at the Modbus simulator, and shows every address reading **Good** with the expected demonstration value. SNMP and BACnet UDTs have no live proof in this sandbox. |
+| **Prove addresses (simulator)** | `_Modbus` and `_BACnet` UDTs | Imports the UDT into the sandbox, points it at the Modbus or BACnet simulator, and shows every address reading **Good** with the expected demonstration value. **Run through OPC UA** serves the same points from the OPC UA simulator instead, to prove the `OPCServer` parameter works with a server other than Ignition's own. For `_Modbus` UDTs, **Run the fault checks** makes the simulator misbehave on purpose (an exception, no answer, slow answers, a dropped connection) and checks every member goes Bad, `CommOK` goes false, and both come back. **Leave the simulator in** keeps a fault on, so you can look at a faceplate in that state. SNMP UDTs have no live proof in this sandbox. |
 | **Add standard alarms & history** | UDTs with a standard | Adds the alarms and tag history your site standard says this equipment should have (from `library/standards`). One undo removes it. |
 | **Make tags from a device list** | Always | Download a spreadsheet template, fill one row per device, upload it, and get Ignition tag JSON for every instance. It can also prove them in the sandbox. |
 
@@ -339,13 +339,13 @@ flowchart LR
     subgraph docker [Docker: project dcstudio-sandbox]
         studio["studio<br/>image dcstudio-studio<br/>port 8420"]
         gateway["gateway<br/>image inductiveautomation/ignition:8.3.6<br/>port 8088"]
-        sim["sim-modbus<br/>profile: sim<br/>port 502, internal only"]
+        sim["sim-modbus, sim-bacnet, sim-opcua<br/>profile: sim<br/>internal only"]
         vol[(volume gw-data)]
     end
     browser -->|127.0.0.1:8420| studio
     browser -->|127.0.0.1:18088| gateway
     studio -->|http://gateway:8088| gateway
-    gateway -->|sim-modbus:502| sim
+    gateway -->|sim-modbus:502<br/>sim-bacnet:47808 UDP<br/>sim-opcua:4840| sim
     studio <-->|mounted at /app| folder
     gateway <--> vol
     sim -.->|reads work/sim, read only| folder
@@ -355,7 +355,9 @@ flowchart LR
 |---|---|---|---|---|
 | `studio` | The UDT Studio web page, with git and OCR built in | The editor | `127.0.0.1:8420` | This folder, mounted at `/app`. Saves go to `work\`. |
 | `gateway` | Ignition 8.3.6 Standard, trial mode | The sandbox | `127.0.0.1:18088` | Docker volume `dcstudio-sandbox_gw-data` |
-| `sim-modbus` | Read-only Modbus TCP server, demonstration values | Prove addresses without hardware | none (only the sandbox reaches it) | Reads `work\sim\modbus-registers.json` |
+| `sim-modbus` | Read-only Modbus TCP server, demonstration values, several unit IDs, faults on request | Prove Modbus addresses and fault handling without hardware | none (only the sandbox reaches it) | Reads `work\sim\modbus-registers.json` and `work\sim\modbus-faults.json` |
+| `sim-bacnet` | Read-only BACnet/IP device 4194, demonstration values | Prove BACnet object paths without hardware | none (only the sandbox reaches it) | Reads `work\sim\bacnet-objects.json` |
+| `sim-opcua` | Read-only OPC UA server, no security, anonymous, demonstration values | Prove a UDT works through a third-party OPC UA server | none (only the sandbox reaches it) | Reads `work\sim\opcua-nodes.json` |
 
 ### The files
 
@@ -363,8 +365,8 @@ flowchart LR
 |---|---|
 | `compose.yaml` | The whole environment. It includes `sandbox/docker-compose.yml` and adds the studio. |
 | `Dockerfile` | The studio image recipe: Python 3.12, git, Tesseract, Poppler. |
-| `sandbox/docker-compose.yml` | The sandbox gateway and the simulator. Can be used on its own. |
-| `sim/modbus/` | The simulator's code and image recipe. |
+| `sandbox/docker-compose.yml` | The sandbox gateway and the simulators. Can be used on its own. |
+| `sim/modbus/`, `sim/bacnet/`, `sim/opcua/` | Each simulator's code and image recipe. |
 | `ocr/` | The OCR image for running the studio without Docker. |
 | `.env.example` → `.env` | Your settings (below). `.env` is never committed. |
 | `start.ps1` | Starts and stops everything for you. |
@@ -388,7 +390,7 @@ Run these in PowerShell in this folder.
 | I want to... | Command |
 |---|---|
 | Start everything | `.\start.ps1` |
-| Start without the simulator | `.\start.ps1 -NoSim` |
+| Start without the simulators | `.\start.ps1 -NoSim` |
 | Stop everything (keeps data) | `.\start.ps1 -Stop` |
 | See what is running | `docker compose ps` |
 | Watch the studio's log | `docker compose logs -f studio` |
@@ -399,7 +401,7 @@ Run these in PowerShell in this folder.
 | Empty the sandbox's tags | `.\sandbox\Reset-SandboxTags.ps1` |
 | Restart the sandbox's 2-hour trial | See below |
 | Remove everything, **including the sandbox and its API key** | `docker compose --profile sim down -v` |
-| Also delete the images | `docker image rm dcstudio-studio dcstudio-sandbox-sim-modbus` |
+| Also delete the images | `docker image rm dcstudio-studio dcstudio-sandbox-sim-modbus dcstudio-sandbox-sim-bacnet dcstudio-sandbox-sim-opcua` |
 
 **The trial.** The sandbox runs Ignition's free trial, which stops device reads and scripts after 2 hours. Tags and UDTs stay. The studio restarts the trial for you whenever it proves addresses or faceplates. To restart it by hand, use the banner on the gateway web page, or:
 
@@ -512,7 +514,8 @@ These are enforced in code and covered by tests, not just written down.
 | `HTTP 403` from the sandbox | The key has no tag permission | Step 4 of section 3. |
 | Addresses read **Bad** in the simulator proof, or scripts stop | The 2-hour trial ran out | Run the proof again (it restarts the trial), or reset it by hand (section 7). |
 | `Sandbox not reachable` | The sandbox is still starting (1-2 minutes after start) | Wait, then `docker compose ps` should show `gateway` as `healthy`. |
-| The simulator proof says no device | The simulator is not running | `.\start.ps1` (without `-NoSim`). |
+| The simulator proof says no device, or every value is `Uncertain_InitialValue` | A simulator is not running | `.\start.ps1` (without `-NoSim`), then `docker compose ps` should list `sim-modbus`, `sim-bacnet` and `sim-opcua`. |
+| Values stay **Bad** after the fault checks | A fault was left on with **Leave the simulator in** | Pick **Normal** and **Apply**, or delete `work\sim\modbus-faults.json`. |
 | Faceplate preview shows blank values | No simulator instance yet | Run **Prove addresses (simulator)** on a `_Modbus` UDT first. |
 | `Pull UDTs` did not bring in a changed UDT | **Merge in** skips UDTs you already have | Use **Replace all**, or look at **Changes > compare with gateway** first. |
 | Reading a PDF finds no addresses | The page is not a register table, or the scan is poor | Try a clearer scan or the vendor's PDF with a text layer. Type the value and the document name by hand. |
@@ -546,10 +549,10 @@ UDT/
 │  ├─ faceplates/             one monitoring contract per class, plus the synthetic UPS example
 │  └─ README.md               what to import, and what is still a draft
 ├─ sandbox/                   the sandbox gateway (compose file, scripts, secrets/ ignored)
-├─ sim/modbus/                the Modbus simulator
+├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     218 automated tests
+├─ tests/                     234 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

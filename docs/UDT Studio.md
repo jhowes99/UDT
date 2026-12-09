@@ -13,13 +13,13 @@ The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, pr
 
 | Directive area | What exists | Proof |
 |---|---|---|
-| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 218 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
+| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 234 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
 | Visual UDT Studio (section 11) | Three-panel editor: UDT tree, member grid, parameters, validation, equipment match, native JSON, log. Undo, redo, autosave, Ctrl+K. | Running at http://127.0.0.1:8420. |
 | Equipment matching (section 10) | Seven classifications with reasons. A matching name is never evidence. | Tests. Production-ready requires an exact match to an approved definition. |
 | Manufacturer mapping (section 10) | Addresses come from the manufacturer's document: OCR of a register map, or a MIB file for SNMP. Each records its source and needs a named sign-off. Official links for 11 UPS vendors. | Tests, including a parser check against the public RFC 1628 MIB. |
 | Validation (section 26) | Structure, Ignition 8.3 rules, addresses, equipment match, sandbox. Severities info, warning, error, blocking. | Verify & build, run on the whole library. |
 | Faceplates (section 12) | One read-only Perspective view per equipment class, generated from the UDT, with one `tagPath` parameter. | Imported into the sandbox, read back unchanged, and rendered live against the simulator. |
-| Simulation (section 15) | A read-only Modbus simulator with labeled DEMONSTRATION values, plus deterministic scenario files. | All 18 Modbus UDTs: 296 of 296 addresses read Good. |
+| Simulation (section 15) | Read-only Modbus TCP, BACnet/IP and OPC UA simulators with labeled DEMONSTRATION values, Modbus fault checks, and deterministic scenario files. | All 18 Modbus UDTs: 296 of 296 addresses read Good. All 10 BACnet UDTs: 138 of 138. All 28 through OPC UA: 434 of 434. Modbus faults are noticed and recover. |
 | Bulk instances (section 9) | A device spreadsheet becomes Ignition tag instances, checked in the sandbox. | Tests and a sandbox run. |
 | Standards | Alarm and history standards per equipment class, applied in one click. | Imported into the sandbox; the alarms survive. |
 | Approvals | A named person approves or revokes an equipment definition, with a reason. The software never approves. | Tests. |
@@ -39,7 +39,7 @@ The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, pr
 These parts of the directive are not built. Nothing pretends they are.
 
 - Symbol library and the topology editor (sections 13, 14).
-- SNMP and BACnet simulators. Only Modbus is proven live.
+- An SNMP simulator. The sandbox has no SNMP driver, so SNMP UDTs cannot be read live here.
 - A live Central adapter and Edge deployment (sections 16, 17). The read-only interface, a labeled mock, the cache and read-only deployment plans exist.
 - Applying or rolling back a deployment to a real gateway (section 24). Planning exists; apply does not.
 - The PowerShell hardening in section 19. Those scripts live in `ignition-datacenter-automation` and were left as they are.

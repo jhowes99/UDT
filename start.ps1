@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-Start UDT Studio, the sandbox Ignition gateway, and the Modbus simulator in Docker.
+Start UDT Studio, the sandbox Ignition gateway, and the Modbus, BACnet and OPC UA simulators in Docker.
 
 .EXAMPLE
 .\start.ps1            # start everything and open the studio
-.\start.ps1 -NoSim     # skip the Modbus simulator
+.\start.ps1 -NoSim     # skip the simulators
 .\start.ps1 -Stop      # stop everything (your data is kept)
 #>
 param([switch]$NoSim, [switch]$Stop)

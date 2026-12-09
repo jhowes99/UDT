@@ -4,7 +4,7 @@ Status after the graph workspace was added. This is not a claim that the whole p
 
 ## Working in this application
 
-- UDT editing, import, export, inheritance, addresses, MIB import, bulk instances, alarms and history, faceplates, Modbus simulation, semantic diff, and sandbox verification. These were already in the studio.
+- UDT editing, import, export, inheritance, addresses, MIB import, bulk instances, alarms and history, faceplates, Modbus, BACnet and OPC UA simulation with Modbus fault checks, semantic diff, and sandbox verification. These were already in the studio.
 - Versioned UDT snapshots and evidence packages from Verify & build, including a failed build. Evidence stays on this PC.
 - Local graph authoring at `/graph.html`: create, edit, delete, undo, redo, move, import, export, CSV tables, a synthetic template, and clone.
 - Generic graph schema `generic.local/1`. It is labeled generic. It is not a customer schema and not a Meta schema. Cycles are allowed unless the schema prohibits that relationship type.
@@ -22,7 +22,7 @@ Status after the graph workspace was added. This is not a claim that the whole p
 
 - Tag Studio, Protocol Studio, Simulation Studio, Site Studio, and Faceplate Studio are not separate workspaces. The existing buttons still do those jobs: device list, MIB and addresses, Prove addresses, and Perspective faceplates.
 - Graph layout is a simple movable canvas. It is not an electrical one-line tool.
-- Customer graph schemas, Central, production deploy, and SNMP or BACnet simulation are not implemented.
+- Customer graph schemas, Central, production deploy, and SNMP simulation are not implemented.
 - The evidence zip is not pushed to GitHub.
 - The 40-step live workflow in the platform directive was not run against the sandbox. Graph behavior is covered by `tests/test_graph.py`. UDT evidence is covered by `tests/test_evidence.py`.
 - The 17-step vertical slice (directive section 32) was checked on 2026-12-07: steps 1 to 12 by the offline tests, and the sandbox steps live. The live steps were the import and round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and communication loss with the simulator stopped (no point read Good). A Perspective page was not opened in a browser during that run. A device that is reachable but stops answering was not tested; stopping the simulator removes its host name, which Ignition reports as `Error_Configuration`.

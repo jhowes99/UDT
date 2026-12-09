@@ -35,7 +35,7 @@ from dcstudio.diff import diff_documents, summarize
 from dcstudio.drift import drift
 from dcstudio.mib import MibError, parse as parse_mib, suggest as suggest_oids
 from dcstudio.perspective import build as build_faceplates
-from dcstudio.sim import SimError, prove as prove_with_simulator
+from dcstudio.sim import SimError, prove as prove_with_simulator, prove_faults, read_faults, write_faults
 from dcstudio.standards import load_standards
 from dcstudio.ignition import effective_node, index_types, load_document, parse_document
 from dcstudio.repo import RepoError, commit, head_text, library_target
@@ -57,7 +57,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).resolve().parent / "static"
 LIBRARY = ROOT / "library" / "equipment"
 STANDARDS = ROOT / "library" / "standards"
-SIM_REGISTERS = ROOT / "work" / "sim" / "modbus-registers.json"
+SIM_DIR = ROOT / "work" / "sim"
 OEM_SOURCES = ROOT / "library" / "oem" / "ups.sources.json"
 MAX_BODY = 1_000_000
 MAX_UPLOAD = 40_000_000
@@ -154,6 +154,7 @@ GET_ROUTES: dict[str, Route] = {
     "/api/v1/drift": _read("get_drift"),
     "/api/v1/diff": _read("get_diff"),
     "/api/v1/instances/template": _read("get_instance_template"),
+    "/api/v1/sim/faults": Route("get_sim_faults", locked=True, errors=(SimError, ValueError)),
 }
 
 POST_ROUTES: dict[str, Route] = {
@@ -180,6 +181,8 @@ POST_ROUTES: dict[str, Route] = {
     "/api/v1/mib": Route("_mib", limit=MAX_UPLOAD, errors=(MibError,)),
     "/api/v1/faceplates": Route("post_faceplates", errors=(ValueError,)),
     "/api/v1/sim/prove": Route("post_sim_prove", errors=(EditError, SimError)),
+    "/api/v1/sim/faults": Route("post_sim_faults", errors=(SimError, ValueError, TypeError)),
+    "/api/v1/sim/faults/check": Route("post_sim_faults_check", errors=(EditError, SimError)),
     # Local graphs, stored under work/engineering/graphs.
     "/api/v1/graphs/create": _graph("post_graph_create"),
     "/api/v1/graphs/op": _graph("post_graph_op"),
@@ -560,7 +563,27 @@ def make_handler(
                 gateway = gateway_for(SANDBOX_URL)
             except GatewayError as exc:
                 raise EditError(f"Sandbox not reachable: {exc}") from exc
-            return prove_with_simulator(root, types, str((body or {}).get("typeId") or ""), gateway, SIM_REGISTERS)
+            via = "opcua" if (body or {}).get("via") == "opcua" else ""
+            return prove_with_simulator(root, types, str((body or {}).get("typeId") or ""), gateway, SIM_DIR, via=via)
+
+        def get_sim_faults(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            return read_faults(SIM_DIR)
+
+        def post_sim_faults(self, body: Any) -> dict[str, Any]:
+            """Leave the Modbus simulator in a fault on purpose, for example to look at a faceplate. Sandbox only."""
+            body = body or {}
+            units = {int(unit): str(mode) for unit, mode in (body.get("units") or {}).items()}
+            return write_faults(SIM_DIR, str(body.get("mode") or "normal"), units, int(body.get("exception") or 4), int(body.get("delayMs") or 5000))
+
+        def post_sim_faults_check(self, body: Any) -> dict[str, Any]:
+            with lock:
+                root = copy.deepcopy(workspace.root)
+            types = index_types(root)
+            try:
+                gateway = gateway_for(SANDBOX_URL)
+            except GatewayError as exc:
+                raise EditError(f"Sandbox not reachable: {exc}") from exc
+            return prove_faults(root, types, str((body or {}).get("typeId") or ""), gateway, SIM_DIR)
 
         # Graph routes. Most answer with the graph and its findings.
 

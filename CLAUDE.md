@@ -8,7 +8,7 @@ UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data cen
 
 - Studio: http://127.0.0.1:8420. Python 3.12, standard library only. Server `dcstudio/server.py`. UI: `dcstudio/static/index.html` for markup, `static/css/` for styles, `static/js/` with one script per feature. Plain script tags, no build step.
 - Sandbox: Ignition 8.3.6 in trial mode at http://127.0.0.1:18088. Its API token is `sandbox/secrets/gateway-api-token`.
-- Modbus simulator `sim-modbus`, read-only, serving DEMONSTRATION values. Only the sandbox can reach it.
+- Simulators `sim-modbus` (Modbus TCP, several unit IDs, faults on request), `sim-bacnet` (BACnet/IP device 4194) and `sim-opcua` (a third-party OPC UA server). All read-only, serving DEMONSTRATION values from `work/sim/`. Only the sandbox can reach them.
 - Start all of it with `.\start.ps1`. The setup is the root `compose.yaml`, which includes `sandbox/docker-compose.yml`.
 
 ## How the code fits
@@ -36,11 +36,13 @@ UDT Studio: a local web editor for Ignition 8.3.6 UDTs (data types) for data cen
 - Use String parameters for limits. A Float4 parameter comes back as Integer.
 - An expired trial stops device reads and scripts. `POST /data/api/v1/trial` restarts it. Restarting the container does not.
 - The API has no tag-read route. The simulator proof reads values back through a memory tag that a tag event script writes.
+- The BACnet driver's item paths are `AnalogValue<n>.Present_Value`, `BinaryValue<n>.Present_Value` and `Device<id>.Model_Name` (found by browsing the driver). It does not show characterstring-value objects. It caches the object list until `Database_Revision` changes.
+- An OPC UA connection made through the API needs the `security` section even with security None, and its endpoint URL must match the server's exactly.
 
 ## Check your work
 
 ```powershell
-python -m unittest discover -s tests   # 218 tests, no gateway needed
+python -m unittest discover -s tests   # 234 tests, no gateway needed
 ```
 
 A passing unit test is not a gateway test. If you did not run something against the sandbox, say so.
@@ -48,6 +50,7 @@ A passing unit test is not a gateway test. If you did not run something against 
 ## Current state
 
 - Ready for test: on 2026-12-07 the current library (member tooltips, readable equipment names) imported into the sandbox with 0 differences across 74 UDTs, all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and 19 of 19 faceplate views read back unchanged.
+- On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua` with `OPCServer` switched per instance, the 18 Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery) (see docs/DEVELOPER.md).
 - The studio refuses any request whose Host header is not 127.0.0.1, localhost or [::1] (DNS-rebinding guard).
-- Not built: symbol library, topology editor, SNMP and BACnet simulators (the sandbox has a BACnet driver and no SNMP driver), live Central, and deploy or rollback to a real gateway.
+- Not built: symbol library, topology editor, an SNMP simulator (the sandbox has no SNMP driver), live Central, and deploy or rollback to a real gateway.
 - GitHub: the remote is `jhowes99/UDT`, branch `main`. The studio never pushes. A person runs `git push`. The login needs the `workflow` permission because the test file lives in `.github/workflows/`.

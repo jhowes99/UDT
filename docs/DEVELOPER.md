@@ -40,7 +40,7 @@ flowchart TB
     end
     subgraph sandbox [Docker project dcstudio-sandbox]
         ign[("Ignition 8.3.6<br/>gateway:8088 → 127.0.0.1:18088")]
-        sim["sim-modbus:502<br/>read-only, DEMONSTRATION"]
+        sim["sim-modbus:502 · sim-bacnet:47808/udp<br/>sim-opcua:4840<br/>read-only, DEMONSTRATION"]
     end
     files[("repository folder<br/>library/ · work/ · sandbox/secrets/")]
 
@@ -53,10 +53,10 @@ flowchart TB
     provers --> gw
     server -- "pull, drift, providers" --> gw
     gw -- "Gateway REST API<br/>X-Ignition-API-Token" --> ign
-    ign -- "Modbus TCP" --> sim
+    ign -- "Modbus TCP · BACnet/IP · OPC UA" --> sim
     ws <--> files
     repo <--> files
-    provers -- "work/sim/modbus-registers.json" --> files
+    provers -- "work/sim/*.json" --> files
     sim -. reads .-> files
 ```
 
@@ -212,6 +212,30 @@ sequenceDiagram
 
 Why the Report tag: the Gateway API has no tag-read endpoint, but a tag export includes memory tags' values. A gateway tag event script (which runs with no project) gathers qualities and values into one memory tag the studio can read.
 
+The same flow serves three simulators. `sim.protocol()` picks one from the UDT's address parameters: `Addr_` is Modbus, `Obj_` is BACnet.
+
+| Simulator | Plan | File it serves from | Gateway resources the studio creates | Notes |
+|---|---|---|---|---|
+| `sim-modbus` | `plan()`: one register per `Addr_` point (`HRF`, `HRD`, `HRI`, `HR`, `HRS`, `C`) | `work/sim/modbus-registers.json` | Device `StudioVerifySim` (ModbusTcp) | A `units` entry gives one unit id its own tables. `plan(unit=2, variant=1)` makes `2.`-prefixed addresses with other values. |
+| `sim-bacnet` | `plan_bacnet()`: an analog-value object per number, a binary-value object per boolean, item paths `AnalogValue<n>.Present_Value` | `work/sim/bacnet-objects.json` | Local device `StudioVerifyLocal`, device `StudioVerifyBacnet` (BACnet/IP, device 4194, COV off) | `Info/*` text members read the device object's `Vendor_Name`, `Model_Name`, `Firmware_Revision`, `Serial_Number`. The studio restarts its own device before each proof, and the simulator changes `Database_Revision` whenever its objects change, so the driver rereads the object list. |
+| `sim-opcua` | `plan_opcua()`: the Modbus or BACnet plan, with each item path served as a node `ns=1;s=[OpcUaDevice]<address>` | `work/sim/opcua-nodes.json` | OPC connection `StudioVerifyOpcUa` (no security, anonymous) | The test instance sets `OPCServer` to that connection, so the proof covers the `{OPCServer}` binding as well. The connection copies the security section of the gateway's own loopback connection unopened (its keystore password is a sealed secret). |
+
+`POST /api/v1/sim/prove` takes `{"typeId": ..., "via": "opcua"}` for the OPC UA run.
+
+### Modbus fault checks
+
+`POST /api/v1/sim/faults/check` → `sim.prove_faults`. It imports two instances of a `_Modbus` UDT, `Device` on the default unit and `Device2` on unit 2, then writes `work/sim/modbus-faults.json` (format `dcstudio-sim-modbus-faults/1`) for each scenario in `sim.SCENARIOS`:
+
+| Scenario | Unit 0 must | Unit 2 must |
+|---|---|---|
+| Normal | read Good | read Good |
+| Unit 2 answers with exception 04 | stay Good | go Bad, `CommOK` false |
+| Unit 2 stops answering | not judged | go Bad, `CommOK` false |
+| Every answer is 5 s late (the driver waits 2 s) | go Bad, `CommOK` false | go Bad, `CommOK` false |
+| Connection dropped | go Bad, `CommOK` false | go Bad, `CommOK` false |
+
+After each fault the simulator goes back to normal and every member must read Good again before the next one starts, so each fault is judged from a clean start. The file is always set back to normal at the end, pass or fail. `POST /api/v1/sim/faults` with `{"mode": ..., "units": {"2": ...}}` leaves a fault on for a person to look at; `GET /api/v1/sim/faults` shows the current one. The simulator re-reads the file on change and keeps the previous state if the file is bad.
+
 ### Faceplates
 
 `POST /api/v1/faceplates` → `perspective.build`. For every class (`perspective.classes`: not a protocol variant, has atomic members) it makes a view with one `tagPath` input parameter. Each member is read with an indirect tag binding `{path}/<member>` where `path` references `{view.params.tagPath}`. Booleans become indicators, numbers get a format transform and the member's `engUnit`, strings go in Info. `perspective.writes` refuses any non-label component, event, or bidirectional binding.
@@ -299,7 +323,9 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | POST | `/api/v1/addresses/record`, `/api/v1/addresses/verify` | Address provenance and sign-off |
 | POST | `/api/v1/build` | Verify & build |
 | GET | `/api/v1/build/file?build=&name=` | A file from a build folder |
-| POST | `/api/v1/sim/prove` | Simulator proof for `typeId` |
+| POST | `/api/v1/sim/prove` | Simulator proof for `typeId`; `via: "opcua"` serves it from the OPC UA simulator |
+| POST | `/api/v1/sim/faults/check` | Modbus fault checks for `typeId` |
+| GET, POST | `/api/v1/sim/faults` | Read, or set, the Modbus simulator's faults |
 | POST | `/api/v1/faceplates` | Faceplate zip (base64 in `data`) and sandbox proof |
 | GET | `/api/v1/instances/template?id=` | CSV template |
 | POST | `/api/v1/instances` | Instances from a device list |
@@ -319,6 +345,9 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | `dcstudio-udt-build/1` | `work/builds/*/verification.json` | `build.py` |
 | `dcstudio-extraction/1` | OCR result | `extract.py` |
 | `dcstudio-sim-modbus/1` | `work/sim/modbus-registers.json` | `sim.py` |
+| `dcstudio-sim-modbus-faults/1` | `work/sim/modbus-faults.json` | `sim.py`, or a person through the studio |
+| `dcstudio-sim-bacnet/1` | `work/sim/bacnet-objects.json` | `sim.py` |
+| `dcstudio-sim-opcua/1` | `work/sim/opcua-nodes.json` | `sim.py` |
 | `dcstudio-perspective/1` | Stamp in each generated view's `custom.dcstudio` | `perspective.py` |
 | `dcstudio-package/1`, `dcstudio-cache/1`, `dcstudio-sandbox-verification/1` | CLI packages, cache, package verification | CLI modules |
 
@@ -335,11 +364,15 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | Tag `valueChanged` scripts run with no project; a tag export includes memory tags' values; there is no tag-read endpoint. | The simulator's Report tag |
 | Creating a Modbus device needs every settings section from the schema defaults, or it fails with HTTP 500. | `sim._defaults` |
 | Modbus `HRF<n>` is a Float4 over 2 registers, high word first, 1-based. | `sim.plan` |
+| The BACnet/IP driver browses a device as `[Device]AnalogValue1.Present_Value`, `[Device]BinaryValue1.Present_Value` and `[Device]Device4194.Model_Name`. It does not show characterstring-value objects (`Bad_NodeIdUnknown`). A binary value reads as a number, 0 or 1. | `sim.plan_bacnet`, `sim.DEVICE_TEXT` |
+| The BACnet driver needs a local device first, and that needs a broadcast address. It caches a device's object list until `Database_Revision` changes. With COV on, objects that were replaced read Good with no value. | `sim.ensure_bacnet_device` (COV off), the simulator's `Database_Revision` |
+| An OPC UA connection made through the API needs the `security` section even with security None, and the endpoint URL must match what the server advertises exactly (a trailing slash counts). | `sim.ensure_opcua_connection` |
+| With Modbus TCP and one concurrent request, a unit that never answers does not turn another unit on the same connection Bad. | The fault checks record it; they do not depend on it |
 | Project import: `POST /data/api/v1/projects/import/{name}?overwrite=true` with a zip; views at `com.inductiveautomation.perspective/views/<path>/view.json` + `resource.json`. | `perspective.project_archive` |
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 218 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 234 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -348,10 +381,10 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_addresses.py`, `test_approvals.py`, `test_standards.py` | Provenance, approvals, standards |
 | `test_bulk.py`, `test_sparkplug.py`, `test_diff_repo.py` | Device lists, MQTT, diff, drift, commit |
 | `test_gateway_build.py`, `test_sandbox.py` | Verify & build, sandbox client and comparison (recorded fixture) |
-| `test_sim.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plan and bindings, MIB reader and catalog, faceplates, Docker guardrails |
+| `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good). The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good).
+Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good). The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
 
 ### Extending
 
@@ -363,7 +396,7 @@ Live checks against the sandbox are scripts in `work/` (not committed), for exam
 | A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js` (title, short, why, fix; `test_pages.py` fails without it); add a test. |
 | An edit operation | Add a handler in `Workspace.apply`; snapshot for undo happens in `apply`. |
 | A sandbox call | Add a method on `SandboxGateway`; find the route in the gateway's `/openapi.json`; prove it on the sandbox before relying on it. |
-| A protocol simulator | Follow `sim/modbus`: a profile-gated service with no host port, demonstration-only data, and a `prove` that reads back through the gateway. |
+| A protocol simulator | Follow `sim/bacnet`: a profile-gated service with no host port, demonstration-only data from a `work/sim/*.json` file it re-reads, a plan in `sim.py` whose item paths come from browsing the driver in the sandbox (never from memory), and setup that creates only the studio's own gateway resources. |
 
 ### Running the code without Docker
 

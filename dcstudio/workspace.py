@@ -33,6 +33,7 @@ from dcstudio.ignition import (
     parse_document,
 )
 from dcstudio.match import match_type
+from dcstudio.sim import protocol as sim_protocol
 from dcstudio.validation import Issue, summary as issue_summary, validate_types
 
 
@@ -205,7 +206,7 @@ class Workspace:
             "issues": [issue.as_dict() for issue in issues],
             "match": match,
             "standard": bool(self.standards and type_id in self.standards["types"]),
-            "simulator": _modbus_device(effective),
+            "simulator": sim_protocol(types, type_id),
             "native": export_node(node),
         }
 
@@ -519,13 +520,6 @@ class Workspace:
         if cycles:
             node.props["typeId"] = previous
             raise EditError("That parent would create an inheritance cycle: " + "; ".join(cycles))
-
-
-def _modbus_device(effective: IgnitionNode) -> bool:
-    """True when the simulator can prove this UDT: it reads Modbus addresses through {DeviceName}."""
-    return "DeviceName" in parameter_keys(effective) and any(
-        (member.opc_item_path or "").startswith("ns=1;s=[{DeviceName}]{Addr_") for member in members_of(effective)
-    )
 
 
 def _bind_all(node: IgnitionNode) -> int:
