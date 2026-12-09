@@ -50,6 +50,7 @@ from dcstudio.graph_ocr import DEMO_SOURCE as OCR_DEMO_SOURCE, DEMO_TEXT as OCR_
 from dcstudio.graph_table import FIELDS as EXPORT_FIELDS, LABELS as EXPORT_LABELS, columns as export_columns, guess_mapping as guess_export_mapping, propose as propose_from_export, read_rows as read_export_rows
 from dcstudio.equipment import load_library
 from dcstudio.gateway import IN_CONTAINER, LOOPBACK, GatewayError, SandboxGateway
+from dcstudio.testbench import CHECKS as BENCH_CHECKS, LIBRARY as BENCH_LIBRARY, LIBRARY_CHECKS as BENCH_LIBRARY_CHECKS, NOTE as BENCH_NOTE, ResultStore, Runner, applicable as bench_applicable, rows as bench_rows, services as bench_services
 from dcstudio.workspace import EditError, Workspace
 
 
@@ -80,6 +81,7 @@ PAGES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/graph.html": ("graph.html", "text/html; charset=utf-8"),
+    "/test.html": ("test.html", "text/html; charset=utf-8"),
     "/logo.png": ("logo.png", "image/png"),
 }
 
@@ -155,6 +157,11 @@ GET_ROUTES: dict[str, Route] = {
     "/api/v1/diff": _read("get_diff"),
     "/api/v1/instances/template": _read("get_instance_template"),
     "/api/v1/sim/faults": Route("get_sim_faults", locked=True, errors=(SimError, ValueError)),
+    "/api/v1/testbench": _read("get_testbench"),
+    "/api/v1/testbench/history": _read("get_testbench_history"),
+    "/api/v1/testbench/run": _read("get_testbench_run"),
+    # Not under the workspace lock: it waits on the gateway, and reads nothing of the workspace.
+    "/api/v1/testbench/status": Route("get_testbench_status"),
 }
 
 POST_ROUTES: dict[str, Route] = {
@@ -183,6 +190,8 @@ POST_ROUTES: dict[str, Route] = {
     "/api/v1/sim/prove": Route("post_sim_prove", errors=(EditError, SimError)),
     "/api/v1/sim/faults": Route("post_sim_faults", errors=(SimError, ValueError, TypeError)),
     "/api/v1/sim/faults/check": Route("post_sim_faults_check", errors=(EditError, SimError)),
+    "/api/v1/testbench/run": Route("post_testbench_run", errors=(ValueError,)),
+    "/api/v1/testbench/stop": Route("post_testbench_stop"),
     # Local graphs, stored under work/engineering/graphs.
     "/api/v1/graphs/create": _graph("post_graph_create"),
     "/api/v1/graphs/op": _graph("post_graph_op"),
@@ -286,9 +295,89 @@ def make_handler(
     gateway_for: Callable[[str], SandboxGateway] = sandbox_gateway,
     builds_dir: Path = BUILDS,
     equipment_dir: Path | None = None,
+    sim_dir: Path = SIM_DIR,
+    testbench_dir: Path | None = None,
 ) -> type[BaseHTTPRequestHandler]:
     lock = lock or threading.Lock()
     equipment_dir = equipment_dir or LIBRARY
+
+    def snapshot() -> tuple[Any, dict[str, Any]]:
+        """A copy of the workspace, so a long sandbox check never holds the lock."""
+        with lock:
+            root = copy.deepcopy(workspace.root)
+        return root, index_types(root)
+
+    def sandbox() -> SandboxGateway:
+        try:
+            return gateway_for(SANDBOX_URL)
+        except GatewayError as exc:
+            raise EditError(f"Sandbox not reachable: {exc}") from exc
+
+    def build(type_id: str, use_sandbox: bool = True) -> dict[str, Any]:
+        """Verify & build one UDT, or every UDT when type_id is empty, and write its evidence."""
+        with lock:
+            document = workspace.export_type(type_id) if type_id else workspace.export()
+            label = type_id.split("/")[-1] if type_id else Path(str(workspace.source)).stem
+        stamp = datetime.now().astimezone()
+        folder = builds_dir / f"{stamp:%Y%m%d-%H%M%S}-{label}"
+        gateway = None
+        sandbox_note = None
+        if use_sandbox:
+            try:
+                gateway = gateway_for(SANDBOX_URL)
+            except GatewayError as exc:
+                sandbox_note = str(exc)
+        report = verify_and_build(document, workspace.definitions, folder, stamp.isoformat(timespec="seconds"), gateway, label=label, addresses=workspace.addresses, standards=workspace.standards)
+        if sandbox_note:
+            report["checks"][-1]["summary"] = "Sandbox not checked: " + sandbox_note
+            report["checks"][-1]["status"] = "skipped"
+            report["readyForTest"] = False
+            report["productionReady"] = False
+            report["sandboxPassed"] = None
+        report["build"] = folder.name
+        evidence = write_evidence(report, document, folder, EngineeringStore(builds_dir.parent / "engineering"), source=str(workspace.source), git=git_metadata(ROOT))
+        report["localVerification"] = evidence["state"]
+        report["localVerificationLabel"] = evidence["stateLabel"]
+        report["evidence"] = {"id": evidence["id"], "state": evidence["state"], "stateLabel": evidence["stateLabel"], "publishing": evidence["publishing"]}
+        return report
+
+    def prove(type_id: str, via: str = "") -> dict[str, Any]:
+        root, types = snapshot()
+        return prove_with_simulator(root, types, type_id, sandbox(), sim_dir, via=via)
+
+    def faults(type_id: str) -> dict[str, Any]:
+        root, types = snapshot()
+        return prove_faults(root, types, type_id, sandbox(), sim_dir)
+
+    def faceplates(type_id: str = "", use_sandbox: bool = True) -> dict[str, Any]:
+        types = snapshot()[1]
+        gateway = None
+        if use_sandbox:
+            try:
+                gateway = gateway_for(SANDBOX_URL)
+            except GatewayError:
+                gateway = None
+        report = build_faceplates(types, ROOT / "work" / "faceplates" / datetime.now().strftime("%Y%m%d-%H%M%S"), gateway, type_id)
+        if report["sandbox"].get("previewUrl"):
+            report["sandbox"]["previewUrl"] = report["sandbox"]["previewUrl"].replace(SANDBOX_URL, SANDBOX_PUBLIC_URL)
+        return report
+
+    def context() -> dict[str, Any]:
+        """What a test bench result was checked against."""
+        return {"source": Path(str(workspace.source)).name, "unsaved": bool(workspace.dirty), "commit": git_metadata(ROOT).get("commit", "unknown")[:7]}
+
+    bench_store = ResultStore(testbench_dir or builds_dir.parent / "testbench")
+    bench = Runner(bench_store, {
+        "build": build,
+        "sim": prove,
+        "opcua": lambda type_id: prove(type_id, "opcua"),
+        "faults": faults,
+        "faceplates": lambda target: faceplates(),
+    }, context)
+
+    def bench_idle() -> None:
+        if bench.busy:
+            raise EditError("The test bench is running checks on the sandbox and its simulators. Wait for it, or press Stop on the Test bench page.")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "dcstudio"
@@ -367,6 +456,10 @@ def make_handler(
         def _known_types(self) -> set[str]:
             with lock:
                 return set(workspace.types())
+
+        def _types(self) -> dict[str, Any]:
+            with lock:
+                return index_types(copy.deepcopy(workspace.root))
 
         def _base64(self, body: Any, missing: str) -> bytes:
             """The decoded "data" field of an upload."""
@@ -541,49 +634,76 @@ def make_handler(
 
         def post_faceplates(self, body: Any) -> dict[str, Any]:
             body = as_dict(body)
-            with lock:
-                types = index_types(copy.deepcopy(workspace.root))
-            gateway = None
             if body.get("sandbox", True):
-                try:
-                    gateway = gateway_for(SANDBOX_URL)
-                except GatewayError:
-                    gateway = None
-            report = build_faceplates(types, ROOT / "work" / "faceplates" / datetime.now().strftime("%Y%m%d-%H%M%S"), gateway, text(body, "typeId"))
-            if report["sandbox"].get("previewUrl"):
-                report["sandbox"]["previewUrl"] = report["sandbox"]["previewUrl"].replace(SANDBOX_URL, SANDBOX_PUBLIC_URL)
+                bench_idle()
+            report = faceplates(text(body, "typeId"), bool(body.get("sandbox", True)))
             report["data"] = base64.b64encode(Path(report["zip"]).read_bytes()).decode("ascii")
             return report
 
         def post_sim_prove(self, body: Any) -> dict[str, Any]:
-            with lock:
-                root = copy.deepcopy(workspace.root)
-            types = index_types(root)
-            try:
-                gateway = gateway_for(SANDBOX_URL)
-            except GatewayError as exc:
-                raise EditError(f"Sandbox not reachable: {exc}") from exc
+            bench_idle()
             via = "opcua" if (body or {}).get("via") == "opcua" else ""
-            return prove_with_simulator(root, types, str((body or {}).get("typeId") or ""), gateway, SIM_DIR, via=via)
+            return prove(str((body or {}).get("typeId") or ""), via)
 
         def get_sim_faults(self, query: dict[str, list[str]]) -> dict[str, Any]:
-            return read_faults(SIM_DIR)
+            return read_faults(sim_dir)
 
         def post_sim_faults(self, body: Any) -> dict[str, Any]:
             """Leave the Modbus simulator in a fault on purpose, for example to look at a faceplate. Sandbox only."""
+            bench_idle()
             body = body or {}
             units = {int(unit): str(mode) for unit, mode in (body.get("units") or {}).items()}
-            return write_faults(SIM_DIR, str(body.get("mode") or "normal"), units, int(body.get("exception") or 4), int(body.get("delayMs") or 5000))
+            return write_faults(sim_dir, str(body.get("mode") or "normal"), units, int(body.get("exception") or 4), int(body.get("delayMs") or 5000))
 
         def post_sim_faults_check(self, body: Any) -> dict[str, Any]:
-            with lock:
-                root = copy.deepcopy(workspace.root)
-            types = index_types(root)
+            bench_idle()
+            return faults(str((body or {}).get("typeId") or ""))
+
+        # The test bench page.
+
+        def get_testbench(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            types = workspace.types()
+            return {"checks": BENCH_CHECKS, "libraryChecks": BENCH_LIBRARY_CHECKS, "library": BENCH_LIBRARY,
+                    "source": Path(str(workspace.source)).name, "unsaved": bool(workspace.dirty),
+                    "rows": bench_rows(types), "latest": bench_store.latest(), "runner": bench.status(),
+                    "sandboxUrl": SANDBOX_PUBLIC_URL, "note": BENCH_NOTE}
+
+        def get_testbench_history(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            return {"history": bench_store.history(arg(query, "target"), arg(query, "check"))}
+
+        def get_testbench_run(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            found = bench_store.run(arg(query, "id"))
+            if found is None:
+                raise HttpError(HTTPStatus.NOT_FOUND, "No such test bench result.")
+            return found
+
+        def get_testbench_status(self, query: dict[str, list[str]]) -> dict[str, Any]:
             try:
-                gateway = gateway_for(SANDBOX_URL)
+                gateway, problem = gateway_for(SANDBOX_URL), ""
             except GatewayError as exc:
-                raise EditError(f"Sandbox not reachable: {exc}") from exc
-            return prove_faults(root, types, str((body or {}).get("typeId") or ""), gateway, SIM_DIR)
+                gateway, problem = None, str(exc)
+            return {**bench_services(gateway, problem, sim_dir, bench_store), "runner": bench.status(), "sandboxUrl": SANDBOX_PUBLIC_URL}
+
+        def post_testbench_run(self, body: Any) -> dict[str, Any]:
+            """Queue checks: {"jobs": [{"target": a UDT id, or "" for the whole library, "check": id}]}. Checks that do not apply are left out."""
+            jobs = as_dict(body).get("jobs")
+            if not isinstance(jobs, list) or not jobs:
+                raise ValueError("Send {jobs: [{target, check}]}.")
+            types = self._types()
+            wanted = []
+            for job in jobs:
+                job = as_dict(job)
+                target, check = str(job.get("target") or ""), str(job.get("check") or "")
+                if target != BENCH_LIBRARY and target not in types:
+                    raise ValueError(f"No UDT {target!r} is open in the studio.")
+                if check in bench_applicable(types, target):
+                    wanted.append((target, check))
+            if not wanted:
+                raise ValueError("None of those checks apply to those UDTs.")
+            return bench.submit(wanted)
+
+        def post_testbench_stop(self, body: Any) -> dict[str, Any]:
+            return bench.stop()
 
         # Graph routes. Most answer with the graph and its findings.
 
@@ -746,33 +866,10 @@ def make_handler(
             return {**result, "provider": provider}
 
         def _build(self, body: Any) -> dict[str, Any]:
-            body = body if isinstance(body, dict) else {}
-            type_id = body.get("typeId") or ""
-            with lock:
-                document = workspace.export_type(type_id) if type_id else workspace.export()
-                label = type_id.split("/")[-1] if type_id else Path(str(workspace.source)).stem
-            stamp = datetime.now().astimezone()
-            folder = builds_dir / f"{stamp:%Y%m%d-%H%M%S}-{label}"
-            gateway = None
-            sandbox_note = None
+            body = as_dict(body)
             if body.get("sandbox", True):
-                try:
-                    gateway = gateway_for(SANDBOX_URL)
-                except GatewayError as exc:
-                    sandbox_note = str(exc)
-            report = verify_and_build(document, workspace.definitions, folder, stamp.isoformat(timespec="seconds"), gateway, label=label, addresses=workspace.addresses, standards=workspace.standards)
-            if sandbox_note:
-                report["checks"][-1]["summary"] = "Sandbox not checked: " + sandbox_note
-                report["checks"][-1]["status"] = "skipped"
-                report["readyForTest"] = False
-                report["productionReady"] = False
-                report["sandboxPassed"] = None
-            report["build"] = folder.name
-            evidence = write_evidence(report, document, folder, EngineeringStore(builds_dir.parent / "engineering"), source=str(workspace.source), git=git_metadata(ROOT))
-            report["localVerification"] = evidence["state"]
-            report["localVerificationLabel"] = evidence["stateLabel"]
-            report["evidence"] = {"id": evidence["id"], "state": evidence["state"], "stateLabel": evidence["stateLabel"], "publishing": evidence["publishing"]}
-            return report
+                bench_idle()
+            return build(str(body.get("typeId") or ""), bool(body.get("sandbox", True)))
 
         def _diff(self, against: str, path: str) -> dict[str, Any]:
             source = Path(str(workspace.source)).resolve()

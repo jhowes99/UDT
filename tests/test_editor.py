@@ -179,7 +179,8 @@ class ServerTest(unittest.TestCase):
                 self.assertTrue(path.startswith("/api/v1/"), path)
                 self.assertTrue(callable(getattr(handler, route.handler, None)), f"{path} -> {route.handler}")
                 if method == "get":
-                    self.assertTrue(route.locked and route.handler.startswith("get_"), path)
+                    # The test bench status waits on the gateway and reads no workspace, so it alone runs unlocked.
+                    self.assertTrue((route.locked or path == "/api/v1/testbench/status") and route.handler.startswith("get_"), path)
 
     def test_routes_answer_with_their_status_and_message(self):
         port = self.server.server_address[1]

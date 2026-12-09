@@ -16,7 +16,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). 234 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. 248 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -227,6 +227,19 @@ The result is one of three: **not ready**, **ready for test** (studio checks and
 *The UPS faceplate in the sandbox, reading the Modbus simulator. Every value is demonstration data.*
 
 To use them on a gateway: gateway web page > **Projects > Import**, pick the zip. The project is marked **inheritable**, so your real projects can inherit the faceplates instead of copying them.
+
+### Test bench
+
+Open it from the ☰ menu, **Test bench**, or go to http://127.0.0.1:8420/test.html. It shows the whole picture on one page, so anyone can see what has been proven and run the checks themselves.
+
+- **Along the top:** the studio (which file it checks, and whether it has unsaved edits), the sandbox gateway (state and trial time left), and each simulator. A simulator's health is what the sandbox reports for the studio's own device or connection to it. Each card also shows how many DEMONSTRATION points the simulator is serving, which UDT loaded them, and any Modbus fault that is on.
+- **Totals:** how many UDTs pass each check, how many fail, and how many have not been run.
+- **Whole library:** Verify & build for every UDT at once, and the faceplates.
+- **The grid:** one row per UDT and one column per check: Verify & build, Simulator (Modbus or BACnet), Through OPC UA, and Modbus faults. A check that does not apply shows n/a. Each cell shows its newest result and when it ran. "was Pass" means the run before it passed, and "fixed" means the one before it did not.
+- **Running checks:** use **Run row**, **Run** in a column heading, or **Run every check shown**. Filter the rows first by name, protocol or result. Checks run one at a time on the studio, so you can close the page and come back. **Stop** empties the queue, and the check that is running finishes first. While the test bench is running, the studio's own simulator, fault, Verify & build and faceplate buttons wait for it.
+- **Click a cell** for the detail: every point with its address, expected value, quality and the value read back; every fault scenario; or every build check. The history of that check for that UDT is underneath, oldest to newest. Click an older run to see it.
+
+Every result is kept in `work/testbench/` on this PC and is never committed. A pass says the sandbox behaved with DEMONSTRATION data. It approves nothing and signs off no address.
 
 ### Other tools
 
@@ -540,7 +553,7 @@ UDT/
 ├─ Dockerfile                 the studio image
 ├─ .env.example               settings template (copy to .env)
 ├─ dcstudio/                  the studio's code (Python, standard library only)
-│  └─ static/                 the web pages: index.html, graph.html, css/, js/
+│  └─ static/                 the web pages: index.html, graph.html, test.html, css/, js/
 ├─ library/
 │  ├─ udts/                   the 74 data center UDTs (generated by tools/build_udt_library.py)
 │  ├─ equipment/              equipment definitions and their approvals
@@ -552,7 +565,7 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     234 automated tests
+├─ tests/                     248 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

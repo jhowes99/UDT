@@ -72,6 +72,16 @@ class SandboxGateway:
         self._request("POST", "/data/api/v1/trial", body=b"{}", content_type="application/json")
         return " The sandbox trial had run out and was restarted."
 
+    def trial(self) -> dict[str, Any]:
+        """The license mode and, in trial mode, trialSecondsLeft and expired. Read only."""
+        return json.loads(self._request("GET", "/data/api/v1/trial"))
+
+    def resources(self, resource: str) -> list[dict[str, Any]]:
+        """Every resource of one type, for example com.inductiveautomation.opcua/device, with its healthchecks. Read only."""
+        body = json.loads(self._request("GET", f"/data/api/v1/resources/list/{resource}"))
+        items = body.get("items", []) if isinstance(body, dict) else body
+        return [item for item in items or [] if isinstance(item, dict)]
+
     def export_tags(self, provider: str) -> dict[str, Any]:
         return json.loads(self._request("GET", "/data/api/v1/tags/export", {"provider": provider, "type": "json"}))
 
