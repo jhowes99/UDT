@@ -194,15 +194,17 @@ sequenceDiagram
     participant S as server.py
     participant Sim as sim.py
     participant G as Sandbox gateway
-    participant M as sim-modbus
-    S->>Sim: prove(root copy, typeId)
-    Sim->>Sim: plan(): one DEMONSTRATION register per Addr_ point
-    Sim->>Sim: write work/sim/modbus-registers.json
-    M->>M: reloads registers (mtime)
+    participant M as sim-modbus, sim-bacnet or sim-opcua
+    S->>Sim: prove(root copy, typeId, via)
+    Sim->>Sim: protocol(): Addr_ is Modbus, Obj_ is BACnet; via="opcua" picks OPC UA
+    Sim->>Sim: plan(), plan_bacnet() or plan_opcua(): one DEMONSTRATION point per address parameter
+    Sim->>Sim: write_sim_file(): work/sim/<simulator>.json
+    M->>M: rereads the file when it changes
     Sim->>G: renew_trial() if expired
-    Sim->>G: ensure device StudioVerifySim (ModbusTcp → sim-modbus:502)
+    Sim->>G: ensure the studio's own device or connection (created once)
+    Note over Sim,G: BACnet only: restart StudioVerifyBacnet so the driver rereads the object list
     Sim->>G: import prefixed UDTs + instance + Report memory tag + Clock expression tag
-    G->>M: Modbus reads
+    G->>M: Modbus TCP, BACnet/IP or OPC UA reads
     G->>G: Clock valueChanged script writes {path: [quality, value]} into Report
     loop until all points or timeout
         Sim->>G: export tags, read Report value
@@ -270,7 +272,7 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `static/js/common.js` | Helpers both pages use: `$`, `el`, `log`, `call` |
 | `static/js/studio.js` | Editor core: shared state, `load`, `render`, the tree, members, parameters, validation and equipment match panels |
 | `static/js/help-text.js` | Plain-English issue help (`ISSUE_HELP`), Ignition doc links, resources |
-| `static/js/<feature>.js` | One file per feature: `import`, `build`, `addresses` (with the simulator proof), `changes`, `sparkplug`, `approvals`, `bulk`, `new-child`, `palette` (with keyboard shortcuts), `evidence`, `menu` |
+| `static/js/<feature>.js` | One file per feature: `import`, `build`, `addresses` (with the simulator proof, the OPC UA run and the Modbus fault checks), `changes`, `sparkplug`, `approvals`, `bulk`, `new-child`, `palette` (with keyboard shortcuts), `evidence`, `menu` |
 | `static/graph.html`, `static/js/graph.js` | The Graph page |
 | `validation.py` | Issues and severities (`info`, `warning`, `error`, `blocking`); Ignition 8.3 rule checks including `parameter-not-bound` |
 | `standards.py` | Alarm and history standards: load, check, apply |
@@ -285,14 +287,16 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `bulk.py` | Instances from CSV/Excel, sandbox check |
 | `build.py` | Verify & build |
 | `gateway.py` | `SandboxGateway` (tags, providers, trial, projects); package verification and export comparison |
-| `sim.py` | Simulator plan and proof |
+| `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating the studio's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
 | `diff.py`, `drift.py`, `repo.py` | Semantic diff, gateway drift, git commit |
 | `faceplate.py` | Faceplate contracts and data previews (CLI) |
 | `sites.py`, `instances.py`, `simulate.py`, `package.py`, `plan.py`, `central.py`, `cache.py` | The CLI slice: site files and precedence, instance JSON, deterministic scenarios, checksum packages, read-only deployment plans, Central mock and cache |
 | `cli.py` | `python -m dcstudio.cli`: `types`, `match`, `export`, `validate`, `site`, `instances`, `simulate`, `faceplate`, `package`, `central`, `cache`, `plan`, `sandbox verify`, `extract` |
 | `tools/build_udt_library.py` | Generates `library/udts/*.json` (74 UDTs). CI checks the output is unchanged. |
-| `sim/modbus/server.py` | asyncio Modbus TCP server, FC 1-4 only, exception 01 for writes, refuses a register file without `demonstration: true` |
+| `sim/modbus/server.py` | asyncio Modbus TCP server, standard library only. FC 1-4 only, exception 01 for writes, tables per unit id, faults from `modbus-faults.json`. Ignores a file without `demonstration: true` and keeps serving the previous one. |
+| `sim/bacnet/server.py` | BACnet/IP device 4194 on `bacpypes3` (pinned): analog-value and binary-value objects plus device properties, writes refused, `Database_Revision` changes on every reload |
+| `sim/opcua/server.py` | OPC UA server on `asyncua` (pinned): read-only variables with string node ids in namespace 1, no security, anonymous |
 | `ocr/extract.py` | stdin document → JSON pages (pdftotext, else Tesseract) |
 
 ---
@@ -384,7 +388,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed), for example a full simulator proof of all 18 `_Modbus` UDTs (296 of 296 points Good). The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
+Live checks against the sandbox are scripts in `work/` (not committed): they call `sim.prove` or `sim.prove_faults` for every UDT that `sim.protocol` accepts, inside the studio container. The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
 
 ### Extending
 
