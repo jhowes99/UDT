@@ -1,6 +1,6 @@
 # Briefing for AI agents
 
-Read this first. It is the short version. The rules are in [AGENTS.md](AGENTS.md), how to use the app is in [README.md](README.md), and how the code works is in [docs/DEVELOPER.md](docs/DEVELOPER.md). A developer taking over starts with [docs/HANDOFF.md](docs/HANDOFF.md) (owners, contribution flow, how-tos, releasing). Also: [docs/SECURITY.md](docs/SECURITY.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md), [CHANGELOG.md](CHANGELOG.md), decisions in [docs/adr/](docs/adr/), and the Forge plan in [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) with its [tracker](docs/IMPLEMENTATION_TRACKER.md).
+Read this first. It is the short version. The rules are in [AGENTS.md](AGENTS.md), how to use the app is in [README.md](README.md), and how the code works is in [docs/DEVELOPER.md](docs/DEVELOPER.md). A developer taking over starts with [docs/HANDOFF.md](docs/HANDOFF.md) (owners, contribution flow, how-tos, releasing). Also: [docs/SECURITY.md](docs/SECURITY.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md), [CHANGELOG.md](CHANGELOG.md), decisions in [docs/adr/](docs/adr/), and the Forge plan in [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) with its [tracker](docs/IMPLEMENTATION_TRACKER.md). Leadership materials (the "One and Done" overview and the operating model) are in [docs/reference/](docs/reference/README.md); they are not the record of what is built.
 
 ## What this is
 

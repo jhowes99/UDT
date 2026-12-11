@@ -75,6 +75,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 - [Getting Central data in](docs/CENTRAL.md)
 - [Forge and ClickUp (proposal)](docs/CLICKUP.md)
 - [Taking over or adding to Forge](docs/HANDOFF.md), with [security boundaries](docs/SECURITY.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and the [changelog](CHANGELOG.md)
+- [Leadership materials](docs/reference/README.md): the "One and Done" overview and the operating model diagram
 9. [Safety rules built into Forge](#9-safety-rules-built-into-forge)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Where everything lives](#11-where-everything-lives)
@@ -657,6 +658,7 @@ UDT/
 ├─ tools/                     the library generator, the sandbox API key tool, the sandbox proof run
 ├─ tests/                     automated tests (no gateway needed)
 ├─ docs/
+│  ├─ reference/              leadership materials kept as written: the One and Done overview and the operating model
 │  ├─ HANDOFF.md              for a developer taking over: owners, contribution flow, how-tos, releasing
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ SECURITY.md             security boundaries in one place
