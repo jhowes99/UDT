@@ -1,6 +1,6 @@
 # ADR 0006: ClickUp: post through the connector first, Forge's own client later
 
-Status: Proposed, 11 December 2026.
+Status: Proposed, 11 December 2026. On hold: no ClickUp API key, client code or connector posting until the go-ahead is given.
 
 ## Problem
 

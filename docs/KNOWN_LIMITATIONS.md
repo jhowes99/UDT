@@ -26,7 +26,7 @@ No equipment definition is approved and no address is signed off. Every address 
 - **Not built:**
   - Work packages, requirement completeness, acceptance-criteria traceability, the Exception Center.
   - Complete & Deliver, delivery receipts and retry.
-  - ClickUp (design only: [CLICKUP.md](CLICKUP.md)), GitHub PR creation.
+  - ClickUp (design only, on hold until approved: [CLICKUP.md](CLICKUP.md)), GitHub PR creation.
   - The symbol library and topology editor.
   - Metrics.
 - **Partly built:**

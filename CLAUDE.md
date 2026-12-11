@@ -54,7 +54,7 @@ From docs/PRODUCT_VISION.md, section 58. Every change should keep to them.
 10. Reduce friction: a feature must improve quality, cut effort, or remove needless communication.
 11. One cohesive application, not disconnected tools that need the same data typed again.
 12. Keep the product identity: Forge is the workbench; capabilities change without another rename.
-13. Where ClickUp is available, work starts with the user story and ends with a complete deliverable on that story.
+13. Where ClickUp is available (on hold: no ClickUp API key, code or posting until the go-ahead is given; see docs/CLICKUP.md), work starts with the user story and ends with a complete deliverable on that story.
 14. Delivery is part of finishing: developers never rebuild evidence by hand afterwards.
 15. Local work keeps working when an external integration fails.
 16. Never confuse publication with approval: a ZIP, a GitHub push or a ClickUp delivery is not QA acceptance or production authorization.

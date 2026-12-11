@@ -11,7 +11,7 @@ Kept as written, for reference. These were made for leadership, outside the repo
 
 ## Where these differ from the repository's record (11 December 2026)
 
-- **ClickUp integration** is a proposal ([CLICKUP.md](../CLICKUP.md), ADR 0006). Nothing is built yet.
+- **ClickUp integration** is a proposal ([CLICKUP.md](../CLICKUP.md), ADR 0006). Nothing is built yet, and it is on hold: no API key or integration work until the go-ahead.
 - **Read-only Central Dev/QA comparison** has settings and code, but no API key exists yet, so Forge has never read from Dev or QA.
 - **The repository** is described as private. On 11 December 2026 `jhowes99/UDT` was public on GitHub.
 - **Clean In** names Jon and Austin in the diagram, and Jon, Drew and Austin in the Word file.

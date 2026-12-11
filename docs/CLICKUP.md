@@ -2,6 +2,8 @@
 
 **Status: proposal, 11 December 2026. Nothing here is built.** Forge does not call ClickUp today, and no ClickUp field, list or task has been created or changed for it.
 
+**On hold until approved.** No ClickUp API key, client code or connector posting until the go-ahead is given. This is a design to discuss, not work in progress.
+
 This page says how Forge should work with ClickUp so that a product owner (PO) can follow UDT work, and share the right part of it with a customer, without opening Forge. It builds on [PRODUCT_VISION.md](PRODUCT_VISION.md) (sections 10, 31 to 38 and principles 13 to 16) and the ClickUp assessment in [FORGE_ASSESSMENT.md](FORGE_ASSESSMENT.md), section 16.
 
 ## 1. What the PO gets
