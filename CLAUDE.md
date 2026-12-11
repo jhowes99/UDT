@@ -81,6 +81,7 @@ A passing unit test is not a gateway test. If you did not run something against 
 
 - Ready for test: on 2026-12-07 the current library (member tooltips, readable equipment names) imported into the sandbox with 0 differences across 74 UDTs, all 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and 19 of 19 faceplate views read back unchanged.
 - On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua` with `OPCServer` switched per instance, the 18 Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery) (see docs/DEVELOPER.md).
+- On 2026-12-11 the whole Test bench ran on the sandbox (`tools/sandbox_proof.py`) and passed 151 of 151 checks: 76 build, 1 faceplates, 28 sim, 28 opcua, 18 faults.
 - Forge refuses any request whose Host header is not 127.0.0.1, localhost or [::1] (DNS-rebinding guard).
 - Dev and QA gateways: settings exist (`GET /api/v1/gateways`), off until each has a token. No key exists yet, so nothing has read from them. Verify & build, simulator proofs and the Test bench still use only the sandbox.
 - Not built: symbol library, topology editor, an SNMP simulator (the sandbox has no SNMP driver), live Central, and deploy or rollback to a real gateway.

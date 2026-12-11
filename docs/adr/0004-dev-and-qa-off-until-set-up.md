@@ -4,7 +4,7 @@ Status: Accepted, 10 December 2026.
 
 ## Problem
 
-The team wants to pull from Dev and compare with QA, but they are shared gateways with other people's work on them, and their addresses must not be published.
+Dev and QA hold the most up-to-date UDTs from all of the team's projects. The team wants to pull from them read only and compare with them, but they are shared gateways with other people's work on them, and their addresses must not be published.
 
 ## Alternatives
 
@@ -22,7 +22,7 @@ It gives the team the comparison it asked for without letting a typo, DNS or a c
 
 ## Consequences
 
-Verify & build, simulator proofs and the Test bench still run only on the sandbox. Forge never restarts, resets the trial on, changes security on, or empties a provider on Dev or QA.
+Forge only reads from Dev and QA; it never imports, writes or deletes there. Verify & build, simulator proofs and the Test bench still run only on the sandbox. Forge never restarts, resets the trial on, changes security on, or empties a provider on Dev or QA.
 
 ## Dependencies
 

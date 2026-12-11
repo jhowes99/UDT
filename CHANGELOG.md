@@ -13,7 +13,8 @@ What changed in Forge (formerly UDT Studio), newest first, in words a user notic
   - `python -m dcstudio.cli status` writes `work/status/latest.md`: commits, Test bench results, latest evidence, and what is on the sandbox, Dev and QA (read only, summaries only).
   - The `forge-status` skill tells Claude Code to start there.
   - `.claude/settings.json` keeps Claude Code out of `.env` and `sandbox/secrets/`.
-- **Sandbox proof:** `tools/sandbox_proof.py` runs every Test bench check on the whole library and prints the totals. It replaces the one-off scripts that were never committed.
+- **Sandbox proof:** `tools/sandbox_proof.py` runs every Test bench check on the whole library and prints the totals. It replaces the one-off scripts that were never committed. On 11 December 2026 it passed all 151 checks on the sandbox (76 build, 1 faceplates, 28 sim, 28 opcua, 18 faults), on demonstration data only.
+- **Dev and QA are read-only sources:** they hold the latest UDTs from all projects; Forge only pulls from them.
 
 ## 0.2.0 — 11 December 2026
 
