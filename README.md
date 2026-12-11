@@ -16,7 +16,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. 248 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. 255 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -227,6 +227,17 @@ The result is one of three: **not ready**, **ready for test** (studio checks and
 *The UPS faceplate in the sandbox, reading the Modbus simulator. Every value is demonstration data.*
 
 To use them on a gateway: gateway web page > **Projects > Import**, pick the zip. The project is marked **inheritable**, so your real projects can inherit the faceplates instead of copying them.
+
+### Learn: lessons and guided tours
+
+New to UDTs? Open the ☰ menu, **Learn**, or go to http://127.0.0.1:8420/learn.html. It is written for engineers who have not built Ignition UDTs before, and for handing knowledge on.
+
+- **15 short lessons in four parts:** UDT basics, parameters and addressing, alarms, history and standards, and proving it works. Each takes about 3 to 6 minutes.
+- **Every lesson shows the idea on the real library.** For example, the UPS family tree, UPS_Modbus's parameters, the binding JSON of one member, and what the standard would add to UPS (worked out on a copy, so nothing changes). The proving lessons show the newest test bench result for UPS_Modbus and can run that check on the sandbox.
+- **Watch out** boxes list the common mistakes, including the Ignition behaviours already proven in the sandbox.
+- **Check yourself:** one or two questions per lesson, with the reason for the right answer. Answering them all marks the lesson done. Progress is kept in your browser only.
+- **Guided tours** dim the screen and outline one part of it at a time, with a short explanation: the studio screen (14 steps), parameters and addresses (5 steps), and the test bench (6 steps). Use Next, Back, the arrow keys, or Esc. A lesson's **Try it yourself** button starts the right tour at the right step.
+- A **glossary** of the words used.
 
 ### Test bench
 
@@ -553,7 +564,7 @@ UDT/
 ├─ Dockerfile                 the studio image
 ├─ .env.example               settings template (copy to .env)
 ├─ dcstudio/                  the studio's code (Python, standard library only)
-│  └─ static/                 the web pages: index.html, graph.html, test.html, css/, js/
+│  └─ static/                 the web pages: index.html, graph.html, test.html, learn.html, css/, js/
 ├─ library/
 │  ├─ udts/                   the 74 data center UDTs (generated by tools/build_udt_library.py)
 │  ├─ equipment/              equipment definitions and their approvals
@@ -565,7 +576,7 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     248 automated tests
+├─ tests/                     255 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

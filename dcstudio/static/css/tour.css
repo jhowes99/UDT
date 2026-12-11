@@ -1,0 +1,12 @@
+/* Guided tours (js/tour.js): a dimmed page with one element outlined, and a card that explains it. */
+.tourSpot { position: fixed; z-index: 1000; border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 3px var(--brand), 0 0 0 9999px rgba(15, 23, 42, .5); transition: top .2s, left .2s, width .2s, height .2s; }
+.tourCard { position: fixed; z-index: 1001; width: min(360px, calc(100vw - 16px)); background: #fff; color: var(--text); border: 1px solid var(--line); border-top: 4px solid var(--brand); border-radius: 8px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(16, 24, 40, .25); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+.tourCount { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tourTitle { font-size: 15px; font-weight: 600; margin: 2px 0 6px; }
+.tourText { margin-bottom: 10px; }
+.tourButtons { display: flex; gap: 6px; align-items: center; }
+.tourGap { flex: 1; }
+.tourButtons button, .tourButtons a { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: #fbfcfd; border-radius: 4px; cursor: pointer; color: var(--text); text-decoration: none; }
+.tourButtons button.primary { background: var(--accent); border-color: #195d96; color: #fff; }
+.tourButtons button:disabled { opacity: .45; cursor: default; }
+.tourButtons .tourExit { border-color: transparent; background: none; color: var(--muted); padding-left: 0; }

@@ -224,6 +224,18 @@ The same flow serves three simulators. `sim.protocol()` picks one from the UDT's
 
 `POST /api/v1/sim/prove` takes `{"typeId": ..., "via": "opcua"}` for the OPC UA run.
 
+### The Learn page and guided tours
+
+`static/learn.html` and `static/js/learn.js` show one lesson at a time. The content is data in `static/js/lessons.js`: `MODULES`, `LESSONS`, `GLOSSARY` and `TOURS`, each strict JSON so `tests/test_pages.py` can load it.
+
+- A lesson has `body`, `learn`, `watch`, `try` and `quiz`. In text, `` `code` `` and `**bold**` are the only markup.
+- Its `live` names a panel in `LIVE` in `learn.js`, which reads the real library through the existing routes (`/api/v1/udts/detail`, `/api/v1/workspace`). `bench:<check>` shows the newest test bench result for UPS_Modbus instead, with a button that queues that check.
+- `GET /api/v1/learn/standard?id=` → `learn.standard_preview` applies the standard to a copy of the workspace and returns the alarms, history and parameters it would add. The workspace is not changed.
+- A tour is `{id, title, page, steps}`. Each step outlines the element whose id is `target`, after running `do`: `select:<type id>`, `pane:<name>`, `foot:<name>`, `open:<id>`, `close:<id>`, or `cell:<type id>|<check>`, separated by `;`. `js/tour.js` is loaded on the studio, the test bench and the Learn page. `?tour=<id>&step=<step id>` starts a tour, from another page too.
+- The tests check that every lesson is complete, every quiz answer exists, every `live` panel exists, every lesson's tour and step exist, and every tour step's target is an element on its page.
+
+A lesson may call a fact proven only if it is in CLAUDE.md's list of behaviours proven in the sandbox.
+
 ### The test bench
 
 `static/test.html` and `static/js/testbench.js` show every UDT against every check. `testbench.py` does the work:
@@ -287,6 +299,9 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `static/js/<feature>.js` | One file per feature: `import`, `build`, `addresses` (with the simulator proof, the OPC UA run and the Modbus fault checks), `changes`, `sparkplug`, `approvals`, `bulk`, `new-child`, `palette` (with keyboard shortcuts), `evidence`, `menu` |
 | `static/graph.html`, `static/js/graph.js` | The Graph page |
 | `static/test.html`, `static/js/testbench.js`, `static/css/testbench.css` | The Test bench page |
+| `static/learn.html`, `static/js/learn.js`, `static/css/learn.css` | The Learn page |
+| `static/js/lessons.js` | Lessons, glossary and guided tours, as strict JSON |
+| `static/js/tour.js`, `static/css/tour.css` | Guided tours on the studio and test bench pages |
 | `validation.py` | Issues and severities (`info`, `warning`, `error`, `blocking`); Ignition 8.3 rule checks including `parameter-not-bound` |
 | `standards.py` | Alarm and history standards: load, check, apply |
 | `equipment.py` | Equipment contracts (the studio's model, `schemas/equipment-1.0.json`) |
@@ -302,6 +317,7 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `gateway.py` | `SandboxGateway` (tags, providers, trial, projects, resource health); package verification and export comparison |
 | `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating the studio's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
+| `learn.py` | Live examples for the Learn page: what a standard would add to a UDT, worked out on a copy |
 | `testbench.py` | The Test bench: which checks apply to a UDT, the background runner, the result store, and the status of the sandbox and simulators |
 | `diff.py`, `drift.py`, `repo.py` | Semantic diff, gateway drift, git commit |
 | `faceplate.py` | Faceplate contracts and data previews (CLI) |
@@ -344,6 +360,7 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | POST | `/api/v1/sim/prove` | Simulator proof for `typeId`; `via: "opcua"` serves it from the OPC UA simulator |
 | POST | `/api/v1/sim/faults/check` | Modbus fault checks for `typeId` |
 | GET, POST | `/api/v1/sim/faults` | Read, or set, the Modbus simulator's faults |
+| GET | `/api/v1/learn/standard?id=` | What the standard would add to one UDT, worked out on a copy |
 | GET | `/api/v1/testbench` | Every UDT row, the checks, the newest result of each, and the runner |
 | GET | `/api/v1/testbench/status` | The sandbox, its trial, and each simulator's health and served file. Not under the workspace lock. |
 | GET | `/api/v1/testbench/history?target=&check=` | Results of one check on one UDT, newest first |
@@ -397,16 +414,17 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 248 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 255 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
 | `test_udt.py`, `test_editor.py`, `test_library_import.py` | Model, edits, import, OCR parsing, server routes |
-| `test_pages.py` | The web pages without a browser: every element id a script looks up exists, every script and style sheet is loaded, ids are unique, tabs have panes, and every issue code has help |
+| `test_pages.py` | The web pages without a browser: every element id a script looks up exists, every script and style sheet is loaded, ids are unique, tabs have panes, every issue code has help, and every lesson and tour step is complete and points at something that exists |
 | `test_addresses.py`, `test_approvals.py`, `test_standards.py` | Provenance, approvals, standards |
 | `test_bulk.py`, `test_sparkplug.py`, `test_diff_repo.py` | Device lists, MQTT, diff, drift, commit |
 | `test_gateway_build.py`, `test_sandbox.py` | Verify & build, sandbox client and comparison (recorded fixture) |
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
+| `test_learn.py` | The standard preview and its route |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 

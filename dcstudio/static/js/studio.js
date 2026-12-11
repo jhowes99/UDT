@@ -83,6 +83,8 @@ async function fixReadOnly(paths) {
 async function load() {
   summary = await call("GET", "/api/v1/workspace");
   if (summary.sandboxUrl) $("pullUrl").value = $("chUrl").value = summary.sandboxUrl;
+  const asked = new URLSearchParams(location.search).get("udt");  // /?udt=<type id>, used by the Learn page's links
+  if (asked && summary.types.some(t => t.id === asked)) selected = asked;
   if (!selected && summary.types.length) selected = summary.types[0].id;
   await render();
   await renderLibrary();
@@ -419,7 +421,7 @@ for (const tab of document.querySelectorAll("#menu .tab")) {
     $("tab-links").hidden = tab.dataset.tab !== "links";
   };
 }
-if (!localStorage.getItem("dcstudio.seenMenu")) { localStorage.setItem("dcstudio.seenMenu", "1"); $("menu").showModal(); }
+if (!localStorage.getItem("dcstudio.seenMenu") && !location.search.includes("tour=")) { localStorage.setItem("dcstudio.seenMenu", "1"); $("menu").showModal(); }
 $("addMember").onclick = () => edit({
   op: "addMember", typeId: selected, folder: $("newFolder").value, name: $("newName").value,
   dataType: $("newType").value, valueSource: $("newSource").value,

@@ -6,12 +6,13 @@ tests read the files and catch that, and a few other ways the page can
 break quietly when markup moves.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[1] / "dcstudio" / "static"
-PAGES = ("index.html", "graph.html", "test.html")
+PAGES = ("index.html", "graph.html", "test.html", "learn.html")
 
 # Literal lookups: $("id"), getElementById("id"), querySelector("#id ...").
 LOOKUP = re.compile(r"""(?:\$|getElementById)\(\s*["']([^"']+)["']\s*\)""")
@@ -84,6 +85,69 @@ class PageTest(unittest.TestCase):
             raised |= set(re.findall(r'Issue\(\s*[A-Z_]+,\s*"([\w-]+)"', source))
         self.assertGreater(len(raised), 10)
         self.assertEqual(sorted(raised - set(entries)), [], "issue codes with no ISSUE_HELP entry in js/help-text.js")
+
+
+def lesson_data(name: str):
+    """One of the strict-JSON constants in js/lessons.js, for example LESSONS."""
+    text = read("js", "lessons.js")
+    found = re.search(rf"const {name} = (.*?);\n(?:\n|//|const )", text + "\n\n", re.S)
+    assert found, name
+    return json.loads(found.group(1))
+
+
+class LearnTest(unittest.TestCase):
+    """The Learn page's lessons and the guided tours, read from js/lessons.js."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.modules = lesson_data("MODULES")
+        cls.lessons = lesson_data("LESSONS")
+        cls.tours = lesson_data("TOURS")
+        cls.glossary = lesson_data("GLOSSARY")
+
+    def test_every_lesson_is_complete(self):
+        modules = {m["id"] for m in self.modules}
+        ids = [lesson["id"] for lesson in self.lessons]
+        self.assertEqual(len(ids), len(set(ids)), "lesson ids repeat")
+        live = set(re.findall(r'^  (?:async )?"?([\w-]+)"?\(\)', read("js", "learn.js"), re.M))
+        for lesson in self.lessons:
+            with self.subTest(lesson=lesson["id"]):
+                self.assertIn(lesson["module"], modules)
+                for key in ("title", "learn", "body", "try", "watch", "quiz"):
+                    self.assertTrue(lesson[key], key)
+                self.assertTrue(lesson["live"].startswith("bench:") or lesson["live"] in live, f"js/learn.js has no LIVE panel {lesson['live']}")
+                for item in lesson["quiz"]:
+                    self.assertLess(item["answer"], len(item["options"]))
+                    self.assertTrue(item["why"])
+        self.assertTrue(all(any(lesson["module"] == m for lesson in self.lessons) for m in modules), "a module has no lessons")
+
+    def test_lessons_point_at_tours_and_steps_that_exist(self):
+        steps = {t["id"]: {s["id"] for s in t["steps"]} for t in self.tours}
+        for lesson in self.lessons:
+            for item in lesson["try"]:
+                if "tour" in item:
+                    self.assertIn(item["tour"], steps, lesson["id"])
+                    if "step" in item:
+                        self.assertIn(item["step"], steps[item["tour"]], lesson["id"])
+                else:
+                    self.assertTrue(item["href"].startswith("/"), lesson["id"])
+
+    def test_every_tour_step_points_at_an_element_on_its_page(self):
+        pages = {"/": "index.html", "/test.html": "test.html"}
+        for tour in self.tours:
+            ids = set(ELEMENT_ID.findall(read(pages[tour["page"]])))
+            self.assertIn("tour.js", SCRIPT.findall(read(pages[tour["page"]])), f"{pages[tour['page']]} does not load js/tour.js")
+            for step in tour["steps"]:
+                self.assertIn(step["target"], ids, f"tour {tour['id']} step {step['id']}")
+                for action in filter(None, step.get("do", "").split(";")):
+                    verb, _, arg = action.partition(":")
+                    self.assertIn(verb, {"select", "pane", "foot", "open", "close", "cell"}, action)
+                    if verb in ("open", "close", "foot"):
+                        self.assertIn(arg, ids, action)
+
+    def test_glossary_terms_are_unique(self):
+        terms = [term for term, _ in self.glossary]
+        self.assertEqual(len(terms), len(set(terms)))
 
 
 if __name__ == "__main__":

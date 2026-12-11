@@ -6,6 +6,7 @@
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/studio.css">
+<link rel="stylesheet" href="/css/tour.css">
 </head>
 <body>
 <header>
@@ -35,6 +36,7 @@
       <a class="item" href="/test.html"><b>Test bench</b><span>Every UDT against every sandbox check, with live status and history</span></a>
       <a class="item" href="/graph.html"><b>Graph</b><span>Create a local graph, associate UDTs, and check it</span></a>
       <div class="group">Help</div>
+      <a class="item" href="/learn.html"><b>Learn</b><span>Short lessons on UDTs with the real library, and guided tours of these screens</span></a>
       <button id="menuBtn">How it works, and resources</button>
     </div>
   </details>
@@ -96,7 +98,7 @@
       <input id="memberFilter" placeholder="Filter members" spellcheck="false" size="22">
     </div>
     <table id="members-table">
-      <thead><tr>
+      <thead id="membersHead"><tr>
         <th title="The member's name inside the UDT. It becomes part of every instance's tag path, for example UPS_A1/InputVoltage.">Name</th>
         <th title="What kind of value the tag holds. Float4 and Float8 are decimal numbers, Int types are whole numbers, Boolean is on or off, String is text.">Data Type</th>
         <th title="Where the value comes from. opc: read from a device. memory: stored in Ignition. expr: calculated from other tags. reference: copies another tag. derived: another tag with a conversion. db: a SQL query.">Value Source</th>
@@ -383,5 +385,7 @@
 <script src="/js/palette.js"></script>
 <script src="/js/evidence.js"></script>
 <script src="/js/menu.js"></script>
+<script src="/js/lessons.js"></script>
+<script src="/js/tour.js"></script>
 </body>
 </html>

@@ -36,7 +36,8 @@ from dcstudio.drift import drift
 from dcstudio.mib import MibError, parse as parse_mib, suggest as suggest_oids
 from dcstudio.perspective import build as build_faceplates
 from dcstudio.sim import SimError, prove as prove_with_simulator, prove_faults, read_faults, write_faults
-from dcstudio.standards import load_standards
+from dcstudio.learn import standard_preview
+from dcstudio.standards import StandardsError, load_standards
 from dcstudio.ignition import effective_node, index_types, load_document, parse_document
 from dcstudio.repo import RepoError, commit, head_text, library_target
 from dcstudio.match import match_type
@@ -82,6 +83,7 @@ PAGES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/graph.html": ("graph.html", "text/html; charset=utf-8"),
     "/test.html": ("test.html", "text/html; charset=utf-8"),
+    "/learn.html": ("learn.html", "text/html; charset=utf-8"),
     "/logo.png": ("logo.png", "image/png"),
 }
 
@@ -157,6 +159,7 @@ GET_ROUTES: dict[str, Route] = {
     "/api/v1/diff": _read("get_diff"),
     "/api/v1/instances/template": _read("get_instance_template"),
     "/api/v1/sim/faults": Route("get_sim_faults", locked=True, errors=(SimError, ValueError)),
+    "/api/v1/learn/standard": Route("get_learn_standard", locked=True, errors=(StandardsError,)),
     "/api/v1/testbench": _read("get_testbench"),
     "/api/v1/testbench/history": _read("get_testbench_history"),
     "/api/v1/testbench/run": _read("get_testbench_run"),
@@ -658,6 +661,11 @@ def make_handler(
         def post_sim_faults_check(self, body: Any) -> dict[str, Any]:
             bench_idle()
             return faults(str((body or {}).get("typeId") or ""))
+
+        # The Learn page.
+
+        def get_learn_standard(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            return standard_preview(workspace.root, arg(query, "id"), workspace.standards)
 
         # The test bench page.
 
