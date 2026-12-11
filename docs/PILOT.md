@@ -16,6 +16,7 @@ The sandbox API key is created once, in the gateway web page. Until it exists, e
 4. Change a UDT, or import a changed file.
 5. Click **Run checks**. The result is one of: Not verified, Validation failed, Review required, Locally verified, or Ready for QA. Ready for QA means the local checks and the evidence package are ready for the existing QA process. It does not mean QA has passed, and it is not a release approval.
 6. Click **Download evidence**. The zip stays on this PC. Attach it to a pull request yourself if the team wants it there. The studio does not push.
+7. Optional: before you open the pull request, run `python -m dcstudio.cli review --base origin/main`. It shows what the **udt-review** check will say on the pull request: errors, release findings, and every changed field.
 
 Evidence and snapshots are under `work\`, which git does not track. They are still there after you restart the studio.
 

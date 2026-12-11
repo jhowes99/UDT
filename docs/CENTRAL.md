@@ -11,6 +11,8 @@ The Graph page's **From an export** button reads a CSV, Excel (.xlsx), or JSON e
 
 A synthetic sample is in `examples/central-export-sample/`. It is not a Central export, and its column names are not Central's.
 
+Once the team's Dev gateway has its API key (README, "The Dev and QA gateways"), the studio can also pull UDTs straight from it, the way it pulls from the sandbox.
+
 UDT definitions from Central come in the same way as any other UDTs: export them from Ignition (tag export JSON or a gateway backup) and import them in the UDT editor.
 
 ## Later: a live, read-only pull

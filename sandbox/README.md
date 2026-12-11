@@ -28,7 +28,7 @@ Invoke-RestMethod http://127.0.0.1:18088/StatusPing   # state: RUNNING
 1. Platform > Security > API Keys > Create API Key, Basic Token. Untick "Require secure connections", because the sandbox is HTTP on loopback. Save the key it shows once to `secrets/gateway-api-token`.
 2. A key cannot hold `Authenticated/Roles/Administrator`, which is what the gateway's read and write permissions ask for. On this sandbox the fix was made in the config files under `data/config/resources/core/ignition/`, then a restart: add `StudioApi` under `Authenticated` in `security-levels/config.json`, give the key `Authenticated/StudioApi` in `api-token/<key>/config.json`, and add `Authenticated/StudioApi` to `readPermissions` and `writePermissions` in `security-properties/config.json`. The same settings should exist in the web page, but that route was not tried.
 
-These steps are for the sandbox only. They are not a production setting.
+These steps are for the sandbox only. They are not a production setting, and they are not for the shared Dev and QA gateways: there the gateway's owner decides the key's security level and whether it needs HTTPS. Their keys go in `secrets/dev-gateway-api-token` and `secrets/qa-gateway-api-token`.
 
 ## Verify a package
 

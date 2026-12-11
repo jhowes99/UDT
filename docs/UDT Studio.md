@@ -13,7 +13,7 @@ The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, pr
 
 | Directive area | What exists | Proof |
 |---|---|---|
-| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 234 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
+| UDT engine (section 9) | Import of tag exports and `.gwbk` backups, editing, inheritance, parameters, child UDTs, native JSON export. Unknown properties are kept. | 289 automated tests. The current 74-UDT library, with member tooltips, imported into Ignition 8.3.6 and read back with 0 differences (2026-12-07). |
 | Visual UDT Studio (section 11) | Three-panel editor: UDT tree, member grid, parameters, validation, equipment match, native JSON, log. Undo, redo, autosave, Ctrl+K. | Running at http://127.0.0.1:8420. |
 | Equipment matching (section 10) | Seven classifications with reasons. A matching name is never evidence. | Tests. Production-ready requires an exact match to an approved definition. |
 | Manufacturer mapping (section 10) | Addresses come from the manufacturer's document: OCR of a register map, or a MIB file for SNMP. Each records its source and needs a named sign-off. Official links for 11 UPS vendors. | Tests, including a parser check against the public RFC 1628 MIB. |
@@ -24,8 +24,10 @@ The studio exists and runs. It is a local web editor for Ignition 8.3.6 UDTs, pr
 | Standards | Alarm and history standards per equipment class, applied in one click. | Imported into the sandbox; the alarms survive. |
 | Approvals | A named person approves or revokes an equipment definition, with a reason. The software never approves. | Tests. |
 | Diff, drift, version control | Per-member comparison, drift against the sandbox (read only), and local git commits. Never pushes. | Tests. |
-| Sandbox (sections 25, 32) | A private Ignition 8.3.6 gateway. The studio only talks to a gateway on this PC. | `sandbox/` and the root `compose.yaml`. |
-| Packaging and sharing | One Docker command starts everything, loopback only. Tests run on GitHub on every push. | `start.ps1`, `.github/workflows/tests.yml`. |
+| Sandbox (sections 25, 32) | A private Ignition 8.3.6 gateway. The studio talks to it, and to the team's Dev and QA gateways only once each has an address in `.env` and its own API key. | `sandbox/` and the root `compose.yaml`; `dcstudio/gateways.py`. Dev and QA have no key yet. |
+| Testing and learning (section 26) | A Test bench page that runs every check for every UDT and keeps the history; a Learn page with 19 lessons and guided tours. | Tests; a Test bench sample run on 2026-12-09. |
+| Release checks (section 26) | Clean release, points list, compare, alarms and parent types on an export or a gateway backup, before Copia. | Tests, and the library has none of the six release issue codes. Not yet tried on a real release file. |
+| Packaging and sharing | One Docker command starts everything, loopback only. Tests run on GitHub on every push; `udt-review` checks the tag exports a pull request changed. | `start.ps1`, `.github/workflows/tests.yml`, `.github/workflows/udt-review.yml`. udt-review has not run on GitHub yet. |
 
 ## Proven in the sandbox, not assumed
 

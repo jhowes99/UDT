@@ -12,4 +12,8 @@ Each step is done only when its check is true. A screen that does not change the
 
 **Packaging.** Done. One Docker environment (`compose.yaml`, `start.ps1`), loopback-only, with CI on GitHub Actions. The remote is `https://github.com/jhowes99/UDT.git`.
 
-**Next candidates.** A scheduled, read-only daily drift report against the sandbox; SNMP simulator for MIB-derived UDTs; OEM children for more vendors as their maps are signed off.
+**Dev and QA gateways.** Settings done, off until each has its own API key. Next: a first read from Dev, then a target picker so Verify & build, Prove addresses and the Test bench can use Dev or QA.
+
+**Pull requests.** `udt-review` and a pull request template are on `main`. Next: a first run on GitHub, then on GitHub Enterprise, and the hand-off format for QA through Central once that intake is described.
+
+**Next candidates.** A scheduled, read-only daily drift report against the sandbox (or Dev, once ready); SNMP simulator for MIB-derived UDTs; OEM children for more vendors as their maps are signed off.

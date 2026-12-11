@@ -11,6 +11,8 @@ This folder is UDT Studio. `ignition-datacenter-automation` is the deployment-sc
 - Besides addresses and API fields, do not invent `system.*` functions or certificate paths.
 - An unresolved mapping stays unresolved. Tag-name or display-name similarity is not equipment equivalency.
 - Production tag writes, firewall changes, gateway restarts, and Central write-back stay off.
+- The Dev and QA gateways are shared with other people. Never restart them, reset their trial, change their security settings, or empty a provider there, and never use them for something the sandbox can test. The sandbox's API-key workaround (`sandbox/README.md`) is for the sandbox only.
+- Tests never contact a gateway. Dev and QA addresses stay in `.env`, never in git.
 - Do not add empty packages and describe them as finished.
 - Open decisions in the datacenter README stay open. Do not guess database login, topic filters, MQTT TLS, or Central contracts.
 

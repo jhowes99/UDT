@@ -38,12 +38,14 @@ flowchart TB
         provers["build.py · sim.py · perspective.py<br/>bulk.py · drift.py"]
         readers["extract.py (OCR) · mib.py<br/>backup.py · sparkplug.py"]
         repo["repo.py (git, never push)"]
-        gw["gateway.py SandboxGateway<br/>loopback / compose name only"]
+        gw["gateway.py SandboxGateway<br/>loopback / compose name,<br/>or Dev / QA via gateways.py"]
+        rel["release.py · review.py · testbench.py"]
     end
     subgraph sandbox [Docker project dcstudio-sandbox]
         ign[("Ignition 8.3.6<br/>gateway:8088 → 127.0.0.1:18088")]
         sim["sim-modbus:502 · sim-bacnet:47808/udp<br/>sim-opcua:4840<br/>read-only, DEMONSTRATION"]
     end
+    devqa[("Dev and QA gateways<br/>company network, off until keyed")]
     files[("repository folder<br/>library/ · work/ · sandbox/secrets/")]
 
     ui -- "JSON over HTTP<br/>127.0.0.1:8420" --> server
@@ -55,6 +57,8 @@ flowchart TB
     provers --> gw
     server -- "pull, drift, providers" --> gw
     gw -- "Gateway REST API<br/>X-Ignition-API-Token" --> ign
+    gw -. "pull, drift, providers<br/>own token each" .-> devqa
+    server --> rel
     ign -- "Modbus TCP · BACnet/IP · OPC UA" --> sim
     ws <--> files
     repo <--> files

@@ -17,9 +17,11 @@ flowchart LR
     server --> ws[workspace.py<br/>one tag tree]
     server --> checks[validation · standards · match · addresses]
     server --> provers[build · sim · perspective · bulk · drift]
-    provers --> gw[gateway.py<br/>sandbox only]
+    server --> rel[release · review · testbench]
+    provers --> gw[gateway.py<br/>sandbox, and Dev or QA once set up]
     gw --> sandbox[(Ignition 8.3.6 sandbox)]
-    sandbox --> sim[sim-modbus]
+    gw -.->|providers, drift, pull<br/>only with their own key| devqa[(Dev and QA gateways)]
+    sandbox --> sim[sim-modbus · sim-bacnet · sim-opcua]
     server --> repo[repo.py<br/>commit, never push]
 ```
 
@@ -27,6 +29,8 @@ flowchart LR
 - A UDT type id is the folder path under `_types_` plus the type name, which is what `typeId` stores.
 - The equipment contract in `library/equipment` is separate from Ignition JSON. Matching never treats the UDT name as proof. Classifications: `exact_match`, `compatible_through_parameterization`, `compatible_through_manufacturer_mapping`, `compatible_through_approved_extension`, `requires_new_inherited_definition`, `requires_new_equipment_definition`, `insufficient_information`.
 - Production-ready is a flag earned by passing every check, with signed-off addresses and an exact match to an approved definition. Nothing applies an export to a production gateway.
+- `gateways.py` lists the shared Dev and QA gateways from `.env`. Each is used only with a private IP address and its own API key; until then nothing contacts it. Verify & build and the simulator proofs use the sandbox.
+- `release.py` checks an export or backup before it goes to Copia; `review.py` runs those checks on the tag exports a pull request changed (the `udt-review` workflow). Both read files only.
 - The sandbox proves what Ignition accepts: UDTs (import and read back), addresses (live reads from a simulator), and faceplates (project import, read back, live render).
 
 ## Not decided here

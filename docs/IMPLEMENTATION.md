@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Status after the graph workspace was added. This is not a claim that the whole platform directive is finished.
+Status on 10 December 2026, after the Dev and QA gateway settings were added. This is not a claim that the whole platform directive is finished.
 
 ## Working in this application
 
@@ -17,6 +17,11 @@ Status after the graph workspace was added. This is not a claim that the whole p
 - **From an export** on the Graph page reads a CSV, Excel, or JSON equipment list, for example from Central, with columns the person picks. See `docs/CENTRAL.md`.
 - A live pull from Central is not built. What it needs is listed in `docs/CENTRAL.md`.
 - Search and impact for UDTs already open in the studio.
+- **Test bench** at `/test.html`: every UDT against every sandbox check, run in the background, each result and its history kept in `work/testbench/`.
+- **Learn** at `/learn.html`: 19 lessons in 5 modules, quizzes, a glossary, and guided tours of the studio and Test bench.
+- **Release checks** at `/release.html` and `cli.py release`: clean release, points list, compare, alarms and parent types on an export or a gateway backup; six release issue codes in the Issues tab.
+- **udt-review** (`cli.py review`, `.github/workflows/udt-review.yml`): the tag exports a pull request changed, validated, release-checked and compared with the base branch; a pull request template asks for the evidence.
+- **Dev and QA gateways**: named in `.env`, used only with a private IP address and their own API key. Providers, drift and pull work against them once ready. `GET /api/v1/gateways` shows their state without contacting them.
 
 ## Not finished
 
@@ -24,5 +29,8 @@ Status after the graph workspace was added. This is not a claim that the whole p
 - Graph layout is a simple movable canvas. It is not an electrical one-line tool.
 - Customer graph schemas, Central, production deploy, and SNMP simulation are not implemented.
 - The evidence zip is not pushed to GitHub.
+- Dev and QA have no API key yet, so nothing has read from them. Verify & build, Prove addresses and the Test bench cannot target them yet.
+- udt-review has not run on GitHub or GitHub Enterprise yet, and the hand-off format for QA through Central is not defined.
+- The Learn page and the release checks were not rerun on the sandbox after they were added.
 - The 40-step live workflow in the platform directive was not run against the sandbox. Graph behavior is covered by `tests/test_graph.py`. UDT evidence is covered by `tests/test_evidence.py`.
 - The 17-step vertical slice (directive section 32) was checked on 2026-12-07: steps 1 to 12 by the offline tests, and the sandbox steps live. The live steps were the import and round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and communication loss with the simulator stopped (no point read Good). A Perspective page was not opened in a browser during that run. A device that is reachable but stops answering was not tested; stopping the simulator removes its host name, which Ignition reports as `Error_Configuration`.
