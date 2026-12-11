@@ -16,7 +16,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. 255 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. A Release checks page looks at an export or a gateway backup before it goes to Copia. 272 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -232,7 +232,7 @@ To use them on a gateway: gateway web page > **Projects > Import**, pick the zip
 
 New to UDTs? Open the ☰ menu, **Learn**, or go to http://127.0.0.1:8420/learn.html. It is written for engineers who have not built Ignition UDTs before, and for handing knowledge on.
 
-- **15 short lessons in four parts:** UDT basics, parameters and addressing, alarms, history and standards, and proving it works. Each takes about 3 to 6 minutes.
+- **19 short lessons in five parts:** UDT basics, parameters and addressing, alarms, history and standards, proving it works, and mistakes found in real releases. Each takes about 3 to 6 minutes.
 - **Every lesson shows the idea on the real library.** For example, the UPS family tree, UPS_Modbus's parameters, the binding JSON of one member, and what the standard would add to UPS (worked out on a copy, so nothing changes). The proving lessons show the newest test bench result for UPS_Modbus and can run that check on the sandbox.
 - **Watch out** boxes list the common mistakes, including the Ignition behaviours already proven in the sandbox.
 - **Check yourself:** one or two questions per lesson, with the reason for the right answer. Answering them all marks the lesson done. Progress is kept in your browser only.
@@ -251,6 +251,19 @@ Open it from the ☰ menu, **Test bench**, or go to http://127.0.0.1:8420/test.h
 - **Click a cell** for the detail: every point with its address, expected value, quality and the value read back; every fault scenario; or every build check. The history of that check for that UDT is underneath, oldest to newest. Click an older run to see it.
 
 Every result is kept in `work/testbench/` on this PC and is never committed. A pass says the sandbox behaved with DEMONSTRATION data. It approves nothing and signs off no address.
+
+### Release checks
+
+Open it from the ☰ menu, **Release checks**, or go to http://127.0.0.1:8420/release.html. It looks at an export or a gateway backup the way a reviewer would, before the release goes to Copia. It reads files only and contacts no gateway.
+
+- **Load a release into A, and another into B to compare.** Pick a Designer tag export (`.json`) or a gateway backup (`.gwbk`), or use the working copy. From a backup the studio opens the UDTs, the tags, the device connections and the user names with their roles. It never reads password fields. Files are held in the studio's memory only, until you press Clear or the studio restarts.
+- **Clean release:** UDTs no instance uses, device connections that no tag names or that look like simulators, every user account (a site artifact should carry only the agreed admin), secret-looking values, and the release checks below.
+- **Points list:** a vendor points list (Excel or CSV, any sheet) against one UDT, point by point: register, data type, and points the vendor marks as not available (such as `E`). Pick the columns if the guess is wrong, and set an offset for a list that counts from 1. Download the check table as CSV for the story.
+- **Compare A and B:** every UDT parameter, member source, data type and device address, and every instance parameter, in two releases. Only differences are listed. Names meant to differ can be mapped first, for example `RSB-02=RSB-01`.
+- **Alarms:** every alarm in A, or what changed from A (before) to B (after), setting by setting.
+- **Parent types:** each UDT's parent data type against a parent type table, including a chain such as `Base > Profile > Device`.
+
+The Issues tab and Verify & build now also flag what these defects looked like in real releases: a UDT that contains an instance of itself (blocking), a memory tag where a device point such as a breaker position should be read, a fixed `Summary_Alert`, a command point saved as 1, a name with a space at the start or end, and a `{[.]...}` reference to a member that does not exist. A pipeline can run the clean check with `python -m dcstudio.cli release check file.gwbk`; it exits 1 when there is something to look at. Every finding is for a person to confirm. Nothing here signs anything off.
 
 ### Other tools
 
@@ -576,7 +589,7 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     255 automated tests
+├─ tests/                     272 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

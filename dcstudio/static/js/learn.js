@@ -207,6 +207,31 @@ const LIVE = {
     return out;
   },
 
+  "release-rules"() {
+    const help = code => (typeof ISSUE_HELP !== "undefined" && ISSUE_HELP[code]) || {};
+    const codes = ["nested-self", "memory-device-point", "summary-alert-constant", "command-saved-on", "name-whitespace", "reference-missing"];
+    return [
+      el("p", { text: "The checks added after these defects were found in released artifacts. Each runs in the Issues tab, in Verify & build, and in the clean release check. The library in this studio has none of them." }),
+      table(["Issue", "Why it matters", "Fix"], codes.filter(c => help(c).title).map(c => [help(c).title, help(c).why, help(c).fix])),
+    ];
+  },
+
+  async "release-page"() {
+    const slots = await get("/api/v1/release/slots");
+    const held = ["a", "b"].map(s => slots[s] ? s.toUpperCase() + ": " + slots[s].name + " (" + slots[s].types + " UDTs)" : s.toUpperCase() + ": nothing loaded");
+    return [
+      table(["Check", "What it answers"], [
+        ["Clean release", "Does this artifact carry anything production should not: unused UDTs, unused or simulator devices, extra users, secrets, the release defects?"],
+        ["Points list", "Does each point in the vendor's list read the register and type the vendor gives?"],
+        ["Compare A and B", "Which addresses, sources and parameters differ between two releases?"],
+        ["Alarms", "Which alarms are in the release, and what changed from before to after?"],
+        ["Parent types", "Does each UDT inherit from the parent the parent type table says?"],
+      ]),
+      el("p", { text: "Right now the page holds " + held.join("; ") + "." }),
+      el("p", {}, el("a", { href: "/release.html", text: "Open the Release checks page" })),
+    ];
+  },
+
   rules() {
     return [table(["Rule", "Why"], [
       ["This PC only", "The studio talks only to gateways on this PC, and refuses any request not addressed to this PC."],

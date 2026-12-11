@@ -21,6 +21,11 @@ const MODULES = [
     "id": "proving",
     "title": "Proving it works",
     "blurb": "Verify & build, the sandbox, the simulators, fault checks, and the daily routine."
+  },
+  {
+    "id": "releases",
+    "title": "Mistakes found in real releases",
+    "blurb": "Defects found in released artifacts in late 2026, how to spot each one, and the Release checks page that looks for them."
   }
 ];
 
@@ -521,6 +526,178 @@ const LESSONS = [
         "options": ["The studio, after OCR", "A named person, through the UI", "CI, when the tests pass"],
         "answer": 1,
         "why": "Only a named person approves definitions or signs off addresses."
+      }
+    ]
+  },
+  {
+    "id": "nested-self",
+    "module": "releases",
+    "title": "A UDT nested in itself",
+    "minutes": 4,
+    "learn": [
+      "What a nested UDT instance is",
+      "Three ways a UDT ends up inside itself",
+      "How the studio flags it"
+    ],
+    "body": [
+      "A UDT can hold an instance of another UDT as a member. A PSK UDT holds breaker instances; a breaker holds a PQM. That is normal.",
+      "It breaks when the chain comes back to where it started. Ignition cannot build a type that includes itself, so instances fail or show errors.",
+      "It happens three ways: **directly** (a UPS UDT with a member that is a UPS), **through another UDT** (A holds a B, and B holds an A), or **through a parent** (a parent holds an instance of its own child, and the child inherits that member).",
+      "A real case: a UPS UDT in a released EPMS_MISC library held an instance of its own type. It was found when that release was integrated in December 2026. The studio now raises `nested-self` as a blocking issue, naming the chain, for example `UPS > Bypass is a UPS`."
+    ],
+    "live": "release-rules",
+    "try": [
+      {
+        "label": "Open the Release checks page",
+        "href": "/release.html"
+      }
+    ],
+    "watch": [
+      "A nested-self issue blocks Verify & build. Fix the member's type, do not hide the issue.",
+      "A new UDT copied from one with this problem copies the problem too. Check the source before you copy it."
+    ],
+    "quiz": [
+      {
+        "q": "A Breaker UDT inherits from Device, and Device holds an instance of Breaker. What happens?",
+        "options": [
+          "Nothing, inheritance and nesting are separate",
+          "Breaker contains itself through its parent, and the studio flags nested-self",
+          "Only Device is affected"
+        ],
+        "answer": 1,
+        "why": "Breaker inherits the nested member, so a Breaker holds a Breaker."
+      }
+    ]
+  },
+  {
+    "id": "memory-vs-device",
+    "module": "releases",
+    "title": "Memory tags where the device should answer",
+    "minutes": 5,
+    "learn": [
+      "Why a memory tag can look right and be wrong",
+      "Fixed Summary_Alert values",
+      "Why these are warnings, not errors"
+    ],
+    "body": [
+      "A memory tag holds whatever value it was saved with. It never reads the device. In a backup it looks just like a real reading.",
+      "A real case: in one released skid backup, breaker and switch positions inside the breaker instances were memory tags. The screens showed a position, but it was the saved one, not the breaker's.",
+      "The studio raises `memory-device-point` when a UDT that reads its device over OPC has a memory member whose name looks like a device point: Position, Present, Closed, Tripped or Withdrawn. It checks instance overrides too.",
+      "`Summary_Alert` should roll up the device's own alarms. Saved as a fixed `True` or `False`, it is always on or never on. The studio raises `summary-alert-constant`.",
+      "A base UDT whose members are all memory placeholders is fine. A protocol child replaces them with device reads, so the check skips UDTs that read nothing from a device."
+    ],
+    "live": "release-rules",
+    "try": [
+      {
+        "label": "Run the clean release check on the working copy",
+        "href": "/release.html"
+      }
+    ],
+    "watch": [
+      "These checks go by name, and a name is a hint, not proof. Read the member before you change it.",
+      "Fixing a memory position to OPC needs the device's real address from a named document. Never guess one."
+    ],
+    "quiz": [
+      {
+        "q": "Why is a memory tag for Breaker Position hard to spot?",
+        "options": [
+          "It shows Bad quality",
+          "It shows a believable value: the one it was saved with",
+          "Ignition refuses to import it"
+        ],
+        "answer": 1,
+        "why": "A memory tag keeps its saved value, so the screen looks normal while the breaker is never read."
+      }
+    ]
+  },
+  {
+    "id": "saved-values",
+    "module": "releases",
+    "title": "Saved values that bite after a restore",
+    "minutes": 4,
+    "learn": [
+      "Command points saved as 1",
+      "A space at the end of a name",
+      "References to a member that is not there"
+    ],
+    "body": [
+      "A command point such as `CMD_SE_A` works by change: the button writes 1 and a script runs. If the backup saved it as 1, the first press changes nothing and the action never runs. The studio raises `command-saved-on`. Save command points as 0, and have the button write 0 and then 1.",
+      "A name with a space at the end, such as `ERMS_Active `, looks the same on screen. Every reference uses the name without the space and finds nothing. The studio raises `name-whitespace` as an error.",
+      "An expression or alarm can refer to another member with `{[.]Path}`. If that member is missing, the tag reads Bad quality and an alarm bound to it never fires. A real case: alarms bound to `Setpoint_Alt` in an Alarm_Control that did not have it. The studio raises `reference-missing`, and follows the path into nested UDTs."
+    ],
+    "live": "release-rules",
+    "try": [
+      {
+        "label": "Open the Release checks page",
+        "href": "/release.html"
+      }
+    ],
+    "watch": [
+      "Once a missing reference is fixed, the alarm can start firing. Tell the people who watch that alarm before you release the fix.",
+      "Restore a corrected backup on a clean gateway and press every command button once."
+    ],
+    "quiz": [
+      {
+        "q": "A backup saved CMD_Reset as 1. What does the first press of its button do?",
+        "options": [
+          "Runs the reset",
+          "Nothing, because the value does not change",
+          "Resets twice"
+        ],
+        "answer": 1,
+        "why": "The script runs on a change. Writing 1 over a saved 1 is not a change."
+      }
+    ]
+  },
+  {
+    "id": "release-review",
+    "module": "releases",
+    "title": "Reviewing a release before Copia",
+    "minutes": 6,
+    "learn": [
+      "The five release checks",
+      "How a points list check works",
+      "How a pipeline can run the same check"
+    ],
+    "body": [
+      "The **Release checks** page (☰ menu, Review) reads an export or a gateway backup. It never contacts a gateway. From a backup it opens the UDTs, the tags, the device connections and the user names. It never reads passwords.",
+      "**Clean release**: UDTs no instance uses, device connections no tag names or that look like simulators, every user account, secret-looking values, and the checks from the last three lessons.",
+      "**Points list**: a vendor list against one UDT, point by point: register, data type, and points the vendor marks not available (often `E`). A point that is not available stays unmapped. Never point it at a placeholder register.",
+      "**Compare A and B**: the addresses, sources and parameters of two releases, for example a skid against the one that already has the fixes. Names that should differ, such as RSB-01 and RSB-02, can be mapped first.",
+      "**Alarms** lists every alarm, or what changed from before to after. **Parent types** checks each UDT's parent against a parent type table, including a chain such as `Base > Profile > Device`.",
+      "A pipeline can run the clean check: `python -m dcstudio.cli release check file.gwbk`. It exits 1 when there is something for a person to look at."
+    ],
+    "live": "release-page",
+    "try": [
+      {
+        "label": "Open the Release checks page",
+        "href": "/release.html"
+      }
+    ],
+    "watch": [
+      "Every finding is a question for a person. Nothing on the page signs anything off.",
+      "A points list is the document an address comes from. Record it on the story with the check table."
+    ],
+    "quiz": [
+      {
+        "q": "The vendor's list marks KFactor_A as E. What should the UDT do?",
+        "options": [
+          "Map it to the next free register",
+          "Leave it unmapped and say it is not available",
+          "Copy the address from another vendor"
+        ],
+        "answer": 1,
+        "why": "An unknown value stays unknown. The points list check flags a point that is mapped but not available."
+      },
+      {
+        "q": "Which file does the clean release check never read from a backup?",
+        "options": [
+          "The UDT definitions",
+          "The device connection names",
+          "The users' passwords"
+        ],
+        "answer": 2,
+        "why": "Only user names and roles are read. Password fields are never read."
       }
     ]
   }

@@ -37,6 +37,7 @@ from dcstudio.mib import MibError, parse as parse_mib, suggest as suggest_oids
 from dcstudio.perspective import build as build_faceplates
 from dcstudio.sim import SimError, prove as prove_with_simulator, prove_faults, read_faults, write_faults
 from dcstudio.learn import standard_preview
+from dcstudio import release
 from dcstudio.standards import StandardsError, load_standards
 from dcstudio.ignition import effective_node, index_types, load_document, parse_document
 from dcstudio.repo import RepoError, commit, head_text, library_target
@@ -84,6 +85,7 @@ PAGES = {
     "/graph.html": ("graph.html", "text/html; charset=utf-8"),
     "/test.html": ("test.html", "text/html; charset=utf-8"),
     "/learn.html": ("learn.html", "text/html; charset=utf-8"),
+    "/release.html": ("release.html", "text/html; charset=utf-8"),
     "/logo.png": ("logo.png", "image/png"),
 }
 
@@ -165,6 +167,7 @@ GET_ROUTES: dict[str, Route] = {
     "/api/v1/testbench/run": _read("get_testbench_run"),
     # Not under the workspace lock: it waits on the gateway, and reads nothing of the workspace.
     "/api/v1/testbench/status": Route("get_testbench_status"),
+    "/api/v1/release/slots": Route("get_release_slots", locked=True),
 }
 
 POST_ROUTES: dict[str, Route] = {
@@ -195,6 +198,15 @@ POST_ROUTES: dict[str, Route] = {
     "/api/v1/sim/faults/check": Route("post_sim_faults_check", errors=(EditError, SimError)),
     "/api/v1/testbench/run": Route("post_testbench_run", errors=(ValueError,)),
     "/api/v1/testbench/stop": Route("post_testbench_stop"),
+    # Release checks: files held in memory in slot A or B, never written to disk.
+    "/api/v1/release/load": Route("post_release_load", limit=MAX_BACKUP_UPLOAD, errors=(release.ReleaseError,)),
+    "/api/v1/release/workspace": Route("post_release_workspace", errors=(release.ReleaseError,)),
+    "/api/v1/release/clear": Route("post_release_clear", errors=(release.ReleaseError,)),
+    "/api/v1/release/check": Route("post_release_check", errors=(release.ReleaseError,)),
+    "/api/v1/release/compare": Route("post_release_compare", errors=(release.ReleaseError,)),
+    "/api/v1/release/alarms": Route("post_release_alarms", errors=(release.ReleaseError,)),
+    "/api/v1/release/points": Route("post_release_points", limit=MAX_UPLOAD, errors=(release.ReleaseError,)),
+    "/api/v1/release/parents": Route("post_release_parents", limit=MAX_UPLOAD, errors=(release.ReleaseError,)),
     # Local graphs, stored under work/engineering/graphs.
     "/api/v1/graphs/create": _graph("post_graph_create"),
     "/api/v1/graphs/op": _graph("post_graph_op"),
@@ -377,6 +389,25 @@ def make_handler(
         "faults": faults,
         "faceplates": lambda target: faceplates(),
     }, context)
+
+    release_slots: dict[str, release.Export] = {}
+    release_lock = threading.Lock()
+
+    def release_slot(name: Any) -> release.Export:
+        slot = str(name or "a").lower()
+        if slot not in {"a", "b"}:
+            raise release.ReleaseError("The slot is A or B.")
+        with release_lock:
+            found = release_slots.get(slot)
+        if found is None:
+            raise release.ReleaseError(f"Load a file into {slot.upper()} first.")
+        return found
+
+    def release_slot_name(body: Any) -> str:
+        slot = str((body or {}).get("slot") or "a").lower()
+        if slot not in {"a", "b"}:
+            raise release.ReleaseError("The slot is A or B.")
+        return slot
 
     def bench_idle() -> None:
         if bench.busy:
@@ -666,6 +697,63 @@ def make_handler(
 
         def get_learn_standard(self, query: dict[str, list[str]]) -> dict[str, Any]:
             return standard_preview(workspace.root, arg(query, "id"), workspace.standards)
+
+        # The release checks page.
+
+        def get_release_slots(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            with release_lock:
+                held = dict(release_slots)
+            return {slot: ({**held[slot].summary(), "typeIds": sorted(held[slot].types)} if slot in held else None) for slot in ("a", "b")}
+
+        def post_release_load(self, body: Any) -> dict[str, Any]:
+            slot = release_slot_name(body)
+            data = self._base64(body, "Send the file as base64 in data.")
+            name = Path(str(body.get("name") or "export.json")).name[:120]
+            loaded = release.load_export(data, name, str(body.get("provider") or ""))
+            del data
+            with release_lock:
+                release_slots[slot] = loaded
+            return self.get_release_slots({})
+
+        def post_release_workspace(self, body: Any) -> dict[str, Any]:
+            slot = release_slot_name(body)
+            with lock:
+                loaded = release.from_workspace(workspace.root, "Working copy (" + Path(str(workspace.source)).name + ")")
+            with release_lock:
+                release_slots[slot] = loaded
+            return self.get_release_slots({})
+
+        def post_release_clear(self, body: Any) -> dict[str, Any]:
+            with release_lock:
+                release_slots.pop(release_slot_name(body), None)
+            return self.get_release_slots({})
+
+        def post_release_check(self, body: Any) -> dict[str, Any]:
+            return release.clean_check(release_slot((body or {}).get("slot")))
+
+        def post_release_compare(self, body: Any) -> dict[str, Any]:
+            return release.compare(release_slot("a"), release_slot("b"), release.parse_renames((body or {}).get("renames")))
+
+        def post_release_alarms(self, body: Any) -> dict[str, Any]:
+            body = body or {}
+            other = release_slot("b") if body.get("compare") else None
+            return release.alarm_report(release_slot(body.get("slot") or "a"), other, release.parse_renames(body.get("renames")))
+
+        def post_release_points(self, body: Any) -> dict[str, Any]:
+            data = self._base64(body, "Send the points list as base64 in data.")
+            columns = {k: str(v) for k, v in (body.get("columns") or {}).items() if v}
+            try:
+                offset = int(body.get("offset") or 0)
+            except (TypeError, ValueError) as exc:
+                raise release.ReleaseError("The offset is a whole number.") from exc
+            return release.points_check(release_slot(body.get("slot")), str(body.get("typeId") or ""), data,
+                                        Path(str(body.get("name") or "points.csv")).name, str(body.get("sheet") or ""), columns, offset)
+
+        def post_release_parents(self, body: Any) -> dict[str, Any]:
+            data = self._base64(body, "Send the parent type table as base64 in data.")
+            columns = {k: str(v) for k, v in (body.get("columns") or {}).items() if v}
+            return release.parent_check(release_slot(body.get("slot")), data, Path(str(body.get("name") or "parents.csv")).name,
+                                        str(body.get("sheet") or ""), columns)
 
         # The test bench page.
 

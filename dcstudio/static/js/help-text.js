@@ -85,6 +85,42 @@ const ISSUE_HELP = {
     why: "A loop cannot be resolved, so none of the definitions in it can be used.",
     fix: "Change the Parent Data Type on one of them to break the loop.",
   },
+  "nested-self": {
+    title: "This UDT contains an instance of itself",
+    short: "Nested in itself",
+    why: "Ignition cannot build a type that includes itself, directly, through another UDT, or through its parent, so every instance fails or shows errors.",
+    fix: "Point the nested member at the right child UDT (for example the battery or bypass type), or remove it.",
+  },
+  "memory-device-point": {
+    title: "A device point is a memory tag",
+    short: "Memory, not device",
+    why: "Its name looks like something the device reports, such as a breaker position. A memory tag keeps the value it was saved with and never reads the device, so the screen shows a stale state.",
+    fix: "Make it an OPC tag with the device's address, the same as the other points in this UDT. If it really is a setting, ignore this.",
+  },
+  "summary-alert-constant": {
+    title: "Summary_Alert is a fixed value",
+    short: "Fixed summary alarm",
+    why: "The summary alarm should roll up the device's own alarms. A constant True or False means it is always on or never on.",
+    fix: "Use the rollup expression the other releases use for Summary_Alert.",
+  },
+  "command-saved-on": {
+    title: "A command point is saved as 1",
+    short: "Command saved on",
+    why: "The button sets the command to 1 and a script runs on the change. Saved as 1, the first press changes nothing, so the action never runs after a restore.",
+    fix: "Save command points as 0, and have the button write 0 and then 1.",
+  },
+  "name-whitespace": {
+    title: "A name starts or ends with a space",
+    short: "Space in name",
+    why: "References use the name without the space, so they find nothing. In an export it is easy to miss.",
+    fix: "Remove the space from the name, and check what referred to it.",
+  },
+  "reference-missing": {
+    title: "A reference points to a member that does not exist",
+    short: "Missing member",
+    why: "A {[.]...} reference in an expression or alarm setting names a member this UDT (or the UDT it points into) does not have. The tag reads Bad quality, and an alarm bound to it never fires.",
+    fix: "Add the member (for example Setpoint_Alt in Alarm_Control), or point the reference at the member that is there.",
+  },
   "history-unsupported": {
     title: "History cannot store this data type",
     short: "Can't record type",

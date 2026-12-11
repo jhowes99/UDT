@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[1] / "dcstudio" / "static"
-PAGES = ("index.html", "graph.html", "test.html", "learn.html")
+PAGES = ("index.html", "graph.html", "test.html", "learn.html", "release.html")
 
 # Literal lookups: $("id"), getElementById("id"), querySelector("#id ...").
 LOOKUP = re.compile(r"""(?:\$|getElementById)\(\s*["']([^"']+)["']\s*\)""")

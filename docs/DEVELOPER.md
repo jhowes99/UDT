@@ -284,6 +284,32 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 
 ---
 
+### Release checks
+
+`static/release.html` and `static/js/release.js` look at an export or a gateway backup before it goes to Copia. `release.py` does the work. Nothing contacts a gateway.
+
+- `load_export(data, name, provider)` reads a Designer tag export (`.json`) or an 8.3 backup (`.gwbk`). From a backup it opens only `ignition/tag-type-definition/<provider>` (UDTs), `ignition/tag-definition/<provider>/**/tags.json` and `udts.json` (tags and instances), `com.inductiveautomation.opcua/device/<name>/config.json` and `resource.json` (name, driver `profile.type`, enabled), and `ignition/user-source/<source>/users.json`, from which only `username` and role names are kept. These paths were read from the sandbox gateway's own `data/config/resources/core`. Password fields, the internal database and certificates are never read, and the backup is not kept.
+- The page loads a file into slot A or B: `POST /api/v1/release/load` keeps the parsed `Export` in the server's memory (never on disk) until it is cleared or the studio restarts. `POST /api/v1/release/workspace` puts a copy of the working copy in a slot.
+- `clean_check(export)`: UDTs no instance uses (directly, as a parent or nested; only when the file has tags), device connections no tag names or whose name or driver says sim, every user for review, `package.find_secrets` on the UDT and tag files, and the release issue codes from `validate_types`.
+- `points_check(export, type_id, list, ...)`: a vendor points list (CSV, or an `.xlsx` sheet by name) against one UDT. The header row is the first row naming a register, address, point or key column; the columns are guessed and can be picked. Points match members by name (case and punctuation ignored). The register is compared with the first number of the member's address after a unit id (`HR19000` → 19000), plus an optional offset; data types by family (`FLOAT` → Float4 or Float8). A point marked `E`, `N/A` or not available is reported `not available`, or `mapped but not available` when the UDT reads an address anyway. OPC members the list does not name are `only in UDT`.
+- `compare(a, b, renames)`: per UDT (paired by id, then by unique name) every parameter value and every member's source, data type and address with parameters filled in; per instance every parameter. `renames` (`B name=A name`) is applied to B's names first. Only differences are returned.
+- `alarm_report(a, b=None)`: every alarm on a UDT member (where it is defined) and on an instance override; with `b`, what was added, removed and changed, setting by setting.
+- `parent_check(export, table)`: each UDT's Parent Data Type against a table with a UDT and a parent column. A parent written as `Base > Profile > Device` is compared with the end of the UDT's family chain.
+- Every result has `counts`, `rows` (or `findings`) and `csv`. `python -m dcstudio.cli release check|compare|alarms|points|parents` runs the same functions, prints the counts and rows, and exits 1 when there is something for a person to look at, so a pipeline can call it.
+
+The same checks feed the Issues tab, because the release issue codes live in `validation.py`:
+
+| Code | Severity | Raised when |
+|---|---|---|
+| `nested-self` | blocking | A UDT contains an instance of itself: directly, through other UDTs, or through a parent that holds its own child (`validation.nesting_cycles`) |
+| `memory-device-point` | warning | A UDT that reads its device over OPC (or an instance override) has a memory member named like a device point: Position, Present, Closed, Tripped, Withdrawn |
+| `summary-alert-constant` | warning | `Summary_Alert` (or `SummaryAlert1` and so on) is a memory tag or an expression that is just `true`, `false`, `1` or `0` |
+| `command-saved-on` | warning | A `CMD_` member, instance override or tag is saved with a value of 1 or true |
+| `name-whitespace` | error | A member, folder, parameter or instance override name starts or ends with a space |
+| `reference-missing` | warning | A `{[.]Path}` reference in an expression, binding or alarm setting names no member of the UDT, following the path into nested UDTs; paths that leave the UDT are not judged |
+
+These came from defects found in released artifacts in November and December 2026 (a UPS UDT nested in itself, memory breaker positions, constant Summary_Alert values, a command saved as 1, `"ERMS_Active "`, alarms bound to a missing `Setpoint_Alt`). The names are hints, so most are warnings. None fires on the 74 library UDTs.
+
 ## Layer 3: code map
 
 | Module | Owns |
@@ -302,6 +328,7 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `static/learn.html`, `static/js/learn.js`, `static/css/learn.css` | The Learn page |
 | `static/js/lessons.js` | Lessons, glossary and guided tours, as strict JSON |
 | `static/js/tour.js`, `static/css/tour.css` | Guided tours on the studio and test bench pages |
+| `static/release.html`, `static/js/release.js`, `static/css/release.css` | The Release checks page |
 | `validation.py` | Issues and severities (`info`, `warning`, `error`, `blocking`); Ignition 8.3 rule checks including `parameter-not-bound` |
 | `standards.py` | Alarm and history standards: load, check, apply |
 | `equipment.py` | Equipment contracts (the studio's model, `schemas/equipment-1.0.json`) |
@@ -318,11 +345,12 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 | `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating the studio's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
 | `learn.py` | Live examples for the Learn page: what a standard would add to a UDT, worked out on a copy |
+| `release.py` | Release checks on an export or backup: points list, compare, alarms, parent types, clean release |
 | `testbench.py` | The Test bench: which checks apply to a UDT, the background runner, the result store, and the status of the sandbox and simulators |
 | `diff.py`, `drift.py`, `repo.py` | Semantic diff, gateway drift, git commit |
 | `faceplate.py` | Faceplate contracts and data previews (CLI) |
 | `sites.py`, `instances.py`, `simulate.py`, `package.py`, `plan.py`, `central.py`, `cache.py` | The CLI slice: site files and precedence, instance JSON, deterministic scenarios, checksum packages, read-only deployment plans, Central mock and cache |
-| `cli.py` | `python -m dcstudio.cli`: `types`, `match`, `export`, `validate`, `site`, `instances`, `simulate`, `faceplate`, `package`, `central`, `cache`, `plan`, `sandbox verify`, `extract` |
+| `cli.py` | `python -m dcstudio.cli`: `types`, `match`, `export`, `validate`, `site`, `instances`, `simulate`, `faceplate`, `package`, `central`, `cache`, `plan`, `sandbox verify`, `extract`, `release` |
 | `tools/build_udt_library.py` | Generates `library/udts/*.json` (74 UDTs). CI checks the output is unchanged. |
 | `sim/modbus/server.py` | asyncio Modbus TCP server, standard library only. FC 1-4 only, exception 01 for writes, tables per unit id, faults from `modbus-faults.json`. Ignores a file without `demonstration: true` and keeps serving the previous one. |
 | `sim/bacnet/server.py` | BACnet/IP device 4194 on `bacpypes3` (pinned): analog-value and binary-value objects plus device properties, writes refused, `Database_Revision` changes on every reload |
@@ -367,6 +395,14 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | GET | `/api/v1/testbench/run?id=` | One result with its detail |
 | POST | `/api/v1/testbench/run` | Queue `{"jobs": [{"target", "check"}]}`; checks that do not apply are left out |
 | POST | `/api/v1/testbench/stop` | Empty the queue |
+| GET | `/api/v1/release/slots` | What slots A and B hold, with their UDT ids |
+| POST | `/api/v1/release/load` | `{"slot", "name", "data", "provider"}`: read an export or backup into a slot (memory only) |
+| POST | `/api/v1/release/workspace`, `/api/v1/release/clear` | Put a copy of the working copy in a slot, or empty it |
+| POST | `/api/v1/release/check` | Clean release check of `{"slot"}` |
+| POST | `/api/v1/release/points` | `{"slot", "typeId", "name", "data", "sheet", "columns", "offset"}`: points list against one UDT |
+| POST | `/api/v1/release/compare` | A against B, with `{"renames"}` |
+| POST | `/api/v1/release/alarms` | Alarms in A, or with `{"compare": true}` what changed from A to B |
+| POST | `/api/v1/release/parents` | `{"slot", "name", "data", "sheet", "columns"}`: parent types against a table |
 | POST | `/api/v1/faceplates` | Faceplate zip (base64 in `data`) and sandbox proof |
 | GET | `/api/v1/instances/template?id=` | CSV template |
 | POST | `/api/v1/instances` | Instances from a device list |
@@ -414,7 +450,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 255 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 272 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -425,6 +461,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_gateway_build.py`, `test_sandbox.py` | Verify & build, sandbox client and comparison (recorded fixture) |
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_learn.py` | The standard preview and its route |
+| `test_release.py` | The release issue codes (and that the library has none), reading a backup (user names only), the points list, compare, alarms, parent types, the clean check and the CLI |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 

@@ -19,6 +19,11 @@ gateway, and only one on this machine.
     dcstudio plan check  plan.json --current-udts gw-udts.json --current-tags gw-tags.json [--approval approval.json]
     dcstudio sandbox verify package-folder [--url http://127.0.0.1:18088] [--out report.json]
     dcstudio extract   manual.pdf [--out points.json]
+    dcstudio release check    release.gwbk|export.json [--provider default] [--json]
+    dcstudio release compare  a.gwbk b.gwbk [--rename RSB-02=RSB-01] [--csv out.csv]
+    dcstudio release alarms   a.gwbk [b.gwbk] [--csv out.csv]
+    dcstudio release points   export.json --type Folder/UDT --list points.xlsx [--sheet Points] [--offset 0] [--csv out.csv]
+    dcstudio release parents  export.json --table parents.xlsx [--sheet name] [--csv out.csv]
 """
 
 from __future__ import annotations
@@ -29,7 +34,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from dcstudio import extract
+from dcstudio import extract, release
 from dcstudio.cache import Cache
 from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
@@ -179,6 +184,31 @@ def main(argv: list[str] | None = None) -> int:
     extract_cmd.add_argument("--out", type=Path)
     extract_cmd.add_argument("--image", default=extract.IMAGE)
 
+    release_cmd = sub.add_parser("release", help="Release checks on an export or gateway backup. Reads files only.")
+    release_sub = release_cmd.add_subparsers(dest="release_command", required=True)
+    rel = {name: release_sub.add_parser(name) for name in ("check", "compare", "alarms", "points", "parents")}
+    rel["check"].add_argument("path", type=Path)
+    rel["compare"].add_argument("a", type=Path)
+    rel["compare"].add_argument("b", type=Path)
+    rel["compare"].add_argument("--rename", action="append", default=[], help="old=new, applied to names in B before matching")
+    rel["alarms"].add_argument("a", type=Path)
+    rel["alarms"].add_argument("b", type=Path, nargs="?")
+    rel["alarms"].add_argument("--rename", action="append", default=[])
+    rel["points"].add_argument("path", type=Path)
+    rel["points"].add_argument("--type", required=True)
+    rel["points"].add_argument("--list", type=Path, required=True)
+    rel["points"].add_argument("--offset", type=int, default=0)
+    rel["parents"].add_argument("path", type=Path)
+    rel["parents"].add_argument("--table", type=Path, required=True)
+    for name in ("points", "parents"):
+        rel[name].add_argument("--sheet", default="")
+        for column in ("point", "register", "data-type", "available") if name == "points" else ("udt", "parent"):
+            rel[name].add_argument("--" + column + "-column", default=None)
+    for cmd in rel.values():
+        cmd.add_argument("--provider", default="")
+        cmd.add_argument("--json", action="store_true", help="print the whole result as JSON")
+        cmd.add_argument("--csv", type=Path, help="also write the rows as CSV")
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -196,7 +226,57 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
+def _release(args: argparse.Namespace) -> int:
+    """Exit 0 when nothing was found, 1 when there is something for a person to look at."""
+
+    def load(path: Path) -> release.Export:
+        return release.load_export(path.read_bytes(), path.name, args.provider)
+
+    action = args.release_command
+    renames = release.parse_renames("\n".join(getattr(args, "rename", []) or []))
+    if action == "check":
+        result = release.clean_check(load(args.path))
+        rows, found = result["findings"], len(result["findings"])
+    elif action == "compare":
+        result = release.compare(load(args.a), load(args.b), renames)
+        rows = result["rows"]
+        found = len(rows)
+    elif action == "alarms":
+        result = release.alarm_report(load(args.a), load(args.b) if args.b else None, renames)
+        rows = result["rows"]
+        found = len(rows) if args.b else 0
+    elif action == "points":
+        columns = {key: value for key, value in (("point", args.point_column), ("register", args.register_column),
+                                                 ("dataType", args.data_type_column), ("available", args.available_column)) if value}
+        result = release.points_check(load(args.path), args.type, args.list.read_bytes(), args.list.name, args.sheet, columns, args.offset)
+        rows = result["rows"]
+        found = sum(1 for row in rows if row["status"] not in {"match", "not available"})
+    else:
+        columns = {key: value for key, value in (("udt", args.udt_column), ("parent", args.parent_column)) if value}
+        result = release.parent_check(load(args.path), args.table.read_bytes(), args.table.name, args.sheet, columns)
+        rows = result["rows"]
+        found = sum(1 for row in rows if row["status"] != "match")
+    if args.csv:
+        args.csv.write_text(result["csv"], encoding="utf-8")
+    if args.json:
+        _print({key: value for key, value in result.items() if key != "csv"})
+    else:
+        print(json.dumps(result.get("counts", {}), ensure_ascii=False))
+        for row in rows[:200]:
+            print("  " + " | ".join("" if row.get(key) is None else str(row.get(key)) for key in row if key not in {"raw", "other", "line", "available", "severity"}))
+        if len(rows) > 200:
+            print(f"  ... {len(rows) - 200} more; use --csv for all of them.")
+    return 1 if found else 0
+
+
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "release":
+        try:
+            return _release(args)
+        except release.ReleaseError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+
     if args.command == "extract":
         report = extract.extract(args.document.read_bytes(), args.document.name, args.image)
         if args.out:
