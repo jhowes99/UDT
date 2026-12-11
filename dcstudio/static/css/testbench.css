@@ -2,7 +2,6 @@
 body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
 header { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--nav); border-bottom: 3px solid var(--brand); color: var(--nav-text); }
 header h1 { font-size: 15px; margin: 0 6px 0 0; color: #fff; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-header h1 img { border-radius: 50%; }
 header .muted { color: #b8c7d6; }
 header a.btn, header button { font: inherit; padding: 4px 10px; border-radius: 4px; background: var(--nav-2); border: 1px solid var(--nav-line); color: var(--nav-text); cursor: pointer; text-decoration: none; white-space: nowrap; }
 header a.btn:hover, header button:hover { background: #3b5671; border-color: #6a87a3; }

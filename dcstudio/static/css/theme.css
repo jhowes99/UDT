@@ -1,9 +1,20 @@
-/* Colours and fonts shared by the studio and the Graph page: Ignition's gray chrome, navy top bar, orange main action. */
+/* Forge colours and fonts, shared by every page. Brand tokens: docs/BRAND_GUIDELINES.md.
+   Forge orange is for fills, borders and focus; orange text on a light background uses --forge-orange-text (about 5:1). */
 :root {
+  --forge-black: #111111; --forge-orange: #E68A3A; --forge-orange-text: #A85A1E; --forge-orange-line: #C46F26;
+  --forge-graphite: #25282C; --forge-dark: #17191C; --forge-light: #FAFAFA; --forge-muted: #74787E;
   --bg: #dfe4ea; --panel: #f3f5f8; --field: #ffffff; --line: #c4ccd5; --soft: #dbe1e8;
   --text: #1d2733; --muted: #5b6878; --accent: #1f6fb2; --accent-bg: #dcebf8;
-  --nav: #26394b; --nav-2: #31495f; --nav-line: #44607a; --nav-text: #e7eef5; --brand: #f6b324;
+  --nav: var(--forge-graphite); --nav-2: #33373c; --nav-line: #4a4f56; --nav-text: #eceef0; --brand: var(--forge-orange); --brand-line: var(--forge-orange-line);
   --bad: #b42318; --bad-bg: #fef3f2; --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --ok-bg: #ecfdf3;
   --mono: Consolas, "Cascadia Mono", monospace;
 }
 * { box-sizing: border-box; }
+
+/* The Forge wordmark in every page header. */
+.forge { display: flex; align-items: center; gap: 9px; margin: 0 8px 0 0; color: #fff; white-space: nowrap; }
+.forge img { display: block; flex: none; border-radius: 50%; }
+.forge .wordmark { display: flex; flex-direction: column; line-height: 1; }
+.forge .wordmark b { font-size: 16px; font-weight: 800; letter-spacing: 1.5px; }
+.forge .wordmark small { font-size: 7.5px; font-weight: 600; letter-spacing: 2.2px; color: #c9cdd2; margin-top: 2px; }
+:focus-visible { outline: 2px solid var(--forge-orange); outline-offset: 1px; }

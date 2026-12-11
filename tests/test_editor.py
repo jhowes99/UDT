@@ -157,7 +157,7 @@ class ServerTest(unittest.TestCase):
 
     def test_page_and_round_trip(self):
         with urllib.request.urlopen(self.base + "/") as response:
-            self.assertIn(b"UDT Studio", response.read())
+            self.assertIn(b"FORGE", response.read())
         summary = self.request("/api/v1/workspace")
         self.assertEqual([t["id"] for t in summary["types"]], ["UPS/UPS_Base", "UPS/UPS_Child"])
         self.assertFalse(summary["gatewayVerified"])

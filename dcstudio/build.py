@@ -28,7 +28,7 @@ FORMAT = "dcstudio-udt-build/1"
 VERIFY_FOLDER = "_StudioVerify"
 STRUCTURE_CODES = {"inheritance-cycle", "missing-type"}
 NOTE = (
-    "Ready for test means the studio checks passed and the local sandbox gateway accepted the UDTs unchanged. "
+    "Ready for test means Forge checks passed and the local sandbox gateway accepted the UDTs unchanged. "
     "It is not an approval. Production needs verified addresses and an approved equipment match."
 )
 

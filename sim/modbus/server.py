@@ -1,13 +1,13 @@
 """Read-only Modbus TCP simulator for the sandbox. Serves DEMONSTRATION values only.
 
-Registers come from a JSON file the studio writes (dcstudio-sim-modbus/1). The
+Registers come from a JSON file Forge writes (dcstudio-sim-modbus/1). The
 top-level tables answer every unit id. A "units" entry gives one unit id its
 own tables, the way a Modbus gateway fronts several devices on one IP.
 Addresses in the file are wire addresses (zero based). Write function codes
 are refused with exception 01.
 
 Faults come from a second file (dcstudio-sim-modbus-faults/1), so a person or
-the studio can make a unit misbehave on purpose:
+Forge can make a unit misbehave on purpose:
 
   normal        answer as usual
   no-response   read the request and never answer it

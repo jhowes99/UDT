@@ -2,11 +2,12 @@
 
 A named gateway is used only when both are true:
 
-- its address is set in .env (DEV_GATEWAY_URL, QA_GATEWAY_URL; compose passes them to the studio
-  as DCSTUDIO_DEV_URL and DCSTUDIO_QA_URL), as http(s)://<private IPv4 address>:<port>;
+- its address is set in .env (DEV_GATEWAY_URL, QA_GATEWAY_URL; compose passes them to Forge
+  as FORGE_DEV_URL and FORGE_QA_URL; the older DCSTUDIO_ names still work), as
+  http(s)://<private IPv4 address>:<port>;
 - its API token is in sandbox/secrets/<name>-gateway-api-token (ignored by git).
 
-A host name is refused, so company DNS cannot point the studio somewhere else, and so is a public
+A host name is refused, so company DNS cannot point Forge somewhere else, and so is a public
 or loopback address. Nothing here contacts a gateway: it only says which URLs the gateway client
 may use and which token goes with each.
 """
@@ -19,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlsplit
+
+from dcstudio.settings import setting
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRETS = ROOT / "sandbox" / "secrets"
@@ -77,7 +80,7 @@ def configured(env: Mapping[str, str] | None = None, secrets: Path = SECRETS) ->
     env = os.environ if env is None else env
     found = []
     for name, label in NAMED:
-        url = (env.get(f"DCSTUDIO_{name.upper()}_URL") or "").strip().rstrip("/")
+        url = setting(f"{name.upper()}_URL", "", env).strip().rstrip("/")
         if url:
             found.append(NamedGateway(name, label, url, secrets / f"{name}-gateway-api-token", check_url(url)))
     return found

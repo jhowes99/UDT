@@ -322,7 +322,7 @@ def _client_security(gateway: SandboxGateway) -> dict[str, Any]:
     """The security section of the gateway's own loopback connection.
 
     Every OPC UA connection names the gateway's client keystore, even with no
-    security. Its password is a secret the gateway sealed itself; the studio
+    security. Its password is a secret the gateway sealed itself; Forge
     copies it unopened and never sees the plain text.
     """
 
@@ -353,10 +353,10 @@ def ensure_opcua_connection(gateway: SandboxGateway, endpoint: str = OPCUA_ENDPO
 
 
 def restart_device(gateway: SandboxGateway, name: str, sleep: Callable[[float], None] = time.sleep) -> None:
-    """Disable, then enable, one of the studio's simulator devices, so its driver reads the device again."""
+    """Disable, then enable, one of Forge's simulator devices, so its driver reads the device again."""
 
     if name not in (DEVICE, BACNET_DEVICE):
-        raise GatewayError(f"Refusing to restart {name!r}. The studio restarts only its own simulator devices.")
+        raise GatewayError(f"Refusing to restart {name!r}. Forge restarts only its own simulator devices.")
     for enabled in (False, True):
         current = json.loads(gateway._request("GET", f"/data/api/v1/resources/find/{DEVICES}/{name}"))
         body = {key: current[key] for key in ("name", "collection", "description", "signature", "config") if key in current}

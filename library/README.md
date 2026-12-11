@@ -4,7 +4,7 @@ This is the set another engineer imports. Everything in it is a **draft**. Nothi
 
 ## UDTs
 
-Import `udts/datacenter-all.json`, or open the studio and it loads that file. There are 74 types:
+Import `udts/datacenter-all.json`, or open Forge and it loads that file. There are 74 types:
 
 - `DataCenter/Common/Device` is the shared base (name, site, building, room, asset tag).
 - Each equipment class has a protocol-neutral parent and a child per protocol: Modbus, BACnet, SNMP, MQTT, whichever that class uses.
@@ -18,15 +18,15 @@ Edit `tools/build_udt_library.py`, then run `python tools/build_udt_library.py`.
 
 ## Equipment definitions
 
-`equipment/datacenter/` is the point list the studio matches a UDT against. Names are the equipment itself, such as "UPS" and "Computer room air handler". Each file says which protocol children exist, and that no manufacturer addresses are included.
+`equipment/datacenter/` is the point list Forge matches a UDT against. Names are the equipment itself, such as "UPS" and "Computer room air handler". Each file says which protocol children exist, and that no manufacturer addresses are included.
 
-Approve one in the studio (Review & approve equipment definitions) only after a person has checked the points, data types, and units. The studio never approves a definition on its own.
+Approve one in Forge (Review & approve equipment definitions) only after a person has checked the points, data types, and units. Forge never approves a definition on its own.
 
 `equipment/electrical.ups.base.json` is a small synthetic example used by tests. Its two addresses are not from a manufacturer. It is not part of the data center library.
 
 ## Faceplates
 
-`faceplates/faceplate.datacenter.*.json` lists the points the monitoring view reads. The view itself is built in the studio with Export > Perspective faceplates: one view per class, parameter `tagPath`, no writes.
+`faceplates/faceplate.datacenter.*.json` lists the points the monitoring view reads. The view itself is built in Forge with Export > Perspective faceplates: one view per class, parameter `tagPath`, no writes.
 
 `faceplates/faceplate.ups.standard.json` belongs to the synthetic example above.
 

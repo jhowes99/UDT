@@ -7,7 +7,7 @@ The full, layered description with diagrams is in [docs/DEVELOPER.md](docs/DEVEL
 | Tree | Role |
 |---|---|
 | `ignition-datacenter-automation` | PowerShell that checks a site manifest and can write JVM settings, a HiveMQ review file, hashed RBAC, and firewall rules. It does not build UDTs. |
-| `UDT` (this repository) | UDT Studio: imports, edits, checks, proves, and shares Ignition UDTs for data center equipment. |
+| `UDT` (this repository) | Forge: imports, edits, checks, proves, and shares Ignition UDTs for data center equipment. |
 
 ## Shape
 

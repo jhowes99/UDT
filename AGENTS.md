@@ -2,7 +2,7 @@
 
 Start with [CLAUDE.md](CLAUDE.md). It is the briefing, and its **Hard rules** and **Check your work** apply to every agent. The rules below add to them.
 
-This folder is UDT Studio. `ignition-datacenter-automation` is the deployment-script baseline. Do not change those scripts from this folder unless the task says to.
+This folder is Forge. `ignition-datacenter-automation` is the deployment-script baseline. Do not change those scripts from this folder unless the task says to.
 
 ## More rules
 

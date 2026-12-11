@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($Container -ne 'dcstudio-sandbox-gateway-1') {
-    throw "Refusing to touch '$Container'. This script is for the studio sandbox only."
+    throw "Refusing to touch '$Container'. This script is for the Forge sandbox only."
 }
 foreach ($f in 'udts.json', 'tags.json') {
     if (-not (Test-Path (Join-Path $PackageDir $f))) { throw "Missing $f in $PackageDir" }

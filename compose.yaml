@@ -1,6 +1,6 @@
-# The whole UDT Studio environment: one command starts everything.
+# The whole Forge environment (formerly UDT Studio): one command starts everything.
 #
-#   docker compose up -d --build          studio + sandbox gateway
+#   docker compose up -d --build          Forge + sandbox gateway
 #   docker compose --profile sim up -d    ...plus the Modbus simulator
 #
 # Every port is published on 127.0.0.1 only, so nothing is reachable from
@@ -12,6 +12,8 @@ include:
   - sandbox/docker-compose.yml
 
 services:
+  # Forge. The service, image and project keep their old names, so the container is still
+  # dcstudio-sandbox-studio-1 and the sandbox volume is reused (see docs/MIGRATION.md).
   studio:
     build: .
     image: dcstudio-studio
@@ -22,14 +24,14 @@ services:
       # imports, and the simulator's register file) stay on your PC.
       - .:/app
     environment:
-      DCSTUDIO_SANDBOX_URL: http://gateway:8088
-      DCSTUDIO_SANDBOX_PUBLIC_URL: http://127.0.0.1:18088
+      FORGE_SANDBOX_URL: http://gateway:8088
+      FORGE_SANDBOX_PUBLIC_URL: http://127.0.0.1:18088
       # The shared Dev and QA gateways: empty, so unused, until set in .env (see .env.example).
-      DCSTUDIO_DEV_URL: ${DEV_GATEWAY_URL:-}
-      DCSTUDIO_QA_URL: ${QA_GATEWAY_URL:-}
-      GIT_AUTHOR_NAME: ${GIT_NAME:-UDT Studio}
-      GIT_AUTHOR_EMAIL: ${GIT_EMAIL:-studio@localhost}
-      GIT_COMMITTER_NAME: ${GIT_NAME:-UDT Studio}
-      GIT_COMMITTER_EMAIL: ${GIT_EMAIL:-studio@localhost}
+      FORGE_DEV_URL: ${DEV_GATEWAY_URL:-}
+      FORGE_QA_URL: ${QA_GATEWAY_URL:-}
+      GIT_AUTHOR_NAME: ${GIT_NAME:-Forge}
+      GIT_AUTHOR_EMAIL: ${GIT_EMAIL:-forge@localhost}
+      GIT_COMMITTER_NAME: ${GIT_NAME:-Forge}
+      GIT_COMMITTER_EMAIL: ${GIT_EMAIL:-forge@localhost}
     command: ["python", "-m", "dcstudio.server", "${STUDIO_SOURCE:-library/udts/datacenter-all.json}", "--save", "${STUDIO_SAVE:-work/datacenter-all.edited.json}"]
     restart: unless-stopped

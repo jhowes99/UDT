@@ -8,7 +8,7 @@ A throwaway Ignition 8.3.6 Standard gateway in Docker for studio tests. It runs 
 
 ## First run
 
-**Normally you do not need this section.** `.\start.ps1` in the repository root makes the password file and starts the sandbox, the studio, and the simulator together (see the root `compose.yaml`, which includes this file and keeps the project name `dcstudio-sandbox`, so the same container and volume are used either way).
+**Normally you do not need this section.** `.\start.ps1` in the repository root makes the password file and starts the sandbox, Forge, and the simulator together (see the root `compose.yaml`, which includes this file and keeps the project name `dcstudio-sandbox`, so the same container and volume are used either way).
 
 To run only the sandbox, create the password file, then start the gateway:
 
@@ -44,17 +44,17 @@ python -m dcstudio.cli sandbox verify work\pkg --out work\sandbox-report.json
 
 ## Simulators
 
-`docker compose -f sandbox\docker-compose.yml --profile sim up -d` adds three read-only simulators. None has a host port; only the gateway reaches them. Every value they serve is DEMONSTRATION data, written by the studio into `work\sim\`.
+`docker compose -f sandbox\docker-compose.yml --profile sim up -d` adds three read-only simulators. None has a host port; only the gateway reaches them. Every value they serve is DEMONSTRATION data, written by Forge into `work\sim\`.
 
-| Service | Gateway reaches it as | Serves from | The studio creates in the gateway |
+| Service | Gateway reaches it as | Serves from | Forge creates in the gateway |
 |---|---|---|---|
 | `sim-modbus` | `sim-modbus:502` (Modbus TCP) | `modbus-registers.json`, and faults from `modbus-faults.json` | Device `StudioVerifySim` |
 | `sim-bacnet` | `sim-bacnet:47808` (BACnet/IP, UDP), device instance 4194 | `bacnet-objects.json` | Local device `StudioVerifyLocal` and device `StudioVerifyBacnet` (COV off) |
 | `sim-opcua` | `opc.tcp://sim-opcua:4840` (no security, anonymous) | `opcua-nodes.json` | OPC connection `StudioVerifyOpcUa` |
 
-The studio's **Prove addresses (simulator)** writes those files and creates those resources once. It never changes any other device or connection, and the only device it restarts is its own `StudioVerifyBacnet`, so the BACnet driver rereads the object list.
+Forge's **Prove addresses (simulator)** writes those files and creates those resources once. It never changes any other device or connection, and the only device it restarts is its own `StudioVerifyBacnet`, so the BACnet driver rereads the object list.
 
-To make the Modbus simulator misbehave by hand, write `work\sim\modbus-faults.json`, or use **Leave the simulator in** in the studio:
+To make the Modbus simulator misbehave by hand, write `work\sim\modbus-faults.json`, or use **Leave the simulator in** in Forge:
 
 ```json
 {"format": "dcstudio-sim-modbus-faults/1", "default": {"mode": "normal"}, "units": {"2": {"mode": "no-response"}}}

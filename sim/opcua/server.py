@@ -1,8 +1,8 @@
 """Read-only OPC UA server for the sandbox. Serves DEMONSTRATION values only.
 
 It stands in for a third-party OPC UA server (an OEM's or a building
-system's), so the studio can prove a UDT's {OPCServer} binding works with a
-server other than Ignition's own. Nodes come from a JSON file the studio
+system's), so Forge can prove a UDT's {OPCServer} binding works with a
+server other than Ignition's own. Nodes come from a JSON file Forge
 writes (dcstudio-sim-opcua/1): string node ids in namespace 1, each with a
 data type and a value. The file is re-read when it changes. Security is None
 and login is anonymous, because only the sandbox can reach it. Writes are

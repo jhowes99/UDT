@@ -19,7 +19,7 @@ from dcstudio.package import MANIFEST, verify_package
 
 FORMAT = "dcstudio-sandbox-verification/1"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
-# Inside the Docker setup the studio reaches the sandbox by its compose service
+# Inside the Docker setup Forge reaches the sandbox by its compose service
 # name. Only a container may use it: on a PC a short name like this could
 # resolve through company DNS to some other machine.
 COMPOSE_SANDBOX = "gateway"

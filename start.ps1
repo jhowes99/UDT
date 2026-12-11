@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Start UDT Studio, the sandbox Ignition gateway, and the Modbus, BACnet and OPC UA simulators in Docker.
+Start Forge (formerly UDT Studio), the sandbox Ignition gateway, and the Modbus, BACnet and OPC UA simulators in Docker.
 
 .EXAMPLE
-.\start.ps1            # start everything and open the studio
+.\start.ps1            # start everything and open Forge
 .\start.ps1 -NoSim     # skip the simulators
 .\start.ps1 -Stop      # stop everything (your data is kept)
 #>
@@ -42,7 +42,7 @@ if (-not (Test-Path $password)) {
 
 New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'work\sim') | Out-Null
 $profileArgs = if ($NoSim) { @() } else { @('--profile', 'sim') }
-Say 'Starting... the first run downloads Ignition and builds the studio, which takes a few minutes.' Cyan
+Say 'Starting... the first run downloads Ignition and builds Forge, which takes a few minutes.' Cyan
 docker compose @profileArgs up -d --build
 if ($LASTEXITCODE -ne 0) { Say 'docker compose failed. See the messages above, and the Troubleshooting table in README.md.' Red; exit 1 }
 
@@ -58,18 +58,18 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep 3
 }
 if ($state -eq 'RUNNING') { Say 'Sandbox gateway: running at http://127.0.0.1:18088' Green }
-else { Say 'Sandbox gateway is still starting. The studio works without it; check again in a minute.' Yellow }
+else { Say 'Sandbox gateway is still starting. Forge works without it; check again in a minute.' Yellow }
 
 $studio = "http://127.0.0.1:$port/"
 for ($i = 0; $i -lt 30; $i++) {
     try { Invoke-WebRequest $studio -UseBasicParsing -TimeoutSec 3 | Out-Null; break } catch { Start-Sleep 2 }
 }
-Say "UDT Studio: $studio" Green
+Say "Forge: $studio" Green
 
 if (-not (Test-Path (Join-Path $secrets 'gateway-api-token'))) {
     Say ''
     Say 'One-time step left: the sandbox API key.' Yellow
-    Say 'Without it the studio works, but cannot check UDTs in the sandbox.'
+    Say 'Without it Forge works, but cannot check UDTs in the sandbox.'
     Say 'Follow "Get the sandbox API key" in README.md (about 5 minutes).'
 }
 

@@ -1,0 +1,53 @@
+# Forge implementation tracker
+
+One row per requirement of [PRODUCT_VISION.md](PRODUCT_VISION.md). The reasoning behind each row is in [FORGE_ASSESSMENT.md](FORGE_ASSESSMENT.md). Update a row in the same commit as the work it describes, and fill **Test evidence** only with something that actually ran.
+
+**Status values:** Done (works and has test evidence), Partial (some of it exists), Not started, Blocked (needs access, approval or a contract), Deferred (agreed to wait).
+
+**Baseline:** 11 December 2026, commit `a4040c9`, 289 unit tests passing. No sandbox run since 9 December 2026.
+
+| § | Requirement | Existing implementation | Proposed implementation | Status | Acceptance criteria | Test evidence | Dependencies | Known limitations |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Rebrand product identity to Forge | None. 43 "UDT Studio" references in 19 files, about 400 uses of "studio" | Rename user-facing text; keep `dcstudio` package, compose project and volume | Done | No user-facing "UDT Studio" except documented history; tests pass; same containers and volume | 11 Dec 2026: 294 unit tests pass; `test_pages` checks every page for the Forge name; studio container rebuilt and all five pages checked in the browser. No sandbox run. | None | Package and repo rename deferred (docs/MIGRATION.md) |
+| 2 | Compatibility and migration | Formats under `work/` are stable | `FORGE_*` variables with `DCSTUDIO_*` fallback; `docs/MIGRATION.md` | Partial | An old `.env` still works; migration test loads today's workspace, evidence and test bench store | 11 Dec 2026: `tests/test_settings.py` (4 tests); container reads `FORGE_*` and still lists Dev and QA. No format changed, so no migration test yet. | None | |
+| 3 | Brand assets and tokens | `static/logo.png` (old mark) | Keep `logo.png` as the icon (decided 11 Dec 2026); `--forge-*` tokens with checked contrast; text wordmark | Done | Same icon on every page; text contrast at least 4.5:1 | 11 Dec 2026: contrast ratios computed (docs/BRAND_GUIDELINES.md); `test_pages` checks the icon and wordmark | None | No new logo files by decision |
+| 7 | Workstation shell: header, navigation, context panel, status bar, environment badge | Five pages with separate headers; ☰ menu | One shell script used by every page | Not started | Same header and navigation on all pages; environment always visible; unchecked systems never shown green | None yet | §10 for the work package selector | |
+| 8 | Visual design and status colors | `theme.css` shared colors | Forge tokens; status colors distinct from brand orange; labels as well as color | Partial | Status never shown by color alone | None yet | §3 | |
+| 9 | Command Center home | None | `home.html` with real data only | Not started | Every tile opens a working tool | None yet | §10, §27, §28 | |
+| 10 | Forge Work Packages | None | `workpackage.py`, `work/packages/<id>/`, format `forge-work-package/1`, revisions | Not started | Create, save, reopen, clone, archive, import, export, compare revisions | None yet | None | |
+| 11 | Unified lifecycle | Steps exist as separate tools | Results recorded against the active package | Not started | Scenario G and H pass | None yet | §10 | |
+| 12 | Forge Connect status model | `/api/v1/gateways` for gateways only | `connect.py` with the nine states for every integration | Partial | Every integration shows a real state; none required for local work | `tests/test_gateways.py` (gateways only) | None | |
+| 13 | ClickUp connectivity | None | `clickup.py`, read-only first, behind a mock | Blocked | Connection test, permission check, no hard-coded ids | None | Approval to call ClickUp; a token | Writes visible to task guests |
+| 14 | Import story from ClickUp | None | Task URL to work package; change detection with comparison | Blocked | Scenario B and M pass | None | §13 | |
+| 15 | Discover and reuse | `match.py` (seven classes, reasons), `reuse_suggestions` | Search across library, snapshots and past packages; side-by-side compare | Partial | Scenario C passes | Existing match tests | §10 | Central and GitHub baselines not searched |
+| 16 | Requirement completeness | None | Checklist per equipment class; consolidated clarification text | Not started | Missing and conflicting items listed; nothing sent automatically | None yet | §10 | |
+| 17 | Acceptance criteria traceability | None | Criteria in the package, linked to checks; matrix CSV and Markdown | Not started | No criterion verified without a linked passing check or a manual record | None yet | §10 | |
+| 18 | Document intelligence | OCR register maps and one-lines, MIB, Sparkplug, Excel/CSV/JSON, provenance per address | Source inventory with checksums in the package; revision impact | Partial | A new document revision lists affected artifacts | Existing OCR, MIB, graph tests | §10 | OCR stays unverified until a person picks rows |
+| 19 | Reconcile sources | Release compare, points list, diff, drift | Three-way view; configured source precedence; scaling and byte order checks | Partial | Each discrepancy names its sources and a fix | `tests/test_release.py` | Dev/QA keys for actual-target column | |
+| 20 | Engineer and modify | UDT editor, raw JSON, undo/redo, bulk instances, faceplates | Results flow to the active package | Done for editing | Unknown fields kept on round trip | Existing editor and round-trip tests; sandbox 0-difference import (7 Dec) | | Search-and-replace preview not built |
+| 21 | Impact analysis | `evidence.impact` within the open document | Instances, faceplates, graph, evidence, packages; coverage labels | Partial | Verified, potential and unknown coverage shown | Existing impact test | §10 | |
+| 22 | Model relationships | Graph page: author, import, OCR, compare, candidate instances | Graph changes list affected instances; UDT changes list graph nodes | Partial | Scenario F passes | `tests/test_graph*.py` | §10 | Generic schema only |
+| 23 | Simulate and test | Simulators, fault checks, Test bench, Verify & build, release checks | One runner; change-aware selection; rerun failed; cancel | Partial | Skipped and unsupported never counted as passed | `tests/test_testbench.py`, `tests/test_sim.py`; sandbox runs 7 and 9 Dec | | SNMP not simulated |
+| 24 | Verification levels | L1–L4 exist as separate results | Level recorded per artifact and point | Partial | Simulated never shown as device proof | | Dev/QA keys for L5 | L6 outside Forge |
+| 25 | Regression and stale evidence | `regress()`, snapshots with checksums | Input checksums on every result; stale marking | Partial | Scenario L passes | Existing evidence tests | §10 | |
+| 26 | Validate and review | Issues tab, review summary from `udt-review` | One review page per package | Not started | Says what was and was not verified | None yet | §10, §27 | |
+| 27 | Exception Center | Findings scattered across tools | `exceptions.py`, one shape, filters, approved exceptions with justification | Not started | Every blocker for a package in one list | None yet | §10 | |
+| 28 | Readiness and delivery states | Five local build states | Package readiness and separate delivery state, both computed | Partial | No ready state with an unresolved required check | Existing build-state tests | §10, §27 | |
+| 29–30 | Engineering handoff package | Evidence zip with checksums, JUnit, summary | §30 structure from existing evidence; manifest schema; integrity check | Partial | Zip verifies against its manifest; only applicable parts | Existing evidence tests | §10, §17 | Restricted documents referenced by checksum, not included |
+| 31–33 | Complete & Deliver (local) | None | `deliver.py` and dialog; local export always available | Not started | Scenario H passes; blocked work exports only as BLOCKED | None yet | §29 | |
+| 34–35 | ClickUp completion summary and custom fields | None | Deterministic summary from results; field mapping discovered through the API | Blocked | Scenario I passes against a mock, then a real test task | None | §13 | |
+| 36 | Artifact hosting | None | ClickUp attachments first; others when approved | Deferred | | | Approved destinations | |
+| 37–38 | Receipts, retry, duplicate prevention | None | `forge-delivery-receipt/1`, operation keys, reconcile before retry | Not started | Scenarios J and K pass against a mock | None yet | §31 | |
+| 39 | GitHub and CI/CD | `udt-review`, PR template, tests workflow, commit from Changes | PR description from the package; dirty-tree check; draft PR later | Partial | First real `udt-review` run with a valid and an invalid PR; `paths` filter checked against required checks | `tests/test_review.py` (local only) | GitHub token for draft PRs | Not yet run on GitHub or GHE |
+| 40 | Central, Dev and QA | Central mock and cache; Dev/QA named gateways, off | Live reads when keys and contract exist | Blocked | Dev/QA reads recorded; no writes to shared gateways without a separate feature | `tests/test_gateways.py` | Keys; Central contract | |
+| 41 | Global search | Ctrl+K over UDTs; Evidence search | Categorized search over all stores | Partial | Results show source and revision | | §10 | |
+| 42 | System health and diagnostics | Test bench status panel; `/api/v1/gateways` | One health page; redacted diagnostics zip | Partial | Redaction test finds no token in the zip | | | |
+| 43 | Security and governance | Loopback, Host-header guard, gateway allow-list, no secrets in git, named approvals | Allow-list per new destination; redaction tests | Partial | Each new destination approved and tested | Existing guard tests | | Local names are attribution, not authentication |
+| 44–45 | Developer experience and workflow automation | Autosave, undo, previews, plain-English help | Automations driven by package results | Partial | | | §10 | |
+| 46 | Engineering templates | None | After two or three real packages | Deferred | | | | |
+| 47 | AI assistance | None | Optional, never authoritative | Deferred | | | Organizational approval | |
+| 48 | Performance and reliability | Background Test bench runner; atomic saves | Format versions and migrations for new stores | Partial | | | | |
+| 49 | Maintainability and handoff | README, DEVELOPER, ARCHITECTURE, CLAUDE, Learn page | `docs/HANDOFF.md`; browser end-to-end tests | Partial | Scenario N with a new maintainer | | Browser test tool | |
+| 50 | Documentation structure | See assessment §29 | New docs per phase, no duplicates | Partial | | | | |
+| 51 | Local workflow metrics | None | Optional, local, no individual scoring | Deferred | | | Pilot | |
+| 58 | Forge principles in CLAUDE.md | None | Add the 16 principles after Phase 0 | Done | Present without overwriting existing rules | CLAUDE.md, "Forge product principles" | | |

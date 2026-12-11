@@ -1,6 +1,6 @@
 """Read-only BACnet/IP simulator for the sandbox. Serves DEMONSTRATION values only.
 
-Objects come from a JSON file the studio writes (dcstudio-sim-bacnet/1). The
+Objects come from a JSON file Forge writes (dcstudio-sim-bacnet/1). The
 file is re-read when it changes, and the object list is replaced. Numbers are
 analog-value objects and booleans binary-value objects. Text goes into the
 device object's own properties (vendor name, model name, firmware revision,

@@ -29,6 +29,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 from dcstudio import extract, gateways
+from dcstudio.settings import setting
 from dcstudio.addresses import AddressError
 from dcstudio.approvals import ApprovalError, decide, history
 from dcstudio.diff import diff_documents, summarize
@@ -65,8 +66,8 @@ OEM_SOURCES = ROOT / "library" / "oem" / "ups.sources.json"
 MAX_BODY = 1_000_000
 MAX_UPLOAD = 40_000_000
 MAX_BACKUP_UPLOAD = 700_000_000
-SANDBOX_URL = os.environ.get("DCSTUDIO_SANDBOX_URL", "http://127.0.0.1:18088")
-SANDBOX_PUBLIC_URL = os.environ.get("DCSTUDIO_SANDBOX_PUBLIC_URL", SANDBOX_URL)
+SANDBOX_URL = setting("SANDBOX_URL", "http://127.0.0.1:18088")
+SANDBOX_PUBLIC_URL = setting("SANDBOX_PUBLIC_URL", SANDBOX_URL)
 SANDBOX_TOKEN = ROOT / "sandbox" / "secrets" / "gateway-api-token"
 BUILDS = ROOT / "work" / "builds"
 UDT_SOURCES = [
@@ -430,7 +431,7 @@ def make_handler(
                 return False
             if not loopback_host_header(self.headers.get("Host")):
                 self.close_connection = True
-                self._error(HTTPStatus.FORBIDDEN, "Open the studio as http://127.0.0.1 or http://localhost.")
+                self._error(HTTPStatus.FORBIDDEN, "Open Forge as http://127.0.0.1 or http://localhost.")
                 return False
             return True
 
@@ -529,7 +530,7 @@ def make_handler(
             return {"files": [{k: v for k, v in item.items() if k != "path"} for item in udt_files(sources)]}
 
         def get_gateways(self, query: dict[str, list[str]]) -> dict[str, Any]:
-            """The gateways the studio may use. Contacts none of them."""
+            """The gateways Forge may use. Contacts none of them."""
             return {"sandbox": {"name": "sandbox", "label": "Sandbox (this PC)", "url": SANDBOX_URL, "publicUrl": SANDBOX_PUBLIC_URL,
                                 "state": "ready" if SANDBOX_TOKEN.exists() else "no token"},
                     "named": [gateway.as_dict() for gateway in gateways.configured()]}
@@ -803,7 +804,7 @@ def make_handler(
                 job = as_dict(job)
                 target, check = str(job.get("target") or ""), str(job.get("check") or "")
                 if target != BENCH_LIBRARY and target not in types:
-                    raise ValueError(f"No UDT {target!r} is open in the studio.")
+                    raise ValueError(f"No UDT {target!r} is open in Forge.")
                 if check in bench_applicable(types, target):
                     wanted.append((target, check))
             if not wanted:
@@ -1131,7 +1132,7 @@ def build_server(
     host: str = "127.0.0.1",
 ) -> tuple[ThreadingHTTPServer, Workspace]:
     if host not in LOOPBACK and not IN_CONTAINER:
-        raise ValueError("The studio listens on this PC only. Another address is allowed only inside its Docker container, which publishes the port on 127.0.0.1.")
+        raise ValueError("Forge listens on this PC only. Another address is allowed only inside its Docker container, which publishes the port on 127.0.0.1.")
     save_path = save or (ROOT / "work" / f"{source.stem}.edited.json")
     if save_path.resolve() == source.resolve():
         raise ValueError("The editor does not overwrite the source export. Choose another --save path.")
@@ -1149,7 +1150,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("source", type=Path, nargs="?", default=ROOT / "library" / "udts" / "datacenter-all.json")
     parser.add_argument("--save", type=Path)
     parser.add_argument("--port", type=int, default=8420)
-    parser.add_argument("--host", default=os.environ.get("DCSTUDIO_HOST", "127.0.0.1"), help="Only inside the Docker container may this be anything but 127.0.0.1.")
+    parser.add_argument("--host", default=setting("HOST", "127.0.0.1"), help="Only inside the Docker container may this be anything but 127.0.0.1.")
     parser.add_argument("--autosave", type=float, default=120, help="Seconds between automatic saves of unsaved edits. 0 turns it off.")
     args = parser.parse_args(argv)
     server, workspace = build_server(args.source, args.save, args.port, autosave=args.autosave, host=args.host)

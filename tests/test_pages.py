@@ -1,4 +1,4 @@
-"""Static checks of the studio's web pages. No browser needed.
+"""Static checks of Forge's web pages. No browser needed.
 
 The page is plain HTML plus plain scripts, so a script that looks up an
 element the page no longer has fails only when someone clicks it. These
@@ -42,6 +42,15 @@ class PageTest(unittest.TestCase):
                 self.assertTrue((STATIC / "css" / name).is_file(), f"{page} loads css/{name}, which does not exist")
             self.assertNotRegex(html, r"<script>|<style>", f"{page} has inline script or style again")
 
+    def test_every_page_carries_the_forge_name_and_the_same_icon(self):
+        for page in PAGES:
+            html = read(page)
+            self.assertIn('<link rel="icon" type="image/png" href="/logo.png">', html, page)
+            self.assertIn("<b>FORGE</b><small>ENGINEERING WORKBENCH</small>", html, page)
+            self.assertNotIn("UDT Studio", html, page)
+            self.assertRegex(html, r"<title>[^<]*Forge</title>", page)
+        self.assertTrue((STATIC / "logo.png").is_file())
+
     def test_every_script_file_is_loaded_by_a_page(self):
         loaded = {name for page in PAGES for name in SCRIPT.findall(read(page))}
         on_disk = {path.name for path in (STATIC / "js").glob("*.js")}
@@ -78,7 +87,7 @@ class PageTest(unittest.TestCase):
         for code, body in entries.items():
             for key in ("title", "short", "why", "fix"):
                 self.assertIn(f"    {key}: ", body, f"ISSUE_HELP {code} has no {key}")
-        # Every issue the studio's checks can raise is shown in the Issues tab, so each needs help text.
+        # Every issue Forge's checks can raise is shown in the Issues tab, so each needs help text.
         raised = set()
         for module in ("validation.py", "standards.py"):
             source = (STATIC.parent / module).read_text(encoding="utf-8")

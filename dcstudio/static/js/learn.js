@@ -129,7 +129,7 @@ const LIVE = {
     const row = [...d.members, ...d.inherited].find(m => m.path === "Input/VoltageL1");
     const tag = findTag(d.native, "Input/VoltageL1");
     return [
-      el("p", {}, "The studio's members table shows ", code("Input/VoltageL1"), "'s address as text:"),
+      el("p", {}, "Forge's members table shows ", code("Input/VoltageL1"), "'s address as text:"),
       el("pre", { className: "json", text: row ? row.opcItemPath : "" }),
       el("p", { text: "In the JSON it is kept as bindings, which is what Ignition needs:" }),
       json({ opcItemPath: tag && tag.opcItemPath, opcServer: tag && tag.opcServer }),
@@ -196,7 +196,7 @@ const LIVE = {
   async issues() {
     const [d, summary] = await Promise.all([detailOf(EXAMPLE), get("/api/v1/workspace")]);
     const help = code => (typeof ISSUE_HELP !== "undefined" && ISSUE_HELP[code]) || {};
-    const out = [el("p", { text: "Across the open library the studio finds: " + Object.entries(summary.validation || {}).filter(([, n]) => typeof n === "number").map(([k, n]) => n + " " + k).join(", ") + "." })];
+    const out = [el("p", { text: "Across the open library Forge finds: " + Object.entries(summary.validation || {}).filter(([, n]) => typeof n === "number").map(([k, n]) => n + " " + k).join(", ") + "." })];
     if (d.issues.length) {
       out.push(el("p", { text: shortName(EXAMPLE) + " has these, each with its explanation:" }));
       out.push(table(["Severity", "Issue", "Why it matters", "Fix"], d.issues.slice(0, 6).map(i => [i.severity, help(i.code).title || i.code, help(i.code).why || i.message, help(i.code).fix || ""])));
@@ -211,7 +211,7 @@ const LIVE = {
     const help = code => (typeof ISSUE_HELP !== "undefined" && ISSUE_HELP[code]) || {};
     const codes = ["nested-self", "memory-device-point", "summary-alert-constant", "command-saved-on", "name-whitespace", "reference-missing"];
     return [
-      el("p", { text: "The checks added after these defects were found in released artifacts. Each runs in the Issues tab, in Verify & build, and in the clean release check. The library in this studio has none of them." }),
+      el("p", { text: "The checks added after these defects were found in released artifacts. Each runs in the Issues tab, in Verify & build, and in the clean release check. The library in Forge has none of them." }),
       table(["Issue", "Why it matters", "Fix"], codes.filter(c => help(c).title).map(c => [help(c).title, help(c).why, help(c).fix])),
     ];
   },
@@ -234,12 +234,12 @@ const LIVE = {
 
   rules() {
     return [table(["Rule", "Why"], [
-      ["This PC only", "The studio talks only to gateways on this PC, and refuses any request not addressed to this PC."],
+      ["This PC only", "Forge talks only to gateways on this PC, and refuses any request not addressed to this PC."],
       ["Never invent", "Register addresses, OIDs, OPC paths and API fields come from a named document, or stay unknown."],
       ["People sign", "Only a named person approves an equipment definition or signs off an address, through the UI."],
       ["Nothing is production-ready yet", "Not until definitions are approved and addresses signed off."],
       ["No secrets in git", ".env, sandbox/secrets/, work/ and *.gwbk are never committed."],
-      ["People push", "The studio commits and never pushes. A person runs git push."],
+      ["People push", "Forge commits and never pushes. A person runs git push."],
     ])];
   },
 };
@@ -297,10 +297,10 @@ function renderHome() {
   const next = LESSONS.find(l => !done.has(l.id));
   $("lesson").replaceChildren(
     el("h1", { text: "Learn UDTs with the real library" }),
-    el("p", { className: "lead", text: "Short lessons for anyone new to Ignition UDTs. Each one shows the idea on the data center library that is open in the studio, lets you try it on the real screens, and ends with a quick self-check." }),
+    el("p", { className: "lead", text: "Short lessons for anyone new to Ignition UDTs. Each one shows the idea on the data center library that is open in Forge, lets you try it on the real screens, and ends with a quick self-check." }),
     el("div", { className: "row" },
       el("a", { className: "btn primary", href: "#" + (next || LESSONS[0]).id, text: next && done.size ? "Carry on: " + next.title : "Start the first lesson" }),
-      el("button", { text: "Take the studio tour", onclick: () => Tour.start("studio") })),
+      el("button", { text: "Take the editor tour", onclick: () => Tour.start("studio") })),
     el("div", { className: "modules" }, ...MODULES.map(module => {
       const lessons = LESSONS.filter(l => l.module === module.id);
       const finished = lessons.filter(l => done.has(l.id)).length;
@@ -313,7 +313,7 @@ function renderHome() {
     el("h2", { text: "Guided tours of the real screens" }),
     el("div", { className: "modules" }, ...TOURS.map(tour => el("button", { className: "moduleCard", onclick: () => Tour.start(tour.id) },
       el("div", { className: "moduleTitle", text: tour.title }),
-      el("div", { className: "muted", text: tour.steps.length + " steps on " + (tour.page === "/" ? "the studio" : "the test bench") + ". Use Next, Back, the arrow keys, or Esc to stop." })))),
+      el("div", { className: "muted", text: tour.steps.length + " steps on " + (tour.page === "/" ? "the editor" : "the test bench") + ". Use Next, Back, the arrow keys, or Esc to stop." })))),
     el("p", { className: "muted small", text: "Your progress is kept in this browser only. Nothing here changes the library: the live examples read it, and the only thing that runs is a test bench check you ask for." }),
   );
 }
@@ -383,7 +383,7 @@ async function renderLesson(lesson) {
     const nodes = lesson.live.startsWith("bench:") ? await bench(lesson.live.slice(6)) : await LIVE[lesson.live]();
     live.replaceChildren(...[].concat(nodes).filter(Boolean));
   } catch (error) {
-    live.replaceChildren(note("Could not read the example: " + error.message + ". Is the studio running?"));
+    live.replaceChildren(note("Could not read the example: " + error.message + ". Is Forge running?"));
   }
 }
 

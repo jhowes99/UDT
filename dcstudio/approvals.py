@@ -3,7 +3,7 @@
 An approval changes one definition file from draft to approved and adds an
 entry to library/approvals/equipment-approvals.json with the person's name,
 the time, the reason, and a SHA-256 of the contract that was approved. A
-revoke puts it back to draft the same way. Nothing in the studio approves on
+revoke puts it back to draft the same way. Nothing in Forge approves on
 its own. If the generator later changes a contract, the approval is voided.
 """
 

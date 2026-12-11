@@ -15,7 +15,7 @@ const MODULES = [
   {
     "id": "alarms",
     "title": "Alarms, history and standards",
-    "blurb": "What should alarm, what should be logged, and how the studio checks it."
+    "blurb": "What should alarm, what should be logged, and how Forge checks it."
   },
   {
     "id": "proving",
@@ -44,15 +44,15 @@ const LESSONS = [
       "A **UDT** (User Defined Type) is a template for one kind of equipment. Ignition calls it a Data Type. The template says which tags a UPS has, such as input voltage, load and battery runtime, what type each one is, and where its value comes from.",
       "A **definition** is the template. An **instance** is one real device made from it. A site with forty UPS units has one UPS definition and forty instances. Each instance gets every member of the definition, so an instance named `UPS_A1` has tags like `UPS_A1/Input/VoltageL1`.",
       "The payoff is consistency. Fix or extend the definition once and every instance follows. Screens, alarms and reports can be built once for the UDT and reused for every device of that kind.",
-      "Definitions live in Ignition's `_types_` folder. The studio names each one by its **type id**: the folder path under `_types_` plus its name, for example `DataCenter/Electrical/UPS/UPS_Modbus`."
+      "Definitions live in Ignition's `_types_` folder. Forge names each one by its **type id**: the folder path under `_types_` plus its name, for example `DataCenter/Electrical/UPS/UPS_Modbus`."
     ],
     "live": "udt-card",
     "try": [
-      { "label": "Tour the studio screen", "tour": "studio" }
+      { "label": "Tour Forge screen", "tour": "studio" }
     ],
     "watch": [
       "A UDT describes a kind of equipment, not a particular model's register map. Model-specific addresses come later, in a child UDT or on the instance.",
-      "The studio edits definitions. It never writes to a production gateway."
+      "Forge edits definitions. It never writes to a production gateway."
     ],
     "quiz": [
       {
@@ -87,11 +87,11 @@ const LESSONS = [
     ],
     "live": "value-sources",
     "try": [
-      { "label": "Open UPS_Modbus in the studio", "href": "/?udt=DataCenter/Electrical/UPS/UPS_Modbus" }
+      { "label": "Open UPS_Modbus in Forge", "href": "/?udt=DataCenter/Electrical/UPS/UPS_Modbus" }
     ],
     "watch": [
-      "Equipment points should be Read Only. The studio flags a member that anyone could write to from a screen or script.",
-      "A db member needs a database connection, which Ignition Edge does not have. The studio flags it."
+      "Equipment points should be Read Only. Forge flags a member that anyone could write to from a screen or script.",
+      "A db member needs a database connection, which Ignition Edge does not have. Forge flags it."
     ],
     "quiz": [
       {
@@ -126,11 +126,11 @@ const LESSONS = [
     ],
     "live": "family",
     "try": [
-      { "label": "Tour the studio screen", "tour": "studio" }
+      { "label": "Tour Forge screen", "tour": "studio" }
     ],
     "watch": [
       "Change an approved definition with care: every child and every instance gets the change. Add a child instead when one model needs something extra.",
-      "The studio refuses a parent that would make a loop, for example A inherits B and B inherits A."
+      "Forge refuses a parent that would make a loop, for example A inherits B and B inherits A."
     ],
     "quiz": [
       {
@@ -149,17 +149,17 @@ const LESSONS = [
     "learn": [
       "That a UDT is just JSON",
       "The properties you will see most",
-      "Why the studio keeps properties it does not know"
+      "Why Forge keeps properties it does not know"
     ],
     "body": [
-      "When you export tags from the Designer you get JSON. The studio reads and writes exactly that JSON, so anything it makes can be imported in the Designer: Tag Browser, UDT Definitions, right-click, Import Tags.",
+      "When you export tags from the Designer you get JSON. Forge reads and writes exactly that JSON, so anything it makes can be imported in the Designer: Tag Browser, UDT Definitions, right-click, Import Tags.",
       "A definition has `tagType` `UdtType`. A child names its parent in `typeId`. Members are in `tags`. Each member has `name`, `tagType` (usually `AtomicTag`), `dataType`, `valueSource`, and for an opc member `opcItemPath` and `opcServer`.",
-      "The studio keeps every property it does not understand exactly as it was. An export goes back out with nothing lost.",
-      "The **Native JSON** tab at the bottom of the studio shows this JSON for the UDT you have open."
+      "Forge keeps every property it does not understand exactly as it was. An export goes back out with nothing lost.",
+      "The **Native JSON** tab at the bottom of the editor shows this JSON for the UDT you have open."
     ],
     "live": "member-json",
     "try": [
-      { "label": "See the Native JSON in the studio", "tour": "studio", "step": "native" }
+      { "label": "See the Native JSON in Forge", "tour": "studio", "step": "native" }
     ],
     "watch": [
       "Do not edit the library JSON in library/udts by hand. It is generated by tools/build_udt_library.py: change the generator and run it."
@@ -190,11 +190,11 @@ const LESSONS = [
     ],
     "live": "parameters",
     "try": [
-      { "label": "Find the parameters in the studio", "tour": "addresses" }
+      { "label": "Find the parameters in Forge", "tour": "addresses" }
     ],
     "watch": [
       "Use String parameters for limits such as an alarm setpoint. Proven in the sandbox: a Float4 parameter comes back as Integer.",
-      "A member that uses {Something} that no parameter declares is flagged by the studio."
+      "A member that uses {Something} that no parameter declares is flagged by Forge."
     ],
     "quiz": [
       {
@@ -213,17 +213,17 @@ const LESSONS = [
     "learn": [
       "The difference between text and a parameter binding",
       "The binding form Ignition 8.3 needs",
-      "What the studio fixes for you"
+      "What Forge fixes for you"
     ],
     "body": [
       "In the Designer you type `ns=1;s=[{DeviceName}]{Addr_Input_VoltageL1}` and it looks like text. In the JSON it must be a **binding**: `{\"bindType\":\"parameter\",\"binding\":\"ns=1;s=[{DeviceName}]{Addr_Input_VoltageL1}\"}`.",
       "This was proven in the sandbox: a `{Param}` written as plain text in `opcItemPath`, `sourceTagPath` or `opcServer` is not filled in, and the member reads Bad quality.",
-      "The studio shows a binding as plain text so it is easy to read, keeps it as a binding in the JSON, and turns plain text into a binding when it loads or imports a UDT. The `parameter-not-bound` issue flags any that are left.",
+      "Forge shows a binding as plain text so it is easy to read, keeps it as a binding in the JSON, and turns plain text into a binding when it loads or imports a UDT. The `parameter-not-bound` issue flags any that are left.",
       "An alarm setpoint taken from a parameter is different again. It must be an expression binding: `{\"bindType\":\"Expression\",\"value\":\"{AlmLoadHighPct}\"}`. The alarms lesson shows it."
     ],
     "live": "binding",
     "try": [
-      { "label": "See the address column in the studio", "tour": "addresses" }
+      { "label": "See the address column in Forge", "tour": "addresses" }
     ],
     "watch": [
       "If every member of a new UDT reads Bad in the sandbox, look at the JSON first: plain text where a binding should be is the usual cause."
@@ -282,9 +282,9 @@ const LESSONS = [
       "Who can sign off"
     ],
     "body": [
-      "A wrong address reads the wrong value, and a wrong value on a UPS or a chiller can mislead the people running the room. So every address in the studio carries where it came from: the manufacturer's register map, MIB or points list, the document name and the page.",
+      "A wrong address reads the wrong value, and a wrong value on a UPS or a chiller can mislead the people running the room. So every address in Forge carries where it came from: the manufacturer's register map, MIB or points list, the document name and the page.",
       "You can read the document with OCR from **Tools > Device addresses**, or type the value together with the document's name. Either way the address is saved as **not signed off**.",
-      "Only a named person signs an address off, after checking it against the document. The studio records who, when and why. Nothing can sign off for them, including automated tools.",
+      "Only a named person signs an address off, after checking it against the document. Forge records who, when and why. Nothing can sign off for them, including automated tools.",
       "Until every address is signed off and the equipment definition is approved, nothing is production-ready. Today nothing is."
     ],
     "live": "address-status",
@@ -321,10 +321,10 @@ const LESSONS = [
     ],
     "live": "standard-alarms",
     "try": [
-      { "label": "Find Add standard alarms in the studio", "tour": "studio", "step": "tools" }
+      { "label": "Find Add standard alarms in Forge", "tour": "studio", "step": "tools" }
     ],
     "watch": [
-      "Starting values for limits are only a start. The studio flags every limit still at its starting value until the site confirms it.",
+      "Starting values for limits are only a start. Forge flags every limit still at its starting value until the site confirms it.",
       "Priorities in the standards file are suggestions for review, not site policy."
     ],
     "quiz": [
@@ -353,7 +353,7 @@ const LESSONS = [
     ],
     "live": "standard-history",
     "try": [
-      { "label": "Tour the studio screen", "tour": "studio" }
+      { "label": "Tour Forge screen", "tour": "studio" }
     ],
     "watch": [
       "History has not been proven against a database in the sandbox yet. It is on the roadmap."
@@ -374,14 +374,14 @@ const LESSONS = [
     "minutes": 4,
     "learn": [
       "What the standards file holds",
-      "How the studio applies it",
+      "How Forge applies it",
       "How to read an issue: what, why, fix"
     ],
     "body": [
       "`library/standards/datacenter.standards.json` says, for each kind of equipment, which members should alarm and how, and which should keep history. It is a draft: starting points for review, not site policy.",
       "**Tools > Add standard alarms & history** writes them into the UDT you have open. You can undo it.",
-      "The **Issues** tab lists what the studio's checks found on the open UDT. Each issue says what is wrong, why it matters and how to fix it, with a link to Ignition's documentation. Click one to jump to its row.",
-      "An `error` must be fixed before production. A `warning` deserves a look and may be fine. The checks are the studio's own; only the sandbox proves what Ignition does."
+      "The **Issues** tab lists what Forge's checks found on the open UDT. Each issue says what is wrong, why it matters and how to fix it, with a link to Ignition's documentation. Click one to jump to its row.",
+      "An `error` must be fixed before production. A `warning` deserves a look and may be fine. The checks are Forge's own; only the sandbox proves what Ignition does."
     ],
     "live": "issues",
     "try": [
@@ -395,7 +395,7 @@ const LESSONS = [
         "q": "The Issues tab is empty for a new UDT. Is it ready for production?",
         "options": ["Yes", "No: it still needs the sandbox, approval of the definition, and signed-off addresses"],
         "answer": 1,
-        "why": "The studio's checks are one step. Production also needs a named person's approval and sign-off."
+        "why": "Forge's checks are one step. Production also needs a named person's approval and sign-off."
       }
     ]
   },
@@ -410,10 +410,10 @@ const LESSONS = [
       "What the evidence package is for"
     ],
     "body": [
-      "The **sandbox** is a private Ignition 8.3.6 gateway in Docker on your PC, in trial mode. It is the only gateway the studio talks to. Nothing reaches production from here.",
-      "**Verify & build** runs the studio's checks, then imports the UDT into the sandbox and reads it back. A pass means Ignition kept it exactly as built: 0 differences.",
+      "The **sandbox** is a private Ignition 8.3.6 gateway in Docker on your PC, in trial mode. It is the only gateway Forge talks to. Nothing reaches production from here.",
+      "**Verify & build** runs Forge's checks, then imports the UDT into the sandbox and reads it back. A pass means Ignition kept it exactly as built: 0 differences.",
       "Every build, even a failed one, writes an **evidence package**: the files, checksums and every check's result. Reviewers and QA use it to see what was proven.",
-      "If the sandbox trial has run out, device reads and scripts stop. The studio restarts the trial before a check. Restarting the container does not."
+      "If the sandbox trial has run out, device reads and scripts stop. Forge restarts the trial before a check. Restarting the container does not."
     ],
     "live": "bench:build",
     "try": [
@@ -501,29 +501,29 @@ const LESSONS = [
     "minutes": 5,
     "learn": [
       "The path from Central baseline to release",
-      "Where the studio fits and where it stops",
+      "Where Forge fits and where it stops",
       "The rules that keep it safe"
     ],
     "body": [
       "1. Start from the authorized Central baseline. The local cache is not authoritative.",
-      "2. Build in the studio: make or change UDTs, compare with the original under **Changes**.",
+      "2. Build in Forge: make or change UDTs, compare with the original under **Changes**.",
       "3. Verify locally: work through the Issues tab, run Verify & build, and use the test bench for the sandbox checks.",
       "4. Hand off through the existing GitHub branches and pull requests, with the evidence package. Formal QA and Central testing follow.",
       "5. Release through the existing controls, including Copia where it applies. Refresh the cache for the next task."
     ],
     "live": "rules",
     "try": [
-      { "label": "Tour the studio screen", "tour": "studio" },
+      { "label": "Tour Forge screen", "tour": "studio" },
       { "label": "Open the test bench", "href": "/test.html" }
     ],
     "watch": [
-      "The studio commits to the branch that is checked out and never pushes. A person runs git push.",
+      "Forge commits to the branch that is checked out and never pushes. A person runs git push.",
       "Local sandbox results add to Central acceptance testing. They do not replace it."
     ],
     "quiz": [
       {
         "q": "Who signs off a device address?",
-        "options": ["The studio, after OCR", "A named person, through the UI", "CI, when the tests pass"],
+        "options": ["Forge, after OCR", "A named person, through the UI", "CI, when the tests pass"],
         "answer": 1,
         "why": "Only a named person approves definitions or signs off addresses."
       }
@@ -537,13 +537,13 @@ const LESSONS = [
     "learn": [
       "What a nested UDT instance is",
       "Three ways a UDT ends up inside itself",
-      "How the studio flags it"
+      "How Forge flags it"
     ],
     "body": [
       "A UDT can hold an instance of another UDT as a member. A PSK UDT holds breaker instances; a breaker holds a PQM. That is normal.",
       "It breaks when the chain comes back to where it started. Ignition cannot build a type that includes itself, so instances fail or show errors.",
       "It happens three ways: **directly** (a UPS UDT with a member that is a UPS), **through another UDT** (A holds a B, and B holds an A), or **through a parent** (a parent holds an instance of its own child, and the child inherits that member).",
-      "A real case: a UPS UDT in a released EPMS_MISC library held an instance of its own type. It was found when that release was integrated in December 2026. The studio now raises `nested-self` as a blocking issue, naming the chain, for example `UPS > Bypass is a UPS`."
+      "A real case: a UPS UDT in a released EPMS_MISC library held an instance of its own type. It was found when that release was integrated in December 2026. Forge now raises `nested-self` as a blocking issue, naming the chain, for example `UPS > Bypass is a UPS`."
     ],
     "live": "release-rules",
     "try": [
@@ -561,7 +561,7 @@ const LESSONS = [
         "q": "A Breaker UDT inherits from Device, and Device holds an instance of Breaker. What happens?",
         "options": [
           "Nothing, inheritance and nesting are separate",
-          "Breaker contains itself through its parent, and the studio flags nested-self",
+          "Breaker contains itself through its parent, and Forge flags nested-self",
           "Only Device is affected"
         ],
         "answer": 1,
@@ -582,8 +582,8 @@ const LESSONS = [
     "body": [
       "A memory tag holds whatever value it was saved with. It never reads the device. In a backup it looks just like a real reading.",
       "A real case: in one released skid backup, breaker and switch positions inside the breaker instances were memory tags. The screens showed a position, but it was the saved one, not the breaker's.",
-      "The studio raises `memory-device-point` when a UDT that reads its device over OPC has a memory member whose name looks like a device point: Position, Present, Closed, Tripped or Withdrawn. It checks instance overrides too.",
-      "`Summary_Alert` should roll up the device's own alarms. Saved as a fixed `True` or `False`, it is always on or never on. The studio raises `summary-alert-constant`.",
+      "Forge raises `memory-device-point` when a UDT that reads its device over OPC has a memory member whose name looks like a device point: Position, Present, Closed, Tripped or Withdrawn. It checks instance overrides too.",
+      "`Summary_Alert` should roll up the device's own alarms. Saved as a fixed `True` or `False`, it is always on or never on. Forge raises `summary-alert-constant`.",
       "A base UDT whose members are all memory placeholders is fine. A protocol child replaces them with device reads, so the check skips UDTs that read nothing from a device."
     ],
     "live": "release-rules",
@@ -621,9 +621,9 @@ const LESSONS = [
       "References to a member that is not there"
     ],
     "body": [
-      "A command point such as `CMD_SE_A` works by change: the button writes 1 and a script runs. If the backup saved it as 1, the first press changes nothing and the action never runs. The studio raises `command-saved-on`. Save command points as 0, and have the button write 0 and then 1.",
-      "A name with a space at the end, such as `ERMS_Active `, looks the same on screen. Every reference uses the name without the space and finds nothing. The studio raises `name-whitespace` as an error.",
-      "An expression or alarm can refer to another member with `{[.]Path}`. If that member is missing, the tag reads Bad quality and an alarm bound to it never fires. A real case: alarms bound to `Setpoint_Alt` in an Alarm_Control that did not have it. The studio raises `reference-missing`, and follows the path into nested UDTs."
+      "A command point such as `CMD_SE_A` works by change: the button writes 1 and a script runs. If the backup saved it as 1, the first press changes nothing and the action never runs. Forge raises `command-saved-on`. Save command points as 0, and have the button write 0 and then 1.",
+      "A name with a space at the end, such as `ERMS_Active `, looks the same on screen. Every reference uses the name without the space and finds nothing. Forge raises `name-whitespace` as an error.",
+      "An expression or alarm can refer to another member with `{[.]Path}`. If that member is missing, the tag reads Bad quality and an alarm bound to it never fires. A real case: alarms bound to `Setpoint_Alt` in an Alarm_Control that did not have it. Forge raises `reference-missing`, and follows the path into nested UDTs."
     ],
     "live": "release-rules",
     "try": [
@@ -717,12 +717,12 @@ const GLOSSARY = [
   ["Quality", "Whether a value can be trusted. Good, or Bad and its reasons."],
   ["OPC item path", "The address of one value on an OPC UA server."],
   ["Addr_ parameter", "In this library, the parameter that holds one point's device address."],
-  ["Sandbox", "The private Ignition 8.3.6 gateway in Docker on your PC. The only gateway the studio talks to."],
+  ["Sandbox", "The private Ignition 8.3.6 gateway in Docker on your PC. The only gateway Forge talks to."],
   ["Simulator", "A read-only fake device next to the sandbox, serving DEMONSTRATION values."],
   ["Evidence package", "What Verify & build wrote: files, checksums and every check's result."],
   ["Sign-off", "A named person confirming an address against its source document."],
   ["Approval", "A named person accepting an equipment definition."],
-  ["Central", "The authorized source of baselines. The studio starts from it and hands back to it."]
+  ["Central", "The authorized source of baselines. Forge starts from it and hands back to it."]
 ];
 
 // Guided tours. Each step points at an element id on its page. "do" runs first, actions separated by ";":
@@ -730,7 +730,7 @@ const GLOSSARY = [
 const TOURS = [
   {
     "id": "studio",
-    "title": "The studio screen",
+    "title": "Forge screen",
     "page": "/",
     "steps": [
       { "id": "tree", "target": "tree", "do": "select:DataCenter/Electrical/UPS/UPS_Modbus", "title": "The library", "text": "Every UDT definition, in its folders. The folder path plus the name is the type id. Type in the box above to filter, for example modbus." },
@@ -740,7 +740,7 @@ const TOURS = [
       { "id": "members", "target": "membersHead", "title": "Members", "text": "Every tag in the UDT. Hover a column heading for what it means. Grey rows are inherited from a parent." },
       { "id": "inherited", "target": "showInherited", "title": "Inherited members", "text": "Untick to see only what this UDT adds or overrides." },
       { "id": "params", "target": "pane-params", "do": "pane:params", "title": "Parameters", "text": "The values each instance fills in, such as DeviceName and the Addr_ parameters." },
-      { "id": "issues", "target": "pane-issues", "do": "pane:issues", "title": "Issues", "text": "What the studio's checks found, why it matters and how to fix it. Click an issue to jump to its row." },
+      { "id": "issues", "target": "pane-issues", "do": "pane:issues", "title": "Issues", "text": "What Forge's checks found, why it matters and how to fix it. Click an issue to jump to its row." },
       { "id": "match", "target": "pane-match", "do": "pane:match", "title": "Equipment", "text": "How this UDT compares with the equipment definitions. Only a named person approves one." },
       { "id": "tools", "target": "toolsMenu", "do": "open:toolsMenu", "title": "Tools", "text": "Device addresses with their sources, the simulator proof, standard alarms and history, and tags from a device list." },
       { "id": "build", "target": "buildBtn", "do": "close:toolsMenu", "title": "Verify & build", "text": "Runs every check, proves the UDT in the sandbox, and writes the evidence package. Ctrl+Enter does the same." },
@@ -756,7 +756,7 @@ const TOURS = [
     "steps": [
       { "id": "pick", "target": "tree", "do": "select:DataCenter/Electrical/UPS/UPS_Modbus", "title": "A protocol UDT", "text": "UPS_Modbus turns the UPS point list into Modbus reads." },
       { "id": "params", "target": "params", "do": "pane:params", "title": "Addr_ parameters", "text": "One Addr_ parameter per point. Empty means not known yet, and the member reads Bad until it is filled in." },
-      { "id": "column", "target": "membersHead", "title": "The address column", "text": "Each opc member's address uses {DeviceName} and its Addr_ parameter. The studio shows the binding as text and keeps it as a binding in the JSON." },
+      { "id": "column", "target": "membersHead", "title": "The address column", "text": "Each opc member's address uses {DeviceName} and its Addr_ parameter. Forge shows the binding as text and keeps it as a binding in the JSON." },
       { "id": "tools", "target": "toolsMenu", "do": "open:toolsMenu", "title": "Device addresses", "text": "Tools > Device addresses fills Addr_ values from the manufacturer's map or MIB, with the document and page, then a named person signs them off." },
       { "id": "native", "target": "native", "do": "close:toolsMenu;foot:native", "title": "The binding in JSON", "text": "Look for opcItemPath: it is a bindType parameter object, not plain text. Plain text reads Bad (proven in the sandbox)." }
     ]

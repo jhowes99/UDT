@@ -1,8 +1,8 @@
 """Pull candidate points out of manuals, register maps, scans, and screenshots.
 
 Text comes from the dcstudio-ocr Docker image (see ocr/README.md), run with no
-network, so documents never leave this machine. In the Docker setup the studio
-image has the same OCR script built in, named by DCSTUDIO_OCR_COMMAND. The parser only reports what
+network, so documents never leave this machine. In the Docker setup Forge
+image has the same OCR script built in, named by FORGE_OCR_COMMAND (or DCSTUDIO_OCR_COMMAND). The parser only reports what
 is written on the page. It does not convert register numbers or fill in
 addresses, and every point it returns is unverified until an engineer checks
 it against the manufacturer's map.
@@ -18,6 +18,8 @@ import shlex
 import subprocess
 from pathlib import Path
 from typing import Any, Callable
+
+from dcstudio.settings import setting
 
 IMAGE = "dcstudio-ocr"
 FORMAT = "dcstudio-extraction/1"
@@ -109,7 +111,7 @@ def read_document(data: bytes, image: str = IMAGE, runner: Runner = subprocess.r
         raise ExtractError("The document is empty.")
     if len(data) > MAX_DOCUMENT:
         raise ExtractError(f"The document is larger than {MAX_DOCUMENT // 1_000_000} MB.")
-    local = os.environ.get("DCSTUDIO_OCR_COMMAND", "").strip()
+    local = setting("OCR_COMMAND").strip()
     command = shlex.split(local) if local else ["docker", "run", "--rm", "-i", "--network", "none", "--memory", "1g", image]
     try:
         done = runner(command, input=data, capture_output=True, timeout=TIMEOUT)

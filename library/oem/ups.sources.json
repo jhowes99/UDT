@@ -1,7 +1,7 @@
 {
   "format": "dcstudio-oem-sources/1",
   "class": "DataCenter/Electrical/UPS/UPS",
-  "note": "Links only. Every register map and MIB below is the manufacturer's copyrighted document. Download it yourself from the link, under the vendor's terms, then use Device addresses (register maps) or Load a MIB (SNMP) in the studio. Nothing here is copied into this repo. Checked 2026-12-03; vendors move pages, so if a link breaks search the vendor's site for the document reference shown.",
+  "note": "Links only. Every register map and MIB below is the manufacturer's copyrighted document. Download it yourself from the link, under the vendor's terms, then use Device addresses (register maps) or Load a MIB (SNMP) in Forge. Nothing here is copied into this repo. Checked 2026-12-03; vendors move pages, so if a link breaks search the vendor's site for the document reference shown.",
   "vendors": [
     {
       "vendor": "APC by Schneider Electric",

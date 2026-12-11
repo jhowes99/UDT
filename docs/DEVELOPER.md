@@ -1,4 +1,4 @@
-# UDT Studio: developer guide
+# Forge: developer guide
 
 This document is in layers. Read down until you know enough.
 
@@ -16,9 +16,9 @@ Using the app (not changing it) is in the [README](../README.md).
 
 ## Layer 0: one paragraph
 
-UDT Studio is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
+Forge is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
 
-**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 289 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What the studio saves the people who use it is in the [README](../README.md#what-it-saves-you).
+**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 289 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What Forge saves the people who use it is in the [README](../README.md#what-it-saves-you).
 
 ---
 
@@ -128,8 +128,8 @@ flowchart TB
 |---|---|---|
 | Browser to studio | Bound to 127.0.0.1. Another address only inside a container, which Docker publishes on 127.0.0.1. | `server.build_server`, `compose.yaml` ports |
 | Browser Host header | Every request must name `127.0.0.1`, `localhost` or `[::1]` (any port); anything else gets 403. This stops a web page that rebinds its own domain to 127.0.0.1 from calling the API. | `server.loopback_host_header`, `Handler.parse_request` |
-| Studio to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container; or the Dev or QA gateway when `DCSTUDIO_DEV_URL` / `DCSTUDIO_QA_URL` is a private IPv4 address (no host names, not port 9088) and its token file `sandbox/secrets/<name>-gateway-api-token` exists. Each gateway gets its own token. | `gateway.allowed_host`, `gateways.lookup`, `server.sandbox_gateway` |
-| Studio to anything else | No other network calls. OCR runs with `--network none` (or inside the studio container) | `extract.read_document` |
+| Forge to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container; or the Dev or QA gateway when `FORGE_DEV_URL` / `FORGE_QA_URL` (or the older `DCSTUDIO_` names) is a private IPv4 address (no host names, not port 9088) and its token file `sandbox/secrets/<name>-gateway-api-token` exists. Each gateway gets its own token. | `gateway.allowed_host`, `gateways.lookup`, `server.sandbox_gateway` |
+| Studio to anything else | No other network calls. OCR runs with `--network none` (or inside the Forge container) | `extract.read_document` |
 | Studio to git | Commits only files under `library/`. Never pushes. | `repo.library_target`, `repo.commit` |
 | People | Approvals and address sign-offs need a name; the code never approves | `approvals.decide`, `addresses.AddressBook.verify` |
 
@@ -191,7 +191,7 @@ flowchart LR
 
 ### Verify & build
 
-`POST /api/v1/build` → `build.verify_and_build`. Checks in order: structure, Ignition rules, device addresses, equipment match, sandbox. The sandbox check imports into `[default]_StudioVerify` and compares the export. Writes `work/builds/<stamp>-<label>/verification.json` (format `dcstudio-udt-build/1`) and the UDT file if studio checks pass. `productionReady` requires every check, signed addresses, and an exact match to an approved definition.
+`POST /api/v1/build` → `build.verify_and_build`. Checks in order: structure, Ignition rules, device addresses, equipment match, sandbox. The sandbox check imports into `[default]_StudioVerify` and compares the export. Writes `work/builds/<stamp>-<label>/verification.json` (format `dcstudio-udt-build/1`) and the UDT file if Forge checks pass. `productionReady` requires every check, signed addresses, and an exact match to an approved definition.
 
 ### Prove addresses with the simulator
 
@@ -207,7 +207,7 @@ sequenceDiagram
     Sim->>Sim: write_sim_file(): work/sim/<simulator>.json
     M->>M: rereads the file when it changes
     Sim->>G: renew_trial() if expired
-    Sim->>G: ensure the studio's own device or connection (created once)
+    Sim->>G: ensure Forge's own device or connection (created once)
     Note over Sim,G: BACnet only: restart StudioVerifyBacnet so the driver rereads the object list
     Sim->>G: import prefixed UDTs + instance + Report memory tag + Clock expression tag
     G->>M: Modbus TCP, BACnet/IP or OPC UA reads
@@ -218,14 +218,14 @@ sequenceDiagram
     Sim-->>S: per point: address, expected, quality, value, ok
 ```
 
-Why the Report tag: the Gateway API has no tag-read endpoint, but a tag export includes memory tags' values. A gateway tag event script (which runs with no project) gathers qualities and values into one memory tag the studio can read.
+Why the Report tag: the Gateway API has no tag-read endpoint, but a tag export includes memory tags' values. A gateway tag event script (which runs with no project) gathers qualities and values into one memory tag Forge can read.
 
 The same flow serves three simulators. `sim.protocol()` picks one from the UDT's address parameters: `Addr_` is Modbus, `Obj_` is BACnet.
 
-| Simulator | Plan | File it serves from | Gateway resources the studio creates | Notes |
+| Simulator | Plan | File it serves from | Gateway resources Forge creates | Notes |
 |---|---|---|---|---|
 | `sim-modbus` | `plan()`: one register per `Addr_` point (`HRF`, `HRD`, `HRI`, `HR`, `HRS`, `C`) | `work/sim/modbus-registers.json` | Device `StudioVerifySim` (ModbusTcp) | A `units` entry gives one unit id its own tables. `plan(unit=2, variant=1)` makes `2.`-prefixed addresses with other values. |
-| `sim-bacnet` | `plan_bacnet()`: an analog-value object per number, a binary-value object per boolean, item paths `AnalogValue<n>.Present_Value` | `work/sim/bacnet-objects.json` | Local device `StudioVerifyLocal`, device `StudioVerifyBacnet` (BACnet/IP, device 4194, COV off) | `Info/*` text members read the device object's `Vendor_Name`, `Model_Name`, `Firmware_Revision`, `Serial_Number`. The studio restarts its own device before each proof, and the simulator changes `Database_Revision` whenever its objects change, so the driver rereads the object list. |
+| `sim-bacnet` | `plan_bacnet()`: an analog-value object per number, a binary-value object per boolean, item paths `AnalogValue<n>.Present_Value` | `work/sim/bacnet-objects.json` | Local device `StudioVerifyLocal`, device `StudioVerifyBacnet` (BACnet/IP, device 4194, COV off) | `Info/*` text members read the device object's `Vendor_Name`, `Model_Name`, `Firmware_Revision`, `Serial_Number`. Forge restarts its own device before each proof, and the simulator changes `Database_Revision` whenever its objects change, so the driver rereads the object list. |
 | `sim-opcua` | `plan_opcua()`: the Modbus or BACnet plan, with each item path served as a node `ns=1;s=[OpcUaDevice]<address>` | `work/sim/opcua-nodes.json` | OPC connection `StudioVerifyOpcUa` (no security, anonymous) | The test instance sets `OPCServer` to that connection, so the proof covers the `{OPCServer}` binding as well. The connection copies the security section of the gateway's own loopback connection unopened (its keystore password is a sealed secret). |
 
 `POST /api/v1/sim/prove` takes `{"typeId": ..., "via": "opcua"}` for the OPC UA run.
@@ -237,7 +237,7 @@ The same flow serves three simulators. `sim.protocol()` picks one from the UDT's
 - A lesson has `body`, `learn`, `watch`, `try` and `quiz`. In text, `` `code` `` and `**bold**` are the only markup.
 - Its `live` names a panel in `LIVE` in `learn.js`, which reads the real library through the existing routes (`/api/v1/udts/detail`, `/api/v1/workspace`). `bench:<check>` shows the newest test bench result for UPS_Modbus instead, with a button that queues that check.
 - `GET /api/v1/learn/standard?id=` → `learn.standard_preview` applies the standard to a copy of the workspace and returns the alarms, history and parameters it would add. The workspace is not changed.
-- A tour is `{id, title, page, steps}`. Each step outlines the element whose id is `target`, after running `do`: `select:<type id>`, `pane:<name>`, `foot:<name>`, `open:<id>`, `close:<id>`, or `cell:<type id>|<check>`, separated by `;`. `js/tour.js` is loaded on the studio, the test bench and the Learn page. `?tour=<id>&step=<step id>` starts a tour, from another page too.
+- A tour is `{id, title, page, steps}`. Each step outlines the element whose id is `target`, after running `do`: `select:<type id>`, `pane:<name>`, `foot:<name>`, `open:<id>`, `close:<id>`, or `cell:<type id>|<check>`, separated by `;`. `js/tour.js` is loaded on the editor, the test bench and the Learn page. `?tour=<id>&step=<step id>` starts a tour, from another page too.
 - The tests check that every lesson is complete, every quiz answer exists, every `live` panel exists, every lesson's tour and step exist, and every tour step's target is an element on its page.
 
 A lesson may call a fact proven only if it is in CLAUDE.md's list of behaviours proven in the sandbox.
@@ -247,10 +247,10 @@ A lesson may call a fact proven only if it is in CLAUDE.md's list of behaviours 
 `static/test.html` and `static/js/testbench.js` show every UDT against every check. `testbench.py` does the work:
 
 - `applicable(types, target)` says which checks apply: `build` always; `sim` and `opcua` when `sim.protocol` is Modbus or BACnet; `faults` for Modbus. The whole library (target `""`) has `build` and `faceplates`.
-- `Runner` holds a queue and one worker thread, so only one check uses the sandbox and the simulators' files at a time. Each check is a function of the target. In `server.make_handler` these functions are `build`, `prove`, `faults` and `faceplates`, the same ones the studio's own buttons use, each working on a copy of the workspace. `stop()` empties the queue and lets the running check finish. A check that raises is stored as `error` and the queue goes on.
+- `Runner` holds a queue and one worker thread, so only one check uses the sandbox and the simulators' files at a time. Each check is a function of the target. In `server.make_handler` these functions are `build`, `prove`, `faults` and `faceplates`, the same ones Forge's own buttons use, each working on a copy of the workspace. `stop()` empties the queue and lets the running check finish. A check that raises is stored as `error` and the queue goes on.
 - `outcome(check, result)` turns each check's own result into `pass`, `fail`, `skipped` or `error`, a summary, and the detail to keep.
 - `ResultStore` appends one line per result to `work/testbench/results.jsonl` and writes the detail to `work/testbench/runs/<id>.json`. `latest()` adds `previous` (the status before), which the page uses to mark a check that got worse.
-- `services(...)` reads the sandbox's state, its trial, and the health the sandbox reports for `StudioVerifySim`, `StudioVerifyBacnet` and `StudioVerifyOpcUa` (`SandboxGateway.resources`). The studio never connects to a simulator itself.
+- `services(...)` reads the sandbox's state, its trial, and the health the sandbox reports for `StudioVerifySim`, `StudioVerifyBacnet` and `StudioVerifyOpcUa` (`SandboxGateway.resources`). Forge never connects to a simulator itself.
 
 While the runner is busy, `/api/v1/sim/prove`, `/api/v1/sim/faults`, `/api/v1/sim/faults/check`, and `/api/v1/build` and `/api/v1/faceplates` with the sandbox, answer 400 and say to wait or press Stop.
 
@@ -272,7 +272,7 @@ After each fault the simulator goes back to normal and every member must read Go
 
 `POST /api/v1/faceplates` → `perspective.build`. For every class (`perspective.classes`: not a protocol variant, has atomic members) it makes a view with one `tagPath` input parameter. Each member is read with an indirect tag binding `{path}/<member>` where `path` references `{view.params.tagPath}`. Booleans become indicators, numbers get a format transform and the member's `engUnit`, strings go in Info. `perspective.writes` refuses any non-label component, event, or bidirectional binding.
 
-The downloadable zip is an inheritable project. In the sandbox the studio creates or updates project `StudioFaceplates`, keeps the project's non-Perspective files, adds a preview page (`/` → `StudioPreview/Page`, embedding the class view on `[default]_StudioVerify/Sim/Device`), imports with `overwrite`, exports, and compares every view.
+The downloadable zip is an inheritable project. In the sandbox Forge creates or updates project `StudioFaceplates`, keeps the project's non-Perspective files, adds a preview page (`/` → `StudioPreview/Page`, embedding the class view on `[default]_StudioVerify/Sim/Device`), imports with `overwrite`, exports, and compares every view.
 
 ### Make tags from a device list
 
@@ -295,7 +295,7 @@ The downloadable zip is an inheritable project. In the sandbox the studio create
 `static/release.html` and `static/js/release.js` look at an export or a gateway backup before it goes to Copia. `release.py` does the work. Nothing contacts a gateway.
 
 - `load_export(data, name, provider)` reads a Designer tag export (`.json`) or an 8.3 backup (`.gwbk`). From a backup it opens only `ignition/tag-type-definition/<provider>` (UDTs), `ignition/tag-definition/<provider>/**/tags.json` and `udts.json` (tags and instances), `com.inductiveautomation.opcua/device/<name>/config.json` and `resource.json` (name, driver `profile.type`, enabled), and `ignition/user-source/<source>/users.json`, from which only `username` and role names are kept. These paths were read from the sandbox gateway's own `data/config/resources/core`. Password fields, the internal database and certificates are never read, and the backup is not kept.
-- The page loads a file into slot A or B: `POST /api/v1/release/load` keeps the parsed `Export` in the server's memory (never on disk) until it is cleared or the studio restarts. `POST /api/v1/release/workspace` puts a copy of the working copy in a slot.
+- The page loads a file into slot A or B: `POST /api/v1/release/load` keeps the parsed `Export` in the server's memory (never on disk) until it is cleared or Forge restarts. `POST /api/v1/release/workspace` puts a copy of the working copy in a slot.
 - `clean_check(export)`: UDTs no instance uses (directly, as a parent or nested; only when the file has tags), device connections no tag names or whose name or driver says sim, every user for review, `package.find_secrets` on the UDT and tag files, and the release issue codes from `validate_types`.
 - `points_check(export, type_id, list, ...)`: a vendor points list (CSV, or an `.xlsx` sheet by name) against one UDT. The header row is the first row naming a register, address, point or key column; the columns are guessed and can be picked. Points match members by name (case and punctuation ignored). The register is compared with the first number of the member's address after a unit id (`HR19000` → 19000), plus an optional offset; data types by family (`FLOAT` → Float4 or Float8). A point marked `E`, `N/A` or not available is reported `not available`, or `mapped but not available` when the UDT reads an address anyway. OPC members the list does not name are `only in UDT`.
 - `compare(a, b, renames)`: per UDT (paired by id, then by unique name) every parameter value and every member's source, data type and address with parameters filled in; per instance every parameter. `renames` (`B name=A name`) is applied to B's names first. Only differences are returned.
@@ -334,7 +334,7 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `ignition.py` | Tag JSON ⇄ `IgnitionNode`; `index_types`, `members_of`, `parameter_keys`, `ancestors`, `effective_node`, `needed_types`; `bind_parameters` / `binding_text` |
 | `workspace.py` | The editable model: edit ops, undo/redo, import, save, detail and summary views, auto-binding on load and import |
 | `server.py` | HTTP routes, the lock, autosave, sandbox client factory, bind address rule |
-| `static/index.html` | The studio page: layout and the markup of every dialog. No script or style inside. |
+| `static/index.html` | Forge page: layout and the markup of every dialog. No script or style inside. |
 | `static/css/` | `theme.css` (colours shared by both pages), `studio.css`, `graph.css` |
 | `static/js/common.js` | Helpers both pages use: `$`, `el`, `log`, `call` |
 | `static/js/studio.js` | Editor core: shared state, `load`, `render`, the tree, members, parameters, validation and equipment match panels |
@@ -344,11 +344,11 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `static/test.html`, `static/js/testbench.js`, `static/css/testbench.css` | The Test bench page |
 | `static/learn.html`, `static/js/learn.js`, `static/css/learn.css` | The Learn page |
 | `static/js/lessons.js` | Lessons, glossary and guided tours, as strict JSON |
-| `static/js/tour.js`, `static/css/tour.css` | Guided tours on the studio and test bench pages |
+| `static/js/tour.js`, `static/css/tour.css` | Guided tours on Forge and test bench pages |
 | `static/release.html`, `static/js/release.js`, `static/css/release.css` | The Release checks page |
 | `validation.py` | Issues and severities (`info`, `warning`, `error`, `blocking`); Ignition 8.3 rule checks including `parameter-not-bound` |
 | `standards.py` | Alarm and history standards: load, check, apply |
-| `equipment.py` | Equipment contracts (the studio's model, `schemas/equipment-1.0.json`) |
+| `equipment.py` | Equipment contracts (Forge's model, `schemas/equipment-1.0.json`) |
 | `match.py` | UDT ⇄ equipment classification; names are never evidence |
 | `approvals.py` | Human approval of equipment definitions |
 | `addresses.py` | Address provenance and sign-off |
@@ -360,7 +360,8 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `build.py` | Verify & build |
 | `gateway.py` | `SandboxGateway` (tags, providers, trial, projects, resource health); package verification and export comparison |
 | `gateways.py` | The Dev and QA gateways: read from the environment, private IPv4 only, ready only with their own token; contacts nothing |
-| `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating the studio's own gateway devices and connection |
+| `settings.py` | One setting from the environment: `FORGE_<NAME>`, else the older `DCSTUDIO_<NAME>`, else the default |
+| `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating Forge's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
 | `learn.py` | Live examples for the Learn page: what a standard would add to a UDT, worked out on a copy |
 | `release.py` | Release checks on an export or backup: points list, compare, alarms, parent types, clean release |
@@ -442,7 +443,7 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | `dcstudio-udt-build/1` | `work/builds/*/verification.json` | `build.py` |
 | `dcstudio-extraction/1` | OCR result | `extract.py` |
 | `dcstudio-sim-modbus/1` | `work/sim/modbus-registers.json` | `sim.py` |
-| `dcstudio-sim-modbus-faults/1` | `work/sim/modbus-faults.json` | `sim.py`, or a person through the studio |
+| `dcstudio-sim-modbus-faults/1` | `work/sim/modbus-faults.json` | `sim.py`, or a person through Forge |
 | `dcstudio-sim-bacnet/1` | `work/sim/bacnet-objects.json` | `sim.py` |
 | `dcstudio-sim-opcua/1` | `work/sim/opcua-nodes.json` | `sim.py` |
 | `dcstudio-testbench/1` | `work/testbench/results.jsonl` (one line per result) and `work/testbench/runs/<id>.json` (with its detail) | `testbench.py` |
@@ -470,7 +471,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 289 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 294 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -482,24 +483,25 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_learn.py` | The standard preview and its route |
 | `test_gateways.py` | Dev and QA: off by default, private IPv4 only, no token means refused, each gateway its own token |
+| `test_settings.py` | `FORGE_` names win, `DCSTUDIO_` names still work, a blank value counts as not set |
 | `test_release.py` | The release issue codes (and that the library has none), reading a backup (user names only), the points list, compare, alarms, parent types, the clean check and the CLI |
 | `test_review.py` | Which JSON counts as a tag export, pass, fail on an error or a secret, a changed address, deletes, `--strict`, and the git and CLI path on a throwaway repository |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed): they call `sim.prove` or `sim.prove_faults` for every UDT that `sim.protocol` accepts, inside the studio container. The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
+Live checks against the sandbox are scripts in `work/` (not committed): they call `sim.prove` or `sim.prove_faults` for every UDT that `sim.protocol` accepts, inside the Forge container. The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
 
 ### Extending
 
 | To add | Do this |
 |---|---|
 | An equipment class | Add it in `tools/build_udt_library.py`, run it, commit `library/udts`. Add a standard in `library/standards` and an equipment definition in `library/equipment`. Faceplates pick it up automatically. |
-| An OEM model | In the studio: select the protocol UDT, **+ New child UDT**, **Tools > Device addresses**, read the vendor's map, save with source, sign off. Commit. |
+| An OEM model | In Forge: select the protocol UDT, **+ New child UDT**, **Tools > Device addresses**, read the vendor's map, save with source, sign off. Commit. |
 | A UPS vendor source | Add an entry to `library/oem/ups.sources.json` (official links only; `test_mib.CatalogTests` checks the shape). |
 | A validation rule | Add it in `validation.py` with a code; add plain-English help under `ISSUE_HELP` in `static/js/help-text.js` (title, short, why, fix; `test_pages.py` fails without it); add a test. |
 | An edit operation | Add a handler in `Workspace.apply`; snapshot for undo happens in `apply`. |
 | A sandbox call | Add a method on `SandboxGateway`; find the route in the gateway's `/openapi.json`; prove it on the sandbox before relying on it. |
-| A protocol simulator | Follow `sim/bacnet`: a profile-gated service with no host port, demonstration-only data from a `work/sim/*.json` file it re-reads, a plan in `sim.py` whose item paths come from browsing the driver in the sandbox (never from memory), and setup that creates only the studio's own gateway resources. |
+| A protocol simulator | Follow `sim/bacnet`: a profile-gated service with no host port, demonstration-only data from a `work/sim/*.json` file it re-reads, a plan in `sim.py` whose item paths come from browsing the driver in the sandbox (never from memory), and setup that creates only Forge's own gateway resources. |
 
 ### Running the code without Docker
 

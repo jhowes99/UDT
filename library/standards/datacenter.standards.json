@@ -1,7 +1,7 @@
 {
   "format": "dcstudio-standards/1",
   "status": "draft",
-  "note": "Starting points for review, not site policy. Status alarms follow the meaning of the point (for example On battery = true). Analog limits are UDT parameters with a starting value; each site confirms or changes them, and the studio flags every limit still at its starting value. Priorities are suggestions.",
+  "note": "Starting points for review, not site policy. Status alarms follow the meaning of the point (for example On battery = true). Analog limits are UDT parameters with a starting value; each site confirms or changes them, and Forge flags every limit still at its starting value. Priorities are suggestions.",
   "history": {
     "parameter": "HistoryProvider",
     "dataTypes": ["Boolean", "Int4", "Float4", "Float8"],

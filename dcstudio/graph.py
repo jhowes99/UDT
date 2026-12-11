@@ -285,7 +285,7 @@ def validate(graph: dict[str, Any], known_types: set[str] | None = None) -> list
         props = node.get("properties") or {}
         for key in spec.get("required") or []:
             if props.get(key) in (None, ""):
-                add("Error", "required-property", f"{where}.{key}", f"{where} is missing required property {key}.", "Fill in the property. The studio will not invent it.", "failed")
+                add("Error", "required-property", f"{where}.{key}", f"{where} is missing required property {key}.", "Fill in the property. Forge will not invent it.", "failed")
         for key, expected in (spec.get("properties") or {}).items():
             if key not in props or props[key] in (None, ""):
                 continue

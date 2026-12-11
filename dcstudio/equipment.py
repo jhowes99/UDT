@@ -1,6 +1,6 @@
 """Approved equipment contracts.
 
-A contract is the studio's model. It is not an Ignition tag document.
+A contract is Forge's model. It is not an Ignition tag document.
 """
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 
 Links only. Do not copy manuals, training pages, or forum posts into this repo. Follow the company rule before sending a customer project or a tag export to an external service.
 
-What the studio takes from these sources, with page-level links, is in [REQUIREMENTS.md](REQUIREMENTS.md).
+What Forge takes from these sources, with page-level links, is in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 | Resource | Link | Used for |
 |---|---|---|
@@ -18,9 +18,9 @@ What the studio takes from these sources, with page-level links, is in [REQUIREM
 | FastAPI | https://fastapi.tiangolo.com/ | Backend version floor |
 | Pydantic | https://docs.pydantic.dev/ | Model validation version floor |
 | JSON Schema | https://json-schema.org/ | Draft 2020-12 |
-| UPS vendor register maps and MIBs | [library/oem/ups.sources.json](../library/oem/ups.sources.json), also in the studio under **Device addresses > Where do I get the map or MIB?** | Official links per vendor (APC, Eaton, Vertiv, ABB, Mitsubishi, Riello, Socomec, CyberPower, Delta, Huawei, Toshiba). Download under each vendor's terms |
+| UPS vendor register maps and MIBs | [library/oem/ups.sources.json](../library/oem/ups.sources.json), also in Forge under **Device addresses > Where do I get the map or MIB?** | Official links per vendor (APC, Eaton, Vertiv, ABB, Mitsubishi, Riello, Socomec, CyberPower, Delta, Huawei, Toshiba). Download under each vendor's terms |
 | RFC 1628, UPS-MIB | https://www.rfc-editor.org/rfc/rfc1628 | `UPS_SNMP_RFC1628` OIDs |
 | RFC 5612 | https://www.rfc-editor.org/rfc/rfc5612 | Enterprise number 32473 for documentation, used by the test MIB |
-| Ignition Gateway REST API | `http://127.0.0.1:18088/openapi.json` on the sandbox | Tags, projects, devices, trial routes the studio calls |
+| Ignition Gateway REST API | `http://127.0.0.1:18088/openapi.json` on the sandbox | Tags, projects, devices, trial routes Forge calls |
 | Ignition Exchange | https://inductiveautomation.com/exchange/ | Community Perspective resources. Each has its own license; read it before importing |
 | Docker Desktop | https://docs.docker.com/desktop/ | Installing and running the environment |

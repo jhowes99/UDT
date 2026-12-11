@@ -1,4 +1,4 @@
-# UDT Studio. Python standard library only, plus git for commits and
+# Forge (formerly UDT Studio). Python standard library only, plus git for commits and
 # Tesseract/Poppler for reading register maps (the same script as ocr/).
 FROM python:3.12-slim-bookworm
 
@@ -16,8 +16,8 @@ WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    DCSTUDIO_HOST=0.0.0.0 \
-    DCSTUDIO_OCR_COMMAND="python /opt/dcstudio-ocr/extract.py"
+    FORGE_HOST=0.0.0.0 \
+    FORGE_OCR_COMMAND="python /opt/dcstudio-ocr/extract.py"
 
 EXPOSE 8420
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8420/api/v1/workspace', timeout=4)"

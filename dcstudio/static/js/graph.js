@@ -419,7 +419,7 @@ $("generate").onclick = async () => {
     const data = await call("POST", "/api/v1/graphs/generate", { id: current.id });
     const count = data.document.tags.length;
     if (count) save(current.id + ".instances.json", JSON.stringify(data.document, null, 2) + "\n", "application/json");
-    log(count ? "Downloaded " + count + " candidate instance(s). Import them in the Designer; nothing was written to a gateway." : "No instances: no equipment node has a UDT type that is open in the studio.", !count);
+    log(count ? "Downloaded " + count + " candidate instance(s). Import them in the Designer; nothing was written to a gateway." : "No instances: no equipment node has a UDT type that is open in Forge.", !count);
     for (const s of data.skipped) log("Skipped " + s.node + ": " + s.reason);
   } catch (error) { log(error.message, true); }
 };
@@ -505,7 +505,7 @@ function openReview(data) {
         el("td", {}, name),
         el("td", {}, node.suggestedUdt
           ? el("label", { style: "display:flex;gap:4px;align-items:center", title: fromSource ? "Named in the export's UDT column." : "Inferred from the tag prefix. Tick only if this is the right UDT." }, useUdt, el("span", { className: "mono", text: node.suggestedUdt.split("/").slice(-1)[0] }), el("span", { className: "pill " + (fromSource ? "ok" : "info"), text: fromSource ? "from export" : "suggested" }))
-          : node.udtMissing ? el("span", { className: "pill warning", title: "The export names this UDT, but it is not open in the studio.", text: "not open: " + node.udtMissing.split("/").slice(-1)[0] })
+          : node.udtMissing ? el("span", { className: "pill warning", title: "The export names this UDT, but it is not open in Forge.", text: "not open: " + node.udtMissing.split("/").slice(-1)[0] })
           : el("span", { className: "plain", text: "none" })),
         el("td", { text: table ? node.page : "p" + node.page }),
         el("td", { className: "line", text: node.line, title: node.line }),

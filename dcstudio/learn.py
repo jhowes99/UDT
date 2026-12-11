@@ -32,7 +32,7 @@ def standard_preview(root: IgnitionNode, type_id: str, standards: dict[str, Any]
     working = copy.deepcopy(root)
     types = index_types(working)
     if type_id not in types:
-        raise StandardsError(f"No UDT {type_id} is open in the studio.")
+        raise StandardsError(f"No UDT {type_id} is open in Forge.")
     result = apply_standard(types, type_id, standards)
     native = export_node(types[type_id])
     tagged = _tags_with(native)

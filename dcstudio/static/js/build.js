@@ -55,7 +55,7 @@ async function runBuild() {
     $("bVerdict").replaceChildren(el("div", { className: "verdict " + (good ? "good" : "bad") },
       pill(good ? "ok" : "error", good ? "Ready for test" : "Not ready"),
       el("div", {},
-        el("b", { textContent: good ? "Ignition accepted these UDTs unchanged." : (r.studioChecksPassed ? "Studio checks passed, but the sandbox did not prove it." : "Fix the failed checks below first.") }),
+        el("b", { textContent: good ? "Ignition accepted these UDTs unchanged." : (r.studioChecksPassed ? "Forge checks passed, but the sandbox did not prove it." : "Fix the failed checks below first.") }),
         el("div", { className: "plain", textContent: (r.localVerificationLabel || "Not verified") + ". This is a local check. It is not formal QA, and it is not a release approval." }),
       ),
     ));

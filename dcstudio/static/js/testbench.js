@@ -1,5 +1,5 @@
 // The test bench page: what the checks run on, every UDT against every check, and each result in detail.
-// Checks run on the studio, one at a time, so this page only queues them and shows what comes back.
+// Checks run on Forge, one at a time, so this page only queues them and shows what comes back.
 
 let bench = null;        // GET /api/v1/testbench
 let services = null;     // GET /api/v1/testbench/status
@@ -62,7 +62,7 @@ function cellContent(target, check) {
   return parts;
 }
 
-// --- The top: status of the studio, the sandbox and each simulator -------------------------------
+// --- The top: status of Forge, the sandbox and each simulator -------------------------------
 
 function card(id, health, name, lines) {
   const box = $(id);
@@ -78,7 +78,7 @@ function line(label, value, title) {
 
 function renderServices() {
   if (bench) {
-    card("svcStudio", bench.unsaved ? "warn" : "ok", "Studio", [
+    card("svcStudio", bench.unsaved ? "warn" : "ok", "Forge", [
       line("Checks", bench.source),
       bench.unsaved ? "Has unsaved edits. Checks use them as they are." : "No unsaved edits.",
       line("UDTs", String(bench.rows.length)),
@@ -292,7 +292,7 @@ function renderDetail(check, detail) {
   if (detail.checks) {
     out.push(el("h3", { text: "Checks" }));
     out.push(detailTable(["Check", "Result", "Summary"], detail.checks.map(c => [c.title, c.status, c.summary]), row => row[1] === "fail"));
-    if (detail.build) out.push(el("p", { className: "muted", text: "Evidence for build " + detail.build + " is in the studio under Evidence." }));
+    if (detail.build) out.push(el("p", { className: "muted", text: "Evidence for build " + detail.build + " is in Forge under Evidence." }));
   }
   if (detail.views) {
     out.push(el("h3", { text: "Views (" + detail.views.length + ")" }));
@@ -332,7 +332,7 @@ async function showCell(target, check, runId) {
       body.push(el("div", { className: "facts" },
         el("span", { text: "Ran" }), el("span", { text: new Date(run.startedAt).toLocaleString() + " · took " + duration(run.seconds) }),
         el("span", { text: "Checked" }), el("span", { text: (run.source || "") + (run.unsaved ? " with unsaved edits" : "") + (run.commit ? " · commit " + run.commit : "") }),
-        el("span", { text: "Target" }), el("span", { className: "mono", text: target || "every UDT in the studio" })));
+        el("span", { text: "Target" }), el("span", { className: "mono", text: target || "every UDT in Forge" })));
       body.push(...renderDetail(check, run.detail || {}));
       body.push(el("p", { className: "muted", text: run.note || bench.note }));
     }

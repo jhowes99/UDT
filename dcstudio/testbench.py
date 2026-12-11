@@ -28,20 +28,20 @@ NOTE = "Sandbox and DEMONSTRATION data only. A pass says the sandbox behaved. It
 
 # Checks on one UDT, in column order.
 CHECKS = [
-    {"id": "build", "label": "Verify & build", "what": "The studio's checks, then the UDT is imported into the sandbox and read back with no differences. Each run also writes an evidence package."},
+    {"id": "build", "label": "Verify & build", "what": "Forge's checks, then the UDT is imported into the sandbox and read back with no differences. Each run also writes an evidence package."},
     {"id": "sim", "label": "Simulator", "what": "Every address parameter reads Good with the expected DEMONSTRATION value from sim-modbus or sim-bacnet, whichever speaks the UDT's protocol."},
     {"id": "opcua", "label": "Through OPC UA", "what": "The same points, served by sim-opcua and read through the sandbox's OPC UA connection, with OPCServer switched on the test instance."},
     {"id": "faults", "label": "Modbus faults", "what": "Five fault scenarios on unit 0 and unit 2 (exception, no answer, slow answers, dropped connection). Each must be noticed, then recover."},
 ]
 # Checks on the whole library.
 LIBRARY_CHECKS = [
-    {"id": "build", "label": "Verify & build, whole library", "what": "Every UDT at once: the studio's checks, then import into the sandbox and read back with no differences."},
+    {"id": "build", "label": "Verify & build, whole library", "what": "Every UDT at once: Forge's checks, then import into the sandbox and read back with no differences."},
     {"id": "faceplates", "label": "Faceplates", "what": "One read-only Perspective view per equipment class, imported into the sandbox project and read back unchanged."},
 ]
 CHECK_IDS = {c["id"] for c in CHECKS} | {c["id"] for c in LIBRARY_CHECKS}
 RUN_ID = re.compile(r"\d{8}-\d{6}-\d{3}")
 
-# Each simulator, the studio's own gateway resource that talks to it, and the file it serves.
+# Each simulator, Forge's own gateway resource that talks to it, and the file it serves.
 SIMULATORS = [
     {"id": "modbus", "label": "sim-modbus", "protocol": "Modbus", "speaks": "Modbus TCP", "resource": DEVICES, "name": DEVICE, "file": "modbus-registers.json"},
     {"id": "bacnet", "label": "sim-bacnet", "protocol": "BACnet", "speaks": "BACnet/IP", "resource": DEVICES, "name": BACNET_DEVICE, "file": "bacnet-objects.json"},
@@ -72,8 +72,8 @@ def _served(sim_dir: Path, sim_id: str, name: str) -> dict[str, Any]:
 def services(gateway: SandboxGateway | None, problem: str, sim_dir: Path, store: ResultStore) -> dict[str, Any]:
     """What the test bench runs on: the sandbox gateway, its trial, and each simulator as the sandbox sees it.
 
-    A simulator's health is the health the sandbox reports for the studio's own device or connection to it.
-    The studio itself never opens a connection to a simulator.
+    A simulator's health is the health the sandbox reports for Forge's own device or connection to it.
+    Forge itself never opens a connection to a simulator.
     """
 
     gateway_info: dict[str, Any] = {"state": "unreachable", "problem": problem}

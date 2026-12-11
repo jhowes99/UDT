@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Release checks · UDT Studio</title>
+<title>Release checks · Forge</title>
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/release.css">
 </head>
 <body>
 <header>
-  <h1><img src="/logo.png" alt="" width="28" height="28">UDT Studio</h1>
+  <h1 class="forge" title="Forge — Engineering Workbench"><img src="/logo.png" alt="" width="28" height="28"><span class="wordmark"><b>FORGE</b><small>ENGINEERING WORKBENCH</small></span></h1>
   <span class="muted">Release checks</span>
   <span class="spacer"></span>
   <a class="btn" href="/test.html" title="Every UDT against every sandbox check">Test bench</a>
@@ -19,8 +19,8 @@
 
 <main>
   <div class="banner">Look at an export or a gateway backup the way a reviewer would, before it goes to Copia. Only files are read; no gateway is contacted.
-    From a backup the studio opens the UDTs, the tags, the device connections and the user names with their roles. Password fields are never read.
-    Files stay in this studio's memory until you clear them or it restarts. Every finding is for a person to confirm; nothing here signs anything off.</div>
+    From a backup Forge opens the UDTs, the tags, the device connections and the user names with their roles. Password fields are never read.
+    Files stay in Forge's memory until you clear them or it restarts. Every finding is for a person to confirm; nothing here signs anything off.</div>
 
   <section class="slots" aria-label="The releases to check">
     <div class="slot" id="slotA">
@@ -55,7 +55,7 @@
 
   <section class="pane" id="pane-clean">
     <p class="plain">What a production artifact should not carry: UDTs no instance uses, device connections no tag names or that look like simulators, every user account, secret-looking values,
-      and the studio's release checks (a UDT nested in itself, memory tags for device points, fixed Summary_Alert values, command points saved as 1, names with a space at the end, references to members that do not exist).
+      and Forge's release checks (a UDT nested in itself, memory tags for device points, fixed Summary_Alert values, command points saved as 1, names with a space at the end, references to members that do not exist).
       The same check runs in a pipeline: <code>python -m dcstudio.cli release check file.gwbk</code>.</p>
     <div class="row"><label>Check <select id="cleanSlot"><option value="a">A</option><option value="b">B</option></select></label><button id="cleanRun" class="primary">Run the check</button></div>
     <div class="result" id="cleanOut"></div>

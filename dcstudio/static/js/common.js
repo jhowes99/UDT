@@ -1,4 +1,4 @@
-// Helpers shared by the studio and the Graph page.
+// Helpers shared by Forge and the Graph page.
 const $ = id => document.getElementById(id);
 
 // Make an element. Keys starting with "on" add listeners, "text" sets the text,
@@ -19,7 +19,7 @@ function el(tag, attrs = {}, ...children) {
 function log(message, error = false) {
   const line = new Date().toLocaleTimeString() + "  " + message;
   $("log").prepend(el("div", { className: error ? "error" : "", textContent: line }));
-  const last = $("lastLog");  // the studio's folded log strip shows the newest line
+  const last = $("lastLog");  // Forge's folded log strip shows the newest line
   if (last) { last.textContent = line; last.title = line; last.classList.toggle("error", error); }
 }
 

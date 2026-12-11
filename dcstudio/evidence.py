@@ -155,7 +155,7 @@ def findings_for(document: dict[str, Any], report: dict[str, Any] | None = None)
             issue.where,
             issue.message,
             "Ignition cannot import or resolve this as it stands." if issue.severity in {ERROR, BLOCKING} else "A person should look at this before treating the UDT as finished.",
-            "Open the resource and fix the named item. The studio does not change it for you.",
+            "Open the resource and fix the named item. Forge does not change it for you.",
             "failed" if issue.severity in {ERROR, BLOCKING} else "warning",
         )
     if report is not None:
@@ -163,10 +163,10 @@ def findings_for(document: dict[str, Any], report: dict[str, Any] | None = None)
         if sandbox is None or sandbox.get("status") in {None, "skipped"}:
             add("Information", "verification", "sandbox-not-run", "", "The sandbox did not check this document.", "A unit test or a studio check is not an Ignition import.", "Run Verify & build while the sandbox gateway is up.", "untested")
         elif sandbox.get("status") == "fail":
-            add("Error", "verification", "sandbox-failed", "", sandbox.get("summary") or "The sandbox did not keep the UDTs unchanged.", "Ignition changed or rejected something the studio sent.", "Read the sandbox details and fix the UDT. Do not treat the build as locally verified.", "failed")
+            add("Error", "verification", "sandbox-failed", "", sandbox.get("summary") or "The sandbox did not keep the UDTs unchanged.", "Ignition changed or rejected something Forge sent.", "Read the sandbox details and fix the UDT. Do not treat the build as locally verified.", "failed")
         for match in next((item.get("details") or [] for item in report.get("checks") or [] if item.get("id") == "equipment"), []):
             if isinstance(match, dict) and not match.get("productionExportAllowed"):
-                add("Information", "equipment", "approval-unknown", str(match.get("type") or ""), "Approval status is unknown or the UDT is not an exact match to an approved definition.", "The studio never approves a definition. Unknown is not a failure.", "A named person reviews the definition when they are ready.", "unknown")
+                add("Information", "equipment", "approval-unknown", str(match.get("type") or ""), "Approval status is unknown or the UDT is not an exact match to an approved definition.", "Forge never approves a definition. Unknown is not a failure.", "A named person reviews the definition when they are ready.", "unknown")
     add("Information", "faceplate", "faceplate-not-in-build", "", "This build did not verify Perspective faceplates.", "A UDT build does not prove a view. Dynamic bindings cannot be declared valid from the UDT alone.", "Use Export > Perspective faceplates when you want the view checked in the sandbox.", "unsupported")
     return found
 
@@ -352,7 +352,7 @@ class EngineeringStore:
 
 def _junit(checks: list[dict[str, Any]]) -> str:
     failures = sum(1 for item in checks if item.get("status") == "fail")
-    lines = [f'<testsuite name="udt-studio" tests="{len(checks)}" failures="{failures}">']
+    lines = [f'<testsuite name="forge" tests="{len(checks)}" failures="{failures}">']
     for item in checks:
         name = escape(str(item.get("id") or "check"))
         lines.append(f'  <testcase classname="dcstudio.build" name="{name}">')
@@ -474,7 +474,7 @@ def write_evidence(
         "folder": str(folder),
         "publishing": {
             "status": "not_published",
-            "reason": "Evidence stays on this PC. The studio does not push. A person can attach the exported zip to a pull request.",
+            "reason": "Evidence stays on this PC. Forge does not push. A person can attach the exported zip to a pull request.",
         },
         "checks": [{"id": item.get("id"), "status": item.get("status"), "summary": item.get("summary")} for item in report.get("checks") or []],
     }

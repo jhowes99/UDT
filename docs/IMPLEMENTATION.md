@@ -4,7 +4,7 @@ Status on 10 December 2026, after the Dev and QA gateway settings were added. Th
 
 ## Working in this application
 
-- UDT editing, import, export, inheritance, addresses, MIB import, bulk instances, alarms and history, faceplates, Modbus, BACnet and OPC UA simulation with Modbus fault checks, semantic diff, and sandbox verification. These were already in the studio.
+- UDT editing, import, export, inheritance, addresses, MIB import, bulk instances, alarms and history, faceplates, Modbus, BACnet and OPC UA simulation with Modbus fault checks, semantic diff, and sandbox verification. These were already in Forge.
 - Versioned UDT snapshots and evidence packages from Verify & build, including a failed build. Evidence stays on this PC.
 - Local graph authoring at `/graph.html`: create, edit, delete, undo, redo, move, import, export, CSV tables, a synthetic template, and clone.
 - Generic graph schema `generic.local/1`. It is labeled generic. It is not a customer schema and not a Meta schema. Cycles are allowed unless the schema prohibits that relationship type.
@@ -16,9 +16,9 @@ Status on 10 December 2026, after the Dev and QA gateway settings were added. Th
 - **Auto layout** arranges a graph in tiers by what feeds what. It is one undo step.
 - **From an export** on the Graph page reads a CSV, Excel, or JSON equipment list, for example from Central, with columns the person picks. See `docs/CENTRAL.md`.
 - A live pull from Central is not built. What it needs is listed in `docs/CENTRAL.md`.
-- Search and impact for UDTs already open in the studio.
+- Search and impact for UDTs already open in Forge.
 - **Test bench** at `/test.html`: every UDT against every sandbox check, run in the background, each result and its history kept in `work/testbench/`.
-- **Learn** at `/learn.html`: 19 lessons in 5 modules, quizzes, a glossary, and guided tours of the studio and Test bench.
+- **Learn** at `/learn.html`: 19 lessons in 5 modules, quizzes, a glossary, and guided tours of Forge and Test bench.
 - **Release checks** at `/release.html` and `cli.py release`: clean release, points list, compare, alarms and parent types on an export or a gateway backup; six release issue codes in the Issues tab.
 - **udt-review** (`cli.py review`, `.github/workflows/udt-review.yml`): the tag exports a pull request changed, validated, release-checked and compared with the base branch; a pull request template asks for the evidence.
 - **Dev and QA gateways**: named in `.env`, used only with a private IP address and their own API key. Providers, drift and pull work against them once ready. `GET /api/v1/gateways` shows their state without contacting them.

@@ -2,7 +2,7 @@
 
 The gateway's export lists inherited members as bare placeholders (name and
 tagType only). Those are not differences and are dropped before comparing.
-The studio's own sandbox folder, _StudioVerify, is ignored. A UDT that exists
+Forge's own sandbox folder, _StudioVerify, is ignored. A UDT that exists
 only on the gateway is reported, never removed.
 """
 

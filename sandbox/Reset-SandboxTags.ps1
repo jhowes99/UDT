@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($Container -ne 'dcstudio-sandbox-gateway-1') {
-    throw "Refusing to touch '$Container'. This script is for the studio sandbox only."
+    throw "Refusing to touch '$Container'. This script is for the Forge sandbox only."
 }
 
 # The gateway saves one resource folder per tag folder, so clear the subfolders too.
