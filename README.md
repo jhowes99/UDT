@@ -73,6 +73,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 - [A short try-it guide](docs/PILOT.md)
 - [What is finished and what is not](docs/IMPLEMENTATION.md)
 - [Getting Central data in](docs/CENTRAL.md)
+- [Forge and ClickUp (proposal)](docs/CLICKUP.md)
 9. [Safety rules built into Forge](#9-safety-rules-built-into-forge)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Where everything lives](#11-where-everything-lives)
@@ -656,6 +657,7 @@ UDT/
 │  ├─ PILOT.md                a short try-it guide
 │  ├─ IMPLEMENTATION.md       what is finished and what is not
 │  ├─ CENTRAL.md              getting Central data in
+│  ├─ CLICKUP.md              Forge and ClickUp: proposal for POs and customers
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation
 │  ├─ REQUIREMENTS.md         the original requirements
 │  └─ UDT Studio.md           the original directive, with a status section at the top

@@ -187,6 +187,8 @@ Each criterion: `id`, `text` (verbatim), `source` (ClickUp task and revision, or
 
 ## 16. ClickUp integration assessment
 
+The detailed proposal, from the PO's and the customer's side, is [CLICKUP.md](CLICKUP.md) (11 December 2026). It adds a first path that needs no new network access from Forge: Forge writes the delivery, and a person or the ClickUp connector posts it after a preview.
+
 - **Technically:** ClickUp's public REST API (v2) covers task read, comments, attachments, custom fields and status, with a personal token or OAuth. Exact endpoints, limits and field shapes will be read from ClickUp's own documentation when it is built, not from memory.
 - **Boundary change:** today the studio makes no network call except to gateways. A ClickUp client calls `api.clickup.com` over the internet. That needs your explicit approval and, for writes, your organization's: comments and status changes are visible to everyone on the task, possibly including customer guests (§43).
 - **Credentials:** a token in `sandbox/secrets/` (or a new `secrets/`), never in git, evidence or diagnostics.
