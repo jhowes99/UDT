@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./sandbox/secrets/**)",
+      "Edit(./sandbox/secrets/**)"
+    ]
+  }
+}

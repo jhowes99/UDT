@@ -262,7 +262,7 @@ ClickUp API access and token; GitHub (and later GHE) API token for PR creation; 
 
 ## 25. Regression testing strategy
 
-Keep the 289 tests green after every increment; add tests in the same file pattern for each new module; a migration test that loads today's workspace, evidence and test bench store; mocked ClickUp and GitHub clients with failure injection (invalid token, 403, 429, timeout after the server accepted the write); sandbox runs only when a change touches gateway code, and recorded as such.
+Keep every test green after every increment (289 at the assessment, 303 on 11 December 2026); add tests in the same file pattern for each new module; a migration test that loads today's workspace, evidence and test bench store; mocked ClickUp and GitHub clients with failure injection (invalid token, 403, 429, timeout after the server accepted the write); sandbox runs only when a change touches gateway code, and recorded as such.
 
 ## 26. Opportunities to simplify
 

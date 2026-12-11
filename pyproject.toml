@@ -1,7 +1,7 @@
 [project]
 name = "dcstudio"
-version = "0.1.0"
-description = "Data Center Engineering Studio. Ignition is an output target. The equipment contract is the model."
+version = "0.2.0"
+description = "Forge — Engineering Workbench (formerly UDT Studio): build, check and prove Ignition UDTs for data center equipment on your own PC."
 requires-python = ">=3.12"
 readme = "README.md"
 

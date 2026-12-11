@@ -6,7 +6,7 @@ This is a short way to try Forge on one piece of work. It is optional. You can k
 
 Install Docker Desktop, open a terminal in this folder, and run `.\start.ps1`. Forge opens at http://127.0.0.1:8420. The sandbox gateway is http://127.0.0.1:18088. The first start takes a few minutes.
 
-The sandbox API key is created once, in the gateway web page. Until it exists, editing and export still work. Verify & build skips the sandbox until the key is there. The steps are in the README, under "One-time step: the sandbox API key".
+The sandbox API key is created once, in the gateway web page. Until it exists, editing and export still work. Verify & build skips the sandbox until the key is there. The steps are in the README, under "One-time step: the sandbox API key"; `.\sandbox\Grant-SandboxApiKey.ps1 -Apply` does the permission step.
 
 ## One pass
 

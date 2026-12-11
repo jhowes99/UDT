@@ -16,6 +16,10 @@ This folder is Forge. `ignition-datacenter-automation` is the deployment-script 
 - Do not add empty packages and describe them as finished.
 - Open decisions in the datacenter README stay open. Do not guess database login, topic filters, MQTT TLS, or Central contracts.
 
+## Day to day
+
+For anything about the current state (what changed, test results, what Dev or QA has), read `work/status/latest.md` first; the `forge-status` skill says how to refresh it. It is summaries only. Do not read `.env` or `sandbox/secrets/`, and do not call Dev or QA directly to get more. A developer taking over starts with [docs/HANDOFF.md](docs/HANDOFF.md).
+
 ## Order of work
 
 Follow [ROADMAP.md](ROADMAP.md). Finish the current step's tests before starting the next step.

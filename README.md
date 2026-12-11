@@ -74,6 +74,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 - [What is finished and what is not](docs/IMPLEMENTATION.md)
 - [Getting Central data in](docs/CENTRAL.md)
 - [Forge and ClickUp (proposal)](docs/CLICKUP.md)
+- [Taking over or adding to Forge](docs/HANDOFF.md), with [security boundaries](docs/SECURITY.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and the [changelog](CHANGELOG.md)
 9. [Safety rules built into Forge](#9-safety-rules-built-into-forge)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Where everything lives](#11-where-everything-lives)
@@ -158,7 +159,7 @@ Forge talks to the sandbox with an API key. Ignition 8.3 only lets a person crea
 1. Open http://127.0.0.1:18088 and sign in as `admin`. The password is in `sandbox\secrets\gateway-admin-password`.
 2. Go to **Platform > Security > API Keys > Create API Key**. Choose **Basic Token**. Untick **Require secure connections** (the sandbox is plain HTTP on your own PC).
 3. Copy the key it shows (it is shown **once**) into a new file: `sandbox\secrets\gateway-api-token`.
-4. Give the key permission to read and write tags. Follow step 2 of [sandbox/README.md](sandbox/README.md#api-key): it adds a `StudioApi` security level and grants it to the key.
+4. Give the key permission to read and write tags. In PowerShell in this folder, run `.\sandbox\Grant-SandboxApiKey.ps1` to see what it will change, then `.\sandbox\Grant-SandboxApiKey.ps1 -Apply`. It adds a `StudioApi` security level, grants it to the key, and restarts the sandbox (about a minute). Details: [sandbox/README.md](sandbox/README.md#api-key).
 
 Check it worked: in Forge, open **Import > Pull UDTs from a gateway on this PC > Find providers**. You should see `default`.
 
@@ -633,11 +634,13 @@ UDT/
 ├─ AGENTS.md                  rules every AI agent must follow
 ├─ ARCHITECTURE.md            short picture of the code
 ├─ ROADMAP.md                 what is done and what is next
+├─ CHANGELOG.md               what changed, version by version
 ├─ start.ps1                  start / stop everything
 ├─ compose.yaml               the whole Docker environment
 ├─ Dockerfile                 Forge image
 ├─ .env.example               settings template (copy to .env); Dev and QA gateway addresses go in .env
 ├─ .github/                   CI (tests.yml), the udt-review pull-request check, the pull request template
+├─ .claude/                   Claude Code setup: the forge-status skill, and settings that keep it out of .env and secrets
 ├─ dcstudio/                  Forge's code (Python, standard library only)
 │  └─ static/                 the web pages: index.html, graph.html, test.html, learn.html, release.html, css/, js/
 ├─ library/
@@ -651,9 +654,17 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     289 automated tests
+├─ tools/                     the library generator, the sandbox API key tool, the sandbox proof run
+├─ tests/                     automated tests (no gateway needed)
 ├─ docs/
+│  ├─ HANDOFF.md              for a developer taking over: owners, contribution flow, how-tos, releasing
 │  ├─ DEVELOPER.md            how the code works, layer by layer
+│  ├─ SECURITY.md             security boundaries in one place
+│  ├─ KNOWN_LIMITATIONS.md    what does not work yet
+│  ├─ MIGRATION.md            the rename from UDT Studio, and the names kept
+│  ├─ BRAND_GUIDELINES.md     naming, icon, colors
+│  ├─ PRODUCT_VISION.md       the Forge directive, with FORGE_ASSESSMENT.md and IMPLEMENTATION_TRACKER.md
+│  ├─ adr/                    decision records
 │  ├─ PILOT.md                a short try-it guide
 │  ├─ IMPLEMENTATION.md       what is finished and what is not
 │  ├─ CENTRAL.md              getting Central data in
@@ -661,7 +672,7 @@ UDT/
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation
 │  ├─ REQUIREMENTS.md         the original requirements
 │  └─ UDT Studio.md           the original directive, with a status section at the top
-└─ work/                      your saves, builds, imports (never committed)
+└─ work/                      your saves, builds, imports, and status/latest.md, the daily status (never committed)
 ```
 
 ---

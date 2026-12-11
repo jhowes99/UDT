@@ -1,6 +1,8 @@
 # DATA CENTER ENGINEERING STUDIO
 ## Master Architecture, Development and Implementation Directive
 
+> **History.** This was the first directive, for UDT Studio. The product is now Forge, and the current plan is [PRODUCT_VISION.md](PRODUCT_VISION.md) with its [tracker](IMPLEMENTATION_TRACKER.md). This file is kept as written; its status section is not updated any more.
+
 Saved as the working copy for the Data Center Engineering Studio. The existing deployment scripts remain in `ignition-datacenter-automation`. This file is the original directive for the studio. Sections 1 to 35 below are unchanged. What has actually been built against it is recorded in section 0.
 
 ---

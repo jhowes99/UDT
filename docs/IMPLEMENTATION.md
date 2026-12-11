@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Status on 10 December 2026, after the Dev and QA gateway settings were added. This is not a claim that the whole platform directive is finished.
+Status on 11 December 2026, after the rename to Forge, the hand-off pack and the daily status. This is not a claim that the whole platform directive is finished.
 
 ## Working in this application
 
@@ -21,6 +21,10 @@ Status on 10 December 2026, after the Dev and QA gateway settings were added. Th
 - **Learn** at `/learn.html`: 19 lessons in 5 modules, quizzes, a glossary, and guided tours of Forge and Test bench.
 - **Release checks** at `/release.html` and `cli.py release`: clean release, points list, compare, alarms and parent types on an export or a gateway backup; six release issue codes in the Issues tab.
 - **udt-review** (`cli.py review`, `.github/workflows/udt-review.yml`): the tag exports a pull request changed, validated, release-checked and compared with the base branch; a pull request template asks for the evidence.
+- **Forge**: the product name everywhere a user sees it; `FORGE_*` settings with `DCSTUDIO_*` still read ([MIGRATION.md](MIGRATION.md)).
+- **Daily status** (`cli.py status`): commits, Test bench results, latest evidence and each gateway that is set up, read only and summaries only, in `work/status/latest.md`; Claude Code starts there (`.claude/skills/forge-status`).
+- **Sandbox tools**: `sandbox/Grant-SandboxApiKey.ps1` gives a new sandbox key its permissions; `tools/sandbox_proof.py` runs every Test bench check on the library.
+- **Hand-off**: [HANDOFF.md](HANDOFF.md), [SECURITY.md](SECURITY.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md), the changelog and decision records 0002 to 0007.
 - **Dev and QA gateways**: named in `.env`, used only with a private IP address and their own API key. Providers, drift and pull work against them once ready. `GET /api/v1/gateways` shows their state without contacting them.
 
 ## Not finished
@@ -32,5 +36,6 @@ Status on 10 December 2026, after the Dev and QA gateway settings were added. Th
 - Dev and QA have no API key yet, so nothing has read from them. Verify & build, Prove addresses and the Test bench cannot target them yet.
 - udt-review has not run on GitHub or GitHub Enterprise yet, and the hand-off format for QA through Central is not defined.
 - The Learn page and the release checks were not rerun on the sandbox after they were added.
+- ClickUp is a design only ([CLICKUP.md](CLICKUP.md)). A Teams bot is not built; the assistant is Claude Code in the repository.
 - The 40-step live workflow in the platform directive was not run against the sandbox. Graph behavior is covered by `tests/test_graph.py`. UDT evidence is covered by `tests/test_evidence.py`.
 - The 17-step vertical slice (directive section 32) was checked on 2026-12-07: steps 1 to 12 by the offline tests, and the sandbox steps live. The live steps were the import and round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and communication loss with the simulator stopped (no point read Good). A Perspective page was not opened in a browser during that run. A device that is reachable but stops answering was not tested; stopping the simulator removes its host name, which Ignition reports as `Error_Configuration`.

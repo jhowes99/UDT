@@ -2,7 +2,7 @@
 
 Each step is done only when its check is true. A screen that does not change the model does not count.
 
-1. **Baseline.** Done. Repository instructions, the equipment schema, and tests. Check: `python -m unittest discover -s tests` passes (289 tests, also on Linux in CI).
+1. **Baseline.** Done. Repository instructions, the equipment schema, and tests. Check: `python -m unittest discover -s tests` passes (303 tests, also on Linux in CI).
 2. **Import UDTs engineers already have.** Done. Tag exports, gateway backups (`.gwbk`), gateway pull from the sandbox, Sparkplug B birth messages, register maps by OCR, and SNMP MIB files.
 3. **Visual UDT editor.** Done. Members, parameters, inheritance, child UDTs, Ctrl+K, undo/redo, autosave, plain-English validation, alarm and history standards, bulk instances from a device list, semantic diff, commit, and drift against the sandbox.
 4. **Equipment matching.** Done for the library. Exact, mapping, extension, inherited, and insufficient, with reasons; a name-only similarity cannot match. Approval of definitions by a named person.
@@ -16,4 +16,10 @@ Each step is done only when its check is true. A screen that does not change the
 
 **Pull requests.** `udt-review` and a pull request template are on `main`. Next: a first run on GitHub, then on GitHub Enterprise, and the hand-off format for QA through Central once that intake is described.
 
-**Next candidates.** A scheduled, read-only daily drift report against the sandbox (or Dev, once ready); SNMP simulator for MIB-derived UDTs; OEM children for more vendors as their maps are signed off.
+**Forge.** Renamed from UDT Studio (Phase 0 of [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md)); the next phases and their status are in [docs/IMPLEMENTATION_TRACKER.md](docs/IMPLEMENTATION_TRACKER.md). ClickUp is a proposal ([docs/CLICKUP.md](docs/CLICKUP.md)).
+
+**Daily status.** Done: `cli.py status` writes a read-only, summaries-only status of the repository, Test bench and each gateway to `work/status/latest.md`, for people and Claude Code. Next: Dev and QA in it once their keys exist.
+
+**Hand-off.** Done: [docs/HANDOFF.md](docs/HANDOFF.md), security boundaries, known limitations, the changelog, decision records, the sandbox API key tool and the sandbox proof tool. Next: named maintainers, then browser tests.
+
+**Next candidates.** SNMP simulator for MIB-derived UDTs; OEM children for more vendors as their maps are signed off.

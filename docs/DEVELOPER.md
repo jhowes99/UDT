@@ -18,7 +18,7 @@ Using the app (not changing it) is in the [README](../README.md).
 
 Forge is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
 
-**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 289 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What Forge saves the people who use it is in the [README](../README.md#what-it-saves-you).
+**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 303 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What Forge saves the people who use it is in the [README](../README.md#what-it-saves-you).
 
 ---
 
@@ -126,11 +126,11 @@ flowchart TB
 
 | Boundary | Rule | Where it is enforced |
 |---|---|---|
-| Browser to studio | Bound to 127.0.0.1. Another address only inside a container, which Docker publishes on 127.0.0.1. | `server.build_server`, `compose.yaml` ports |
+| Browser to Forge | Bound to 127.0.0.1. Another address only inside a container, which Docker publishes on 127.0.0.1. | `server.build_server`, `compose.yaml` ports |
 | Browser Host header | Every request must name `127.0.0.1`, `localhost` or `[::1]` (any port); anything else gets 403. This stops a web page that rebinds its own domain to 127.0.0.1 from calling the API. | `server.loopback_host_header`, `Handler.parse_request` |
 | Forge to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container; or the Dev or QA gateway when `FORGE_DEV_URL` / `FORGE_QA_URL` (or the older `DCSTUDIO_` names) is a private IPv4 address (no host names, not port 9088) and its token file `sandbox/secrets/<name>-gateway-api-token` exists. Each gateway gets its own token. | `gateway.allowed_host`, `gateways.lookup`, `server.sandbox_gateway` |
-| Studio to anything else | No other network calls. OCR runs with `--network none` (or inside the Forge container) | `extract.read_document` |
-| Studio to git | Commits only files under `library/`. Never pushes. | `repo.library_target`, `repo.commit` |
+| Forge to anything else | No other network calls. OCR runs with `--network none` (or inside the Forge container) | `extract.read_document` |
+| Forge to git | Commits only files under `library/`. Never pushes. | `repo.library_target`, `repo.commit` |
 | People | Approvals and address sign-offs need a name; the code never approves | `approvals.decide`, `addresses.AddressBook.verify` |
 
 ---
@@ -360,6 +360,7 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `build.py` | Verify & build |
 | `gateway.py` | `SandboxGateway` (tags, providers, trial, projects, resource health); package verification and export comparison |
 | `gateways.py` | The Dev and QA gateways: read from the environment, private IPv4 only, ready only with their own token; contacts nothing |
+| `daily.py` | The daily status (`cli.py status`): repository, Test bench, evidence, and each gateway that is set up, read only and summaries only, written to `work/status/` for people and Claude Code |
 | `settings.py` | One setting from the environment: `FORGE_<NAME>`, else the older `DCSTUDIO_<NAME>`, else the default |
 | `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating Forge's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
@@ -370,7 +371,7 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `diff.py`, `drift.py`, `repo.py` | Semantic diff, gateway drift, git commit |
 | `faceplate.py` | Faceplate contracts and data previews (CLI) |
 | `sites.py`, `instances.py`, `simulate.py`, `package.py`, `plan.py`, `central.py`, `cache.py` | The CLI slice: site files and precedence, instance JSON, deterministic scenarios, checksum packages, read-only deployment plans, Central mock and cache |
-| `cli.py` | `python -m dcstudio.cli`: `types`, `match`, `export`, `validate`, `site`, `instances`, `simulate`, `faceplate`, `package`, `central`, `cache`, `plan`, `sandbox verify`, `extract`, `release` |
+| `cli.py` | `python -m dcstudio.cli`: `types`, `match`, `export`, `validate`, `site`, `instances`, `simulate`, `faceplate`, `package`, `central`, `cache`, `plan`, `sandbox verify`, `extract`, `release`, `review`, `status` |
 | `tools/build_udt_library.py` | Generates `library/udts/*.json` (74 UDTs). CI checks the output is unchanged. |
 | `sim/modbus/server.py` | asyncio Modbus TCP server, standard library only. FC 1-4 only, exception 01 for writes, tables per unit id, faults from `modbus-faults.json`. Ignores a file without `demonstration: true` and keeps serving the previous one. |
 | `sim/bacnet/server.py` | BACnet/IP device 4194 on `bacpypes3` (pinned): analog-value and binary-value objects plus device properties, writes refused, `Database_Revision` changes on every reload |
@@ -471,7 +472,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 294 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 303 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -484,12 +485,14 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_learn.py` | The standard preview and its route |
 | `test_gateways.py` | Dev and QA: off by default, private IPv4 only, no token means refused, each gateway its own token |
 | `test_settings.py` | `FORGE_` names win, `DCSTUDIO_` names still work, a blank value counts as not set |
+| `test_daily.py` | The daily status: counts and differences, no names, addresses or values in the output, only read-only gateway calls, a failed part does not stop the rest, Dev and QA addresses from `.env` |
+| `test_sandbox_api_key.py` | The sandbox API key tool: a dry run writes nothing, apply only adds and keeps everything else, the key is never printed, other folders and unclear keys are refused |
 | `test_release.py` | The release issue codes (and that the library has none), reading a backup (user names only), the points list, compare, alarms, parent types, the clean check and the CLI |
 | `test_review.py` | Which JSON counts as a tag export, pass, fail on an error or a secret, a changed address, deletes, `--strict`, and the git and CLI path on a throwaway repository |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 
-Live checks against the sandbox are scripts in `work/` (not committed): they call `sim.prove` or `sim.prove_faults` for every UDT that `sim.protocol` accepts, inside the Forge container. The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
+Live checks against the sandbox: `python tools/sandbox_proof.py` queues every Test bench check for every UDT through Forge's own API, waits, and prints the totals (`--checks build,sim` for some, `--list` to see the plan). The results are ordinary Test bench results in `work/testbench/`. Earlier runs used one-off scripts in `work/` that call `sim.prove` or `sim.prove_faults`; `tools/sandbox_proof.py` replaces them. The last full live run was on 2026-12-07 against the current library: sandbox round trip of all 74 UDTs with 0 differences, 296 of 296 Modbus points Good, 19 of 19 faceplate views read back unchanged, and a communication-loss check (simulator stopped: 0 of 33 UPS points Good, reported as `Error_Configuration` because the simulator's host name disappears with the container; restarted: 33 of 33 Good). On 2026-12-09: all 10 `_BACnet` UDTs read 138 of 138 points Good from `sim-bacnet`, all 28 Modbus and BACnet UDTs read 434 of 434 through `sim-opcua`, the 18 `_Modbus` UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). With unit 2 silent, unit 0 on the same connection stayed Good in every run.
 
 ### Extending
 

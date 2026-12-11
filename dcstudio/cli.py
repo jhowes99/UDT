@@ -25,6 +25,7 @@ gateway, and only one on this machine.
     dcstudio release points   export.json --type Folder/UDT --list points.xlsx [--sheet Points] [--offset 0] [--csv out.csv]
     dcstudio release parents  export.json --table parents.xlsx [--sheet name] [--csv out.csv]
     dcstudio review --base origin/main [--out udt-review] [--strict]   (changed tag exports on this branch)
+    dcstudio status [--out work/status] [--no-gateways]   (daily summary for people and Claude Code; read only)
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from dcstudio import extract, release, review
+from dcstudio import daily, extract, gateways, release, review
 from dcstudio.cache import Cache
 from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
@@ -217,6 +218,11 @@ def main(argv: list[str] | None = None) -> int:
     review_cmd.add_argument("--strict", action="store_true", help="also fail when there is something to look at")
     review_cmd.add_argument("--exclude", action="append", default=list(review.DEFAULT_EXCLUDE), help="path pattern to leave out")
 
+    status_cmd = sub.add_parser("status", help="Write the daily status summary (work/status/latest.md). Reads gateways read only; summaries only.")
+    status_cmd.add_argument("--out", type=Path, default=ROOT / "work" / "status", help="folder for latest.md and the daily files")
+    status_cmd.add_argument("--library-file", type=Path, default=ROOT / "library" / "udts" / "datacenter-all.json", help="the UDTs to compare each gateway with")
+    status_cmd.add_argument("--no-gateways", action="store_true", help="repository and work/ only")
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -278,6 +284,9 @@ def _release(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "status":
+        print(_status(args))
+        return 0
     if args.command == "review":
         try:
             base, changes = review.changes_from_git(Path.cwd(), args.base, tuple(args.exclude))
@@ -456,6 +465,58 @@ def _run(args: argparse.Namespace) -> int:
         return 1
     _print(manifest)
     return 0 if manifest["productionReady"] else 1
+
+
+def _with_dotenv() -> dict[str, str]:
+    """The environment, plus the Dev and QA addresses from .env when they are not set.
+
+    compose passes DEV_GATEWAY_URL and QA_GATEWAY_URL into the Forge container only. Read here, the
+    status sees the same gateways on the PC as in the container. Only these two names are read.
+    """
+
+    import os
+
+    env = dict(os.environ)
+    try:
+        lines = (ROOT / ".env").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return env
+    for line in lines:
+        key, _, value = line.strip().partition("=")
+        name = {"DEV_GATEWAY_URL": "FORGE_DEV_URL", "QA_GATEWAY_URL": "FORGE_QA_URL"}.get(key.strip())
+        if name and value.strip() and not (env.get(name) or env.get(name.replace("FORGE_", "DCSTUDIO_"))):
+            env[name] = value.strip().strip('"').strip("'")
+    return env
+
+
+def _status(args: argparse.Namespace) -> str:
+    """The daily status. The sandbox, and Dev and QA only when each is set up; every gateway call is a read."""
+
+    from dcstudio.evidence import EngineeringStore
+    from dcstudio.settings import setting
+    from dcstudio.testbench import ResultStore
+
+    work = ROOT / "work"
+    connect: list[tuple[str, str, Any]] = []
+    not_set_up: list[dict[str, str]] = []
+    if not args.no_gateways:
+        sandbox_url = setting("SANDBOX_URL", "http://127.0.0.1:18088")
+        if SANDBOX_TOKEN.exists():
+            connect.append(("sandbox", "Sandbox (this PC)", lambda: SandboxGateway(sandbox_url, SANDBOX_TOKEN.read_text(encoding="utf-8").strip(), timeout=120)))
+        else:
+            not_set_up.append({"name": "sandbox", "label": "Sandbox (this PC)", "reason": "no API key yet (README, section 3)"})
+        configured = {g.name: g for g in gateways.configured(_with_dotenv())}
+        for name, label in gateways.NAMED:
+            found = configured.get(name)
+            if found and found.ready:
+                connect.append((name, label, lambda g=found: SandboxGateway(g.url, g.token_file.read_text(encoding="utf-8").strip(), timeout=120)))
+            else:
+                reason = "no address in .env" if not found else (found.problem or "no API key from the gateway's owner yet")
+                not_set_up.append({"name": name, "label": label, "reason": reason})
+    previous = daily.load_previous(args.out)
+    status = daily.build(root=ROOT, library=load_document(args.library_file), latest_bench=ResultStore(work / "testbench").latest(),
+                         runs=EngineeringStore(work / "engineering").list_runs(), gateways=connect, not_set_up=not_set_up, previous=previous)
+    return str(daily.write(args.out, status, previous))
 
 
 if __name__ == "__main__":

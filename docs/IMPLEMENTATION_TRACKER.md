@@ -4,7 +4,7 @@ One row per requirement of [PRODUCT_VISION.md](PRODUCT_VISION.md). The reasoning
 
 **Status values:** Done (works and has test evidence), Partial (some of it exists), Not started, Blocked (needs access, approval or a contract), Deferred (agreed to wait).
 
-**Baseline:** 11 December 2026, commit `a4040c9`, 289 unit tests passing. No sandbox run since 9 December 2026.
+**Baseline:** 11 December 2026, commit `a4040c9`, 289 unit tests passing. **Now:** 303 unit tests after Phase 0, the ClickUp proposal, the hand-off pack and the daily status.
 
 | § | Requirement | Existing implementation | Proposed implementation | Status | Acceptance criteria | Test evidence | Dependencies | Known limitations |
 |---|---|---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ One row per requirement of [PRODUCT_VISION.md](PRODUCT_VISION.md). The reasoning
 | 46 | Engineering templates | None | After two or three real packages | Deferred | | | | |
 | 47 | AI assistance | None | Optional, never authoritative | Deferred | | | Organizational approval | |
 | 48 | Performance and reliability | Background Test bench runner; atomic saves | Format versions and migrations for new stores | Partial | | | | |
-| 49 | Maintainability and handoff | README, DEVELOPER, ARCHITECTURE, CLAUDE, Learn page | `docs/HANDOFF.md`; browser end-to-end tests | Partial | Scenario N with a new maintainer | | Browser test tool | |
-| 50 | Documentation structure | See assessment §29 | New docs per phase, no duplicates | Partial | | | | |
+| 49 | Maintainability and handoff | README, DEVELOPER, ARCHITECTURE, CLAUDE, Learn page; `docs/HANDOFF.md`, SECURITY, KNOWN_LIMITATIONS, CHANGELOG, ADRs 0002–0007, `sandbox/Grant-SandboxApiKey.ps1`, `tools/sandbox_proof.py` (11 Dec 2026) | Browser end-to-end tests; named maintainers | Partial | Scenario N with a new maintainer | | Browser test tool | |
+| 50 | Documentation structure | See assessment §29; §50 docs present except UI_DESIGN, OPERATIONS (in HANDOFF), TESTING (in DEVELOPER), INTEGRATIONS/GITHUB_INTEGRATION, DELIVERY_WORKFLOW, EVIDENCE_FORMAT | New docs per phase, no duplicates | Partial | | | | |
 | 51 | Local workflow metrics | None | Optional, local, no individual scoring | Deferred | | | Pilot | |
 | 58 | Forge principles in CLAUDE.md | None | Add the 16 principles after Phase 0 | Done | Present without overwriting existing rules | CLAUDE.md, "Forge product principles" | | |

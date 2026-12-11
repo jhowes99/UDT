@@ -31,6 +31,7 @@ flowchart LR
 - Production-ready is a flag earned by passing every check, with signed-off addresses and an exact match to an approved definition. Nothing applies an export to a production gateway.
 - `gateways.py` lists the shared Dev and QA gateways from `.env`. Each is used only with a private IP address and its own API key; until then nothing contacts it. Verify & build and the simulator proofs use the sandbox.
 - `release.py` checks an export or backup before it goes to Copia; `review.py` runs those checks on the tag exports a pull request changed (the `udt-review` workflow). Both read files only.
+- `daily.py` (`cli.py status`) writes the daily status to `work/status/`: the repository, the Test bench, the evidence, and each gateway that is set up, read only and summaries only. Claude Code reads it.
 - The sandbox proves what Ignition accepts: UDTs (import and read back), addresses (live reads from a simulator), and faceplates (project import, read back, live render).
 
 ## Not decided here
