@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
-from dcstudio import extract
+from dcstudio import extract, gateways
 from dcstudio.addresses import AddressError
 from dcstudio.approvals import ApprovalError, decide, history
 from dcstudio.diff import diff_documents, summarize
@@ -147,6 +147,7 @@ GET_ROUTES: dict[str, Route] = {
     "/api/v1/oem/sources": _read("get_oem_sources"),
     "/api/v1/library": _read("get_library"),
     "/api/v1/gateway/providers": _read("get_gateway_providers"),
+    "/api/v1/gateways": _read("get_gateways"),
     "/api/v1/evidence": _read("get_evidence"),
     "/api/v1/evidence/export": _read("get_evidence_export"),
     "/api/v1/graphs": _read("get_graphs"),
@@ -248,7 +249,12 @@ def udt_files(sources: list[tuple[str, Path, str]] = UDT_SOURCES) -> list[dict[s
 
 
 def sandbox_gateway(url: str = SANDBOX_URL, token_file: Path = SANDBOX_TOKEN, timeout: float = 120) -> SandboxGateway:
-    """A client for a gateway on this machine. SandboxGateway refuses any other host."""
+    """A client for the sandbox, or for a Dev or QA gateway that is set up. SandboxGateway refuses any other host."""
+    named = gateways.lookup(url)
+    if named:
+        if named.problem:
+            raise GatewayError(f"{named.label} at {url} is refused: {named.problem}")
+        token_file = named.token_file
     if not token_file.exists():
         raise GatewayError(f"No API token at {token_file}. See sandbox/README.md.")
     return SandboxGateway(url, token_file.read_text(encoding="utf-8").strip(), timeout)
@@ -521,6 +527,12 @@ def make_handler(
 
         def get_library(self, query: dict[str, list[str]]) -> dict[str, Any]:
             return {"files": [{k: v for k, v in item.items() if k != "path"} for item in udt_files(sources)]}
+
+        def get_gateways(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            """The gateways the studio may use. Contacts none of them."""
+            return {"sandbox": {"name": "sandbox", "label": "Sandbox (this PC)", "url": SANDBOX_URL, "publicUrl": SANDBOX_PUBLIC_URL,
+                                "state": "ready" if SANDBOX_TOKEN.exists() else "no token"},
+                    "named": [gateway.as_dict() for gateway in gateways.configured()]}
 
         def get_gateway_providers(self, query: dict[str, list[str]]) -> dict[str, Any]:
             target = arg(query, "url", SANDBOX_URL)

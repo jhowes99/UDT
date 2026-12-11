@@ -1,6 +1,6 @@
 """Import a package into the sandbox gateway and compare what the gateway kept.
 
-Loopback only. Calls the Ignition 8.3 Gateway API with an
+A gateway on this PC, or a Dev or QA gateway a person set up (dcstudio.gateways). Calls the Ignition 8.3 Gateway API with an
 X-Ignition-API-Token header. A passing report proves the sandbox accepted
 the package. It does not approve the package or make it production-ready.
 """
@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode, urlsplit
 
+from dcstudio import gateways
 from dcstudio.package import MANIFEST, verify_package
 
 FORMAT = "dcstudio-sandbox-verification/1"
@@ -38,8 +39,11 @@ class GatewayError(Exception):
 class SandboxGateway:
     def __init__(self, url: str, token: str, timeout: float = 30, opener: Callable[..., Any] = urllib.request.urlopen):
         host = urlsplit(url).hostname
-        if not allowed_host(host):
-            raise GatewayError(f"Refusing {url}. The sandbox client only talks to a gateway on this machine.")
+        named = gateways.lookup(url)
+        if not allowed_host(host) and not (named and named.ready):
+            raise GatewayError(f"Refusing {url}. The gateway client talks only to a gateway on this machine, "
+                               "or to a Dev or QA gateway set up in .env with its own API token.")
+        self.name = named.name if named else "sandbox"
         self.url = url.rstrip("/")
         self._token = token
         self._timeout = timeout

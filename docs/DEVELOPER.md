@@ -18,7 +18,7 @@ Using the app (not changing it) is in the [README](../README.md).
 
 UDT Studio is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
 
-**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 282 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What the studio saves the people who use it is in the [README](../README.md#what-it-saves-you).
+**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 289 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What the studio saves the people who use it is in the [README](../README.md#what-it-saves-you).
 
 ---
 
@@ -124,7 +124,7 @@ flowchart TB
 |---|---|---|
 | Browser to studio | Bound to 127.0.0.1. Another address only inside a container, which Docker publishes on 127.0.0.1. | `server.build_server`, `compose.yaml` ports |
 | Browser Host header | Every request must name `127.0.0.1`, `localhost` or `[::1]` (any port); anything else gets 403. This stops a web page that rebinds its own domain to 127.0.0.1 from calling the API. | `server.loopback_host_header`, `Handler.parse_request` |
-| Studio to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container | `gateway.allowed_host` |
+| Studio to gateway | `127.0.0.1`, `localhost`, `::1`; or the compose name `gateway`, only inside a container; or the Dev or QA gateway when `DCSTUDIO_DEV_URL` / `DCSTUDIO_QA_URL` is a private IPv4 address (no host names, not port 9088) and its token file `sandbox/secrets/<name>-gateway-api-token` exists. Each gateway gets its own token. | `gateway.allowed_host`, `gateways.lookup`, `server.sandbox_gateway` |
 | Studio to anything else | No other network calls. OCR runs with `--network none` (or inside the studio container) | `extract.read_document` |
 | Studio to git | Commits only files under `library/`. Never pushes. | `repo.library_target`, `repo.commit` |
 | People | Approvals and address sign-offs need a name; the code never approves | `approvals.decide`, `addresses.AddressBook.verify` |
@@ -355,6 +355,7 @@ It reads git and files only, never a gateway, and approves nothing. To block mer
 | `bulk.py` | Instances from CSV/Excel, sandbox check |
 | `build.py` | Verify & build |
 | `gateway.py` | `SandboxGateway` (tags, providers, trial, projects, resource health); package verification and export comparison |
+| `gateways.py` | The Dev and QA gateways: read from the environment, private IPv4 only, ready only with their own token; contacts nothing |
 | `sim.py` | Simulator plans (`plan`, `plan_bacnet`, `plan_opcua`), the proof (`prove`), the Modbus fault checks (`prove_faults`, `write_faults`), and creating the studio's own gateway devices and connection |
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
 | `learn.py` | Live examples for the Learn page: what a standard would add to a UDT, worked out on a copy |
@@ -388,7 +389,8 @@ All routes are under `http://127.0.0.1:8420`. POST bodies are `application/json`
 | POST | `/api/v1/undo`, `/api/v1/redo`, `/api/v1/save` | History and save |
 | GET | `/api/v1/library` | Loadable files |
 | POST | `/api/v1/library/load`, `/api/v1/import`, `/api/v1/import-backup` | Load or import |
-| GET | `/api/v1/gateway/providers?url=` | Tag providers on a gateway on this PC |
+| GET | `/api/v1/gateways` | The sandbox and the Dev and QA gateways, each `ready`, `no token` or `refused`. Contacts none |
+| GET | `/api/v1/gateway/providers?url=` | Tag providers on the sandbox, or on Dev or QA when ready |
 | POST | `/api/v1/gateway/pull` | Pull `_types_` from a provider |
 | GET | `/api/v1/drift?url=&provider=` | Read-only drift |
 | GET | `/api/v1/diff?against=` | Semantic diff |
@@ -464,7 +466,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 282 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 289 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -475,6 +477,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_gateway_build.py`, `test_sandbox.py` | Verify & build, sandbox client and comparison (recorded fixture) |
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_learn.py` | The standard preview and its route |
+| `test_gateways.py` | Dev and QA: off by default, private IPv4 only, no token means refused, each gateway its own token |
 | `test_release.py` | The release issue codes (and that the library has none), reading a backup (user names only), the points list, compare, alarms, parent types, the clean check and the CLI |
 | `test_review.py` | Which JSON counts as a tag export, pass, fail on an error or a secret, a changed address, deletes, `--strict`, and the git and CLI path on a throwaway repository |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |

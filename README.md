@@ -46,7 +46,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. A Release checks page looks at an export or a gateway backup before it goes to Copia. 282 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. A Release checks page looks at an export or a gateway backup before it goes to Copia. 289 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -340,7 +340,7 @@ The studio's own test folder on the sandbox (`_StudioVerify`) is ignored by both
 
 ### Getting production's latest into the sandbox
 
-The studio only talks to gateways on your own PC; it refuses any other address. To bring in what a production gateway has today:
+The studio talks to gateways on your own PC, and to the Dev and QA gateways once they are set up (next section); it refuses any other address. To bring in what a production gateway has today:
 
 1. On the production gateway, take a backup (`.gwbk`) or a tag export (`.json`), following your company's information-security policy.
 2. Drop the file onto the studio. From a backup it reads only the UDT definitions. The backup itself is not kept, because it holds secrets.
@@ -349,6 +349,20 @@ The studio only talks to gateways on your own PC; it refuses any other address. 
 ### Is the daily pull automatic?
 
 **Not yet.** It is one click (or two), done by a person, by design: you look at the differences before you accept them. If you want it scheduled, ask for a "daily drift report" task; it would only ever read.
+
+### The Dev and QA gateways (being set up)
+
+The plan is for the team's shared Dev and QA gateways to sit beside the sandbox: pull the latest UDTs from Dev, compare your work with what QA has, and run the same checks there. They are **off** until a person sets them up, and nothing contacts them before that.
+
+| Step | Who | What |
+|---|---|---|
+| 1. Address | You, once per PC | In `.env`, set `DEV_GATEWAY_URL` and `QA_GATEWAY_URL` to `http://<IP address>:<port>` of each gateway. The IP address, not a host name; a private address only (10.x, 172.16-31.x, 192.168.x). The addresses stay in `.env`, which git ignores. |
+| 2. API key | The gateway's owner | On each gateway, create an API key for UDT Studio (as in section 3, on that gateway), and save it to `sandbox\secrets\dev-gateway-api-token` or `qa-gateway-api-token`. Never the sandbox's key. |
+| 3. Restart | You | `.\start.ps1`. `http://127.0.0.1:8420/api/v1/gateways` then shows each gateway as `ready`, `no token` or `refused` (with the reason). It contacts none of them. |
+
+Once a gateway is `ready`, the studio can list its providers, check drift and pull UDTs from it, using its own key. **Verify & build, Prove addresses and the Test bench still use the sandbox.** Pointing them at Dev or QA is the next step, after the keys exist and a first read has been tried. Other people's work is on those gateways, so whatever the studio imports there should be what you meant to import.
+
+Not tried yet: no key exists, so the studio has not read from Dev or QA.
 
 ---
 
@@ -448,6 +462,7 @@ flowchart LR
 | `STUDIO_SAVE=work/datacenter-all.edited.json` | Where your edits are saved (never the same as the source) | You want a separate working copy |
 | `GIT_NAME=Your Name` | Name on commits made from **Changes** | Always, the first time |
 | `GIT_EMAIL=you@example.com` | Email on those commits | Always, the first time |
+| `DEV_GATEWAY_URL=`, `QA_GATEWAY_URL=` | The shared Dev and QA gateways, as `http://<IP>:<port>`. Empty means unused | When the API keys for them exist (section 5) |
 
 After changing `.env`, run `.\start.ps1` again.
 
@@ -574,7 +589,7 @@ This zips the last commit only, so secrets and `work\` are never included. They 
 
 These are enforced in code and covered by tests, not just written down.
 
-- **Nothing leaves your PC.** The studio and sandbox listen on 127.0.0.1 only. The studio refuses to contact any gateway that is not on this PC.
+- **Nothing leaves your PC, except to Dev and QA once set up.** The studio and sandbox listen on 127.0.0.1 only. The studio contacts only the sandbox on this PC, and the Dev and QA gateways named in `.env` by a private IP address, each with its own API key. It refuses any other address.
 - **No invented addresses.** Device addresses come from the manufacturer's document and record which one. OCR and MIB results are suggestions a person picks.
 - **A person signs.** Addresses need a named sign-off. Equipment definitions are approved only by a person, with a reason. The studio never approves anything.
 - **Production-ready is earned.** Only UDTs that pass every check, with signed addresses and an exact match to an approved definition, are called production-ready.
@@ -632,7 +647,7 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     282 automated tests
+├─ tests/                     289 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

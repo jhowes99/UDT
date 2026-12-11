@@ -24,6 +24,9 @@ services:
     environment:
       DCSTUDIO_SANDBOX_URL: http://gateway:8088
       DCSTUDIO_SANDBOX_PUBLIC_URL: http://127.0.0.1:18088
+      # The shared Dev and QA gateways: empty, so unused, until set in .env (see .env.example).
+      DCSTUDIO_DEV_URL: ${DEV_GATEWAY_URL:-}
+      DCSTUDIO_QA_URL: ${QA_GATEWAY_URL:-}
       GIT_AUTHOR_NAME: ${GIT_NAME:-UDT Studio}
       GIT_AUTHOR_EMAIL: ${GIT_EMAIL:-studio@localhost}
       GIT_COMMITTER_NAME: ${GIT_NAME:-UDT Studio}
