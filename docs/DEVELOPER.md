@@ -18,6 +18,8 @@ Using the app (not changing it) is in the [README](../README.md).
 
 UDT Studio is a local web editor for Ignition 8.3 tag JSON. A Python standard-library HTTP server (`dcstudio/server.py`) holds one **workspace**: an in-memory tree of the UDT document. A single-page UI (`dcstudio/static/index.html`, with its style sheets in `static/css/` and scripts in `static/js/`) sends edit operations. Every operation changes the same tree that is exported, so what you see is what Ignition gets. Around that core sit checkers (validation, standards, equipment matching, address provenance) and provers that use a **sandbox** Ignition gateway in Docker: import, read back, compare. Nothing contacts a gateway that is not on the same machine, nothing is approved by software, and nothing is pushed.
 
+**What the layout saves you when you change the code.** No build step: a page change needs only a browser reload. The 282 unit tests fake the gateway, so they run in under 20 seconds with no Docker. `tests/test_pages.py` catches a script that looks up an element id the page does not have, without opening a browser. The 74 library UDTs come from one generator, so a fix to a class is one edit, not 74. `cli.py release` exits 1 when there is something to review, so a pipeline can run it. What the studio saves the people who use it is in the [README](../README.md#what-it-saves-you).
+
 ---
 
 ## Layer 1: the system
@@ -310,6 +312,17 @@ The same checks feed the Issues tab, because the release issue codes live in `va
 
 These came from defects found in released artifacts in November and December 2026 (a UPS UDT nested in itself, memory breaker positions, constant Summary_Alert values, a command saved as 1, `"ERMS_Active "`, alarms bound to a missing `Setpoint_Alt`). The names are hints, so most are warnings. None fires on the 74 library UDTs.
 
+### Pull-request review
+
+`.github/workflows/udt-review.yml` runs on every pull request that changes a `.json` file. It calls `python -m dcstudio.cli review --base origin/<base branch>`, which runs `review.py`:
+
+- `changes_from_git(repo, base)` finds the `.json` files added, changed, renamed or deleted between the merge base of `base` and `HEAD` (`git diff --name-status -M`), with both versions read through `git show`. `tests/fixtures/*` is left out (`--exclude` adds patterns).
+- `looks_like_tag_export` keeps only Ignition tag exports: a list of tags, or an object with `tags` or `tagType`. Equipment definitions, faceplates and other JSON are listed as not checked.
+- `review_change` runs the full `validate_types` (an error or blocking issue fails), `release.clean_check` (findings to look at; a secret fails), and `release.compare` against the base version. `--strict` also fails on findings to look at.
+- `write` puts `summary.md`, `results.json` and one CSV per check in `--out`, and appends the summary to `$GITHUB_STEP_SUMMARY`. The workflow uploads the folder as the `udt-review` artifact.
+
+It reads git and files only, never a gateway, and approves nothing. To block merges on it, make `udt-review` a required check in the branch protection rule. On GitHub Enterprise Server: set the `UDT_RUNNER` variable to the runner label and use `actions/upload-artifact@v3` (the workflow's comments say so). `.github/pull_request_template.md` asks for the Verify & build result, the evidence package, which sandbox checks ran, and the release checks.
+
 ## Layer 3: code map
 
 | Module | Owns |
@@ -346,6 +359,7 @@ These came from defects found in released artifacts in November and December 202
 | `perspective.py` | Faceplate views, project archives, sandbox proof |
 | `learn.py` | Live examples for the Learn page: what a standard would add to a UDT, worked out on a copy |
 | `release.py` | Release checks on an export or backup: points list, compare, alarms, parent types, clean release |
+| `review.py` | Pull-request review: the tag exports a branch changed, validated, release-checked and compared with the base branch (`cli.py review`) |
 | `testbench.py` | The Test bench: which checks apply to a UDT, the background runner, the result store, and the status of the sandbox and simulators |
 | `diff.py`, `drift.py`, `repo.py` | Semantic diff, gateway drift, git commit |
 | `faceplate.py` | Faceplate contracts and data previews (CLI) |
@@ -450,7 +464,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 
 ### Tests
 
-`python -m unittest discover -s tests` runs 272 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
+`python -m unittest discover -s tests` runs 282 tests with no gateway and no Docker (gateways are faked). CI runs them on Linux, checks `tools/build_udt_library.py` reproduces `library/udts`, builds the image, and validates the compose file. On a pull request that changes a `.json` file, `udt-review` also checks the changed tag exports (see Pull-request review). `dcstudio/evidence.py` writes the snapshot and the evidence package for a build.
 
 | File | Covers |
 |---|---|
@@ -462,6 +476,7 @@ Each of these was found by importing into Ignition 8.3.6 and reading back; the c
 | `test_sim.py`, `test_simulators.py`, `test_mib.py`, `test_perspective.py`, `test_docker.py` | Simulator plans and bindings (Modbus, units, BACnet, OPC UA, faults, gateway setup with a fake gateway, the Modbus simulator itself), MIB reader and catalog, faceplates, Docker guardrails |
 | `test_learn.py` | The standard preview and its route |
 | `test_release.py` | The release issue codes (and that the library has none), reading a backup (user names only), the points list, compare, alarms, parent types, the clean check and the CLI |
+| `test_review.py` | Which JSON counts as a tag export, pass, fail on an error or a secret, a changed address, deletes, `--strict`, and the git and CLI path on a throwaway repository |
 | `test_testbench.py` | Which checks apply, the result store, the runner (with fake checks), the simulators' status (with a fake gateway), and the routes |
 | `test_slice.py`, `test_central_cache_plan.py` | CLI slice |
 

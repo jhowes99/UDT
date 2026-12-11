@@ -10,13 +10,43 @@ UDT Studio is a web page that runs on your computer. You use it to make the Igni
 
 ---
 
+## What it saves you
+
+Each feature replaces something you do by hand today, in Designer, a spreadsheet or a diff tool, or something you skip because it takes too long.
+
+| Job | What the studio does | What you skip |
+|---|---|---|
+| Open and inspect | Reads a tag export, a gateway backup (`.gwbk`), a pull from the sandbox, or a Sparkplug B birth from one **Import** dialog. Shows inherited members and parameters resolved. | Restoring a backup into a gateway, and clicking down each parent type in Designer to find where a value comes from. |
+| Make the repeat work | A child UDT from an approved definition, a tag per device from a spreadsheet row, a read-only faceplate per equipment class. | Typing each instance and its parameters in the Tag Browser, and drawing the same faceplate again. |
+| Fill addresses | Reads a register map (PDF, scan or screenshot) or an SNMP MIB. Every address keeps its source and who signed it off. | Copying registers by hand, then asking later who typed one and from which page. |
+| Prove it works | **Verify & build** imports every UDT into the sandbox and reads it back. **Prove addresses** reads each Modbus and BACnet address from a simulator, also through OPC UA. Fault checks show a dead device is noticed. | Finding a wrong register or a Bad quality tag on site, and borrowing a test PLC to check a map. |
+| Hand it off | Native Ignition JSON, a faceplate zip, and an evidence package for every build, failed ones too. | Screenshots for the pull request, and working out from memory what you tested. |
+| Check a release | The **Test bench** runs every check on all 74 UDTs and keeps the history. **Release checks** compare two exports field by field, check a points list against the UDTs, and flag test devices, unused UDTs and users left in a backup. | Diffing tag JSON by eye, and ticking a points list line by line before Copia. |
+| Get new people going | 19 lessons, quizzes and guided tours on the real library. | Walking each new developer through UDTs yourself. |
+
+It also catches Ignition traps that otherwise cost a debugging session:
+
+| Trap | What happens | What the studio does |
+|---|---|---|
+| A `{Param}` in an OPC item path, typed as text | The tag reads Bad quality and nothing says why. | Writes a parameter binding, and fixes it on import. |
+| An alarm setpoint bound as a parameter | Ignition drops the alarm. | Writes an Expression binding. |
+| A Float4 UDT parameter | It comes back as Integer. | Library limits are String parameters. |
+| A UDT nested inside itself | The import fails. | `nested-self` blocks the build first. |
+| A memory tag named like a device point | `CB1_Closed` never changes, and looks fine. | `memory-device-point` warns. |
+
+**When to open it.** When the job is repetitive or risky: a new equipment type, more than a few instances, a register map to apply, two revisions to compare, or a release to check. For a one-line change Designer is faster, so use Designer.
+
+**How much time it saves has not been measured yet.** The [try-it guide](docs/PILOT.md) asks for that after one pass.
+
+---
+
 ## Where this copy stands
 
 Read this before the how-to. It is the state of this folder, not a wish list.
 
 **What you can do today.** Edit UDTs, import a tag export or a gateway backup, fill addresses from a register map or an SNMP MIB, sign those addresses off, add standard alarms and history, make instance tags from a spreadsheet, export Ignition JSON, and generate read-only Perspective faceplates. **Verify & build** imports the UDTs into the sandbox and reads them back. **Prove addresses** does that for Modbus and BACnet UDTs, against simulators whose values are labeled DEMONSTRATION. It can also serve the same points from an OPC UA simulator, and run Modbus fault checks.
 
-**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. A Release checks page looks at an export or a gateway backup before it goes to Copia. 272 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
+**What has been shown on the sandbox.** On 2026-12-07 the current library (with a tooltip on each member, a readable name on each equipment class, and a monitoring faceplate contract per class, see [library/README.md](library/README.md)) imported into Ignition 8.3.6 and came back with 0 differences across all 74 UDTs. All 18 Modbus UDTs read 296 of 296 demonstration addresses as Good, and all 18 class faceplates imported and read back unchanged. With the simulator stopped, no UPS point read Good. On 2026-12-09 all 10 BACnet UDTs read 138 of 138 demonstration points as Good from a BACnet/IP simulator, all 28 Modbus and BACnet UDTs read 434 of 434 through an OPC UA simulator, the Modbus UDTs still read 296 of 296, and the Modbus fault checks passed on all 18 Modbus UDTs (90 of 90 scenarios, each followed by recovery). A Test bench page shows every UDT against every one of these checks, runs them, and keeps each result. A Learn page teaches UDTs on the real library, with guided tours of the screens. A Release checks page looks at an export or a gateway backup before it goes to Copia. 282 automated tests pass. Verify & build writes a local evidence package and can save a baseline snapshot. Neither is pushed. A short try-it is in [docs/PILOT.md](docs/PILOT.md).
 
 **What "production ready" means here.** The studio will not call a UDT production-ready until a person has approved its equipment definition and signed off its addresses. Nobody has done that yet, so the library is **ready for test**, not production-ready.
 
@@ -28,6 +58,7 @@ Read this before the how-to. It is the state of this folder, not a wish list.
 
 ## Contents
 
+- [What it saves you](#what-it-saves-you)
 - [Where this copy stands](#where-this-copy-stands)
 1. [The 30-second picture](#1-the-30-second-picture)
 2. [Start it in 5 minutes](#2-start-it-in-5-minutes)
@@ -515,6 +546,18 @@ What is shared and what is not:
 
 Each person has **their own sandbox**. The team's single source of truth is the repository; each sandbox is that person's up-to-date proving ground.
 
+### Pull requests: the udt-review check
+
+When a pull request changes a tag export, GitHub runs **udt-review** (`.github/workflows/udt-review.yml`). Its job summary shows, per file, pass, look at or fail, then the errors, the release findings, and every changed parameter, member and address, base branch against this branch. The same results are in the `udt-review` artifact as CSV. It fails on a validation error, a blocking issue or a secret. It reads files only, so it does not replace the sandbox: attach the evidence package from Verify & build, as the pull request template asks.
+
+To run it before you push:
+
+```powershell
+python -m dcstudio.cli review --base origin/main
+```
+
+On GitHub Enterprise Server, the workflow's comments list the two settings to change (runner label and artifact action).
+
 ### Option B: a zip file
 
 For someone without GitHub access:
@@ -589,7 +632,7 @@ UDT/
 ├─ sim/                       the Modbus, BACnet and OPC UA simulators
 ├─ ocr/                       OCR image for running without Docker
 ├─ examples/                  synthetic examples (labeled)
-├─ tests/                     272 automated tests
+├─ tests/                     282 automated tests
 ├─ docs/
 │  ├─ DEVELOPER.md            how the code works, layer by layer
 │  ├─ REFERENCES.md           links to Ignition and vendor documentation

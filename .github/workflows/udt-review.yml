@@ -1,0 +1,52 @@
+# UDT review: on every pull request that changes a .json file, check the Ignition tag exports it
+# adds, changes, renames or deletes. Reads git and files only; no gateway, no Docker, no secrets.
+#
+# What the reviewer gets:
+#   - the job summary: pass / look at / fail per file, the errors, the release findings, and every
+#     changed parameter, member and address (base branch = A, this branch = B);
+#   - the udt-review artifact: summary.md, results.json and one CSV per check.
+# The job fails on a validation error, a blocking issue or a secret. Make it a required check in
+# the branch protection rule to stop those merging. Set the repository variable UDT_REVIEW_STRICT
+# to true to also fail when there is something to look at.
+#
+# GitHub Enterprise Server notes, for whoever sets the repository up there:
+#   - runs-on: set the repository or organization variable UDT_RUNNER to your runner label.
+#     Without it the job asks for ubuntu-latest, which GHE Cloud has and GHE Server may not.
+#   - actions/upload-artifact@v4 is not supported on GHE Server; use actions/upload-artifact@v3 there.
+#   - actions/setup-python needs Python 3.12 available to the runner (or its tool cache).
+
+name: udt-review
+
+on:
+  pull_request:
+    paths:
+      - "**.json"
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ${{ vars.UDT_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Review changed tag exports
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          STRICT: ${{ vars.UDT_REVIEW_STRICT }}
+        run: |
+          args="--base origin/$BASE_REF --out udt-review"
+          if [ "$STRICT" = "true" ]; then args="$args --strict"; fi
+          python -m dcstudio.cli review $args
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: udt-review
+          path: udt-review/
+          if-no-files-found: ignore

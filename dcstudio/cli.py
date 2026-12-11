@@ -24,17 +24,19 @@ gateway, and only one on this machine.
     dcstudio release alarms   a.gwbk [b.gwbk] [--csv out.csv]
     dcstudio release points   export.json --type Folder/UDT --list points.xlsx [--sheet Points] [--offset 0] [--csv out.csv]
     dcstudio release parents  export.json --table parents.xlsx [--sheet name] [--csv out.csv]
+    dcstudio review --base origin/main [--out udt-review] [--strict]   (changed tag exports on this branch)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
-from dcstudio import extract, release
+from dcstudio import extract, release, review
 from dcstudio.cache import Cache
 from dcstudio.central import CentralError, MockCentralAdapter, pull
 from dcstudio.equipment import EquipmentDefinition, load_library
@@ -209,6 +211,12 @@ def main(argv: list[str] | None = None) -> int:
         cmd.add_argument("--json", action="store_true", help="print the whole result as JSON")
         cmd.add_argument("--csv", type=Path, help="also write the rows as CSV")
 
+    review_cmd = sub.add_parser("review", help="Check the tag exports this branch changed. Reads git and files only.")
+    review_cmd.add_argument("--base", default="origin/main", help="the branch the pull request goes into")
+    review_cmd.add_argument("--out", type=Path, default=Path("udt-review"), help="folder for summary.md, results.json and CSVs")
+    review_cmd.add_argument("--strict", action="store_true", help="also fail when there is something to look at")
+    review_cmd.add_argument("--exclude", action="append", default=list(review.DEFAULT_EXCLUDE), help="path pattern to leave out")
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -270,6 +278,17 @@ def _release(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.command == "review":
+        try:
+            base, changes = review.changes_from_git(Path.cwd(), args.base, tuple(args.exclude))
+        except (OSError, subprocess.CalledProcessError) as exc:
+            detail = getattr(exc, "stderr", b"") or b""
+            print(f"error: git: {detail.decode('utf-8', 'replace').strip() or exc}", file=sys.stderr)
+            return 2
+        report = review.review(changes, args.strict)
+        print(review.write(report, args.out, base))
+        return 1 if report["failed"] else 0
+
     if args.command == "release":
         try:
             return _release(args)
